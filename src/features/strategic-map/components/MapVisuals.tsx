@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { MapAvailability } from './MapAvailability';
+import { hasValidCoordinates } from '../utils/geoAnalysis';
 import DOMPurify from 'dompurify';
 import Map, { Marker, NavigationControl, Layer, Source } from 'react-map-gl/maplibre';
 import type { LayerProps, MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre';
@@ -62,7 +64,7 @@ export const MapVisuals = ({
   
   const superclusterInstance = useMemo(() => {
     const validMembers = members.filter((member): member is LocatedStrategicMapMember => (
-      typeof member.latitude === 'number' && typeof member.longitude === 'number'
+      typeof member.latitude === 'number' && typeof member.longitude === 'number' && hasValidCoordinates(member.latitude, member.longitude)
     ));
     if (validMembers.length === 0) return null;
 
@@ -127,7 +129,7 @@ export const MapVisuals = ({
   const memberGeoJSON = {
     type: 'FeatureCollection' as const,
     features: members
-      .filter(m => m.latitude !== null && m.longitude !== null && m.latitude !== undefined && m.longitude !== undefined)
+      .filter(m => hasValidCoordinates(m.latitude, m.longitude))
       .map(m => ({
         type: 'Feature' as const,
         properties: { id: m.id },
@@ -159,7 +161,7 @@ export const MapVisuals = ({
     }
   };
 
-  const coverageGeoJSON = generateCoverageGeoJSON(cells, 500);
+  const coverageGeoJSON = generateCoverageGeoJSON(cells.filter(c => hasValidCoordinates(c.latitude, c.longitude) && Number.isFinite(c.coverage_radius_m ?? 500) && (c.coverage_radius_m ?? 500) > 0), 500);
 
   const coverageFillLayer: LayerProps = {
     id: 'cell-coverage-fill',
@@ -176,7 +178,7 @@ export const MapVisuals = ({
   return (
     <>
       {/* Floating Geocoding Search Box */}
-      <div className="absolute top-32 left-5 z-10 hidden w-72 max-w-[calc(100vw-40px)] gap-2 md:flex">
+      <div className="absolute top-32 left-5 z-10 flex w-72 max-w-[calc(100%-5rem)] gap-2">
         <input
           type="text"
           value={searchQuery}
@@ -202,7 +204,7 @@ export const MapVisuals = ({
       </div>
 
       {/* Map Tools Sidebar (Right) */}
-      <div className="absolute top-5 right-5 flex flex-col gap-3 z-10">
+      <div className="absolute top-44 right-3 flex flex-col gap-3 z-10">
         <button
           type="button"
           onClick={() => { setIsMeasuring(!isMeasuring); setMeasurePoints([]) }}
@@ -248,14 +250,22 @@ export const MapVisuals = ({
         )}
       </div>
 
-      <Map
+      <MapAvailability key={mapStyle} fallback={<div className="grid gap-2">
+        <p className="mb-2 text-sm text-slate-600 dark:text-slate-300">{showMembers ? members.length : 0} miembros · {showCells ? cells.length : 0} células. Se conservan los filtros y permisos actuales.</p>
+        {showMembers && members.map(member => <button type="button" key={`list-member-${member.id}`} onClick={() => setSelectedItem({ type: 'member', data: member })} className="min-h-11 rounded-xl border border-slate-200 bg-white p-3 text-left text-sm dark:border-white/10 dark:bg-slate-900">{member.first_name} {member.last_name}<span className="ml-2 text-xs text-slate-500">{hasValidCoordinates(member.latitude, member.longitude) ? 'Ubicación registrada' : 'Sin ubicación válida'}</span></button>)}
+        {showCells && cells.map(cell => <button type="button" key={`list-cell-${cell.id}`} onClick={() => setSelectedItem({ type: 'cell', data: cell })} className="min-h-11 rounded-xl border border-slate-200 bg-white p-3 text-left text-sm dark:border-white/10 dark:bg-slate-900">Célula: {cell.name}</button>)}
+        {(!showMembers || !members.length) && (!showCells || !cells.length) && <p role="status">No hay registros para estos filtros.</p>}
+      </div>}>
+      {({ onLoad, onError, onContextLost }) => <Map
+        onLoad={(event) => { onLoad(); event.target.getCanvas().addEventListener('webglcontextlost', onContextLost, { once: true }); }}
+        onError={onError}
         ref={mapRef}
         {...viewState}
         onMove={evt => setViewState(evt.viewState)}
         onClick={handleMapClick}
         mapStyle={mapStyle}
         style={{ width: '100%', height: '100%' }}
-        attributionControl={false}
+        attributionControl={{ compact: true }}
         {...preserveCanvasForSnapshots}
         cursor={isMeasuring || isCreatingCell ? 'crosshair' : 'grab'}
       >
@@ -315,7 +325,7 @@ export const MapVisuals = ({
           </Marker>
         )}
 
-        {showCells && cells.filter(c => c.latitude != null && c.longitude != null).map(cell => (
+        {showCells && cells.filter(c => hasValidCoordinates(c.latitude, c.longitude)).map(cell => (
           <Marker key={cell.id} longitude={cell.longitude} latitude={cell.latitude} anchor="bottom">
             <div 
               onClick={(e) => {
@@ -385,7 +395,7 @@ export const MapVisuals = ({
                   <img loading="lazy" src={member.photo_url} alt="" className="w-full h-full rounded-full object-cover animate-fadeIn" />
                 ) : (
                   <span className="text-[9px] font-bold text-blue-600 dark:text-church-gold-bright uppercase">
-                    {member.first_name[0]}{member.last_name[0]}
+                    {member.first_name?.[0] ?? ''}{member.last_name?.[0] ?? ''}
                   </span>
                 )}
                 <div className="absolute top-7 bg-slate-900 border border-slate-850 text-[10px] p-2.5 rounded-xl shadow-xl text-slate-350 font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 pointer-events-none">
@@ -401,7 +411,7 @@ export const MapVisuals = ({
           );
         })}
 
-        {showOtherChurches && locations.filter(l => l.lat != null && l.lng != null).map(loc => (
+        {showOtherChurches && locations.filter(l => hasValidCoordinates(l.lat, l.lng)).map(loc => (
           <Marker key={loc.id} longitude={loc.lng} latitude={loc.lat} anchor="bottom">
             <div 
               onClick={(e) => {
@@ -426,7 +436,8 @@ export const MapVisuals = ({
             </div>
           </Marker>
         ))}
-      </Map>
+      </Map>}
+      </MapAvailability>
     </>
   );
 };

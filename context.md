@@ -472,3 +472,7 @@ Causa: injectManifest con autoUpdate carecía de skipWaiting y clients.claim; la
 Comprobación de actualización real en Chromium móvil (390 px): shell antiguo -> nuevo automáticamente sin limpiar caché; recarga sin conexión conserva el shell nuevo. Se evita esperar navigate dentro de activate para no bloquear las solicitudes de navegación.
 
 El arreglo móvil de la PWA se publicó como 1.14.61; estos componentes se preparan como 1.14.62.
+
+
+## 2026-12-05 — Mapa territorial: compatibilidad y recuperación (1.14.63)
+Captura y sesión real confirmaron TypeError al leer center. Causa: react-map-gl 8.1.1 con MapLibre 6.16.0; soporte de v6 desde 8.1.2 según notas oficiales. Se fija react-map-gl 8.1.3 (MIT), sin nueva base UI. Revisados Alert de shadcn en D:/COMPONENTES (ficha y fuente) y catálogo oficial; se adapta el patrón de aviso con React y Tailwind existentes. MapLibre conserva BSD-3-Clause y su worker Vite. Recuperación local del lienzo, timeout de 20 s, listado alternativo sin ampliar datos/permisos, filtros de coordenadas, consultas abortables de 15 s, búsqueda de 10 s y GPS de 12 s. QA local con mapa real de Milagro y caída/restablecimiento del proveedor; no se escribieron datos pastorales.
