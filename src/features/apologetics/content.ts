@@ -1,8 +1,11 @@
+import { addCriticalStudies } from './criticalStudies';
+import { addFurtherStudies } from './furtherStudies';
+
 export type ApologeticsSource = {
   label: string;
   url: string;
   description: string;
-  kind: 'doctrina' | 'texto' | 'estudio' | 'historia';
+  kind: 'doctrina' | 'texto' | 'estudio' | 'historia' | 'comentario';
 };
 
 export type ApologeticsSection = {
@@ -36,7 +39,7 @@ export type ApologeticsTopic = {
 
 export const APOLOGETICS_REVIEW_DATE = '5 de diciembre de 2026';
 
-export const apologeticsTopics: ApologeticsTopic[] = [
+const introductoryTopics: ApologeticsTopic[] = [
   {
     slug: 'fundamentos',
     title: 'Fundamentos para dar razón de la fe',
@@ -154,11 +157,9 @@ export const apologeticsTopics: ApologeticsTopic[] = [
     questions: ['¿Qué significa para ti que Jesús sea el Mesías?', '¿Qué fuentes te ayudan a entender el Corán y la vida de Jesús?', '¿Qué piensas que comunica la muerte y resurrección de Jesús en los Evangelios?'],
     cautions: ['No describas a todo musulmán como si compartiera una sola interpretación de Corán 4:157.', 'No uses “Alá” como si designara a otro dios por definición; pregunta cómo la persona habla de Dios.', 'No equipares sin explicación las expresiones coránicas sobre Jesús con las doctrinas cristianas de la Trinidad o el Espíritu Santo.'],
     sources: [
-      { label: 'Corán 3:45 · traducción de Sheikh Isa García', url: 'https://quran.com/ali-imran/45/translations/es', description: 'Texto coránico identificado sobre Jesús, María y el anuncio de su palabra.', kind: 'texto' },
-      { label: 'Corán 3:49 · traducción de Sheikh Isa García', url: 'https://quran.com/ali-imran/49/translations/es', description: 'Señales atribuidas a Jesús con permiso de Dios.', kind: 'texto' },
+      { label: 'Corán 3:45–49 · traducción de Sheikh Isa García', url: 'https://quran.com/ali-imran/45/translations/es', description: 'Texto coránico y traducción identificada sobre Jesús, María y las señales atribuidas a Jesús.', kind: 'texto' },
       { label: 'Corán 4:157–158 · traducción de Sheikh Isa García', url: 'https://quran.com/es/an-nisa/157-158?readingMode=translation', description: 'Texto de referencia sobre la crucifixión y la elevación de Jesús.', kind: 'texto' },
       { label: 'Corán 4:171 · traducción de Sheikh Isa García', url: 'https://quran.com/es/an-nisa/171', description: 'Texto sobre Jesús como mensajero, la palabra de Dios y la negación de decir “tres”.', kind: 'texto' },
-      { label: 'Corán 5:110 · traducción de Sheikh Isa García', url: 'https://quran.com/es/al-maidah/110', description: 'Relato coránico de las señales atribuidas a Jesús con permiso de Dios.', kind: 'texto' },
       { label: 'Sahih al-Bujari 3448', url: 'https://sunnah.com/bukhari/60/118', description: 'Hadiz suní sobre el descenso futuro de Jesús; una fuente de hadices no representa automáticamente a todos los musulmanes.', kind: 'texto' },
       { label: 'Creencias de Foursquare', url: 'https://www.foursquare.org/es/sobre-nosotros/creencias/', description: 'Referencia doctrinal cuadrangular para el marco cristiano de comparación.', kind: 'doctrina' }
     ]
@@ -219,7 +220,7 @@ export const apologeticsTopics: ApologeticsTopic[] = [
     cautions: ['No digas que los Testigos de Jehová no creen en Jesús: su publicación oficial lo llama Salvador e Hijo de Dios.', 'No los describas como si rechazaran toda gracia; la fuente oficial habla de la bondad inmerecida de Dios.', 'No atribuyas una intención a su uso de una traducción; compara el texto y su razonamiento.'],
     sources: [
       { label: '¿Qué creen los testigos de Jehová?', url: 'https://www.jw.org/es/testigos-de-jehova/preguntas-frecuentes/creencias-testigos-jehova/', description: 'Resumen oficial sobre la Biblia, Jesús, la Trinidad, el Reino, la salvación y la conciencia individual.', kind: 'doctrina' },
-      { label: 'El espíritu santo: la fuerza activa de Dios', url: 'https://www.jw.org/es/biblioteca/folletos/Deber%C3%ADa-creer-usted-en-la-Trinidad/El-esp%C3%ADritu-santo-la-fuerza-activa-de-Dios/', description: 'Artículo oficial dedicado a la enseñanza institucional sobre el Espíritu Santo.', kind: 'doctrina' },
+      { label: '¿Qué es el espíritu santo?', url: 'https://www.jw.org/es/biblioteca/libros/Perspicacia-para-comprender-las-Escrituras/Esp%C3%ADritu/', description: 'Publicación oficial que explica el uso institucional de la expresión “fuerza activa”.', kind: 'doctrina' },
       { label: 'Declaración de Fe de Foursquare en español', url: 'https://foursquare-leader.s3.amazonaws.com/about_us/what_we_believe/Declaration_of_Faith_Esp.pdf', description: 'Punto de referencia de Iglesia Jerusalén para la doctrina cristiana cuadrangular.', kind: 'doctrina' }
     ]
   },
@@ -246,7 +247,7 @@ export const apologeticsTopics: ApologeticsTopic[] = [
         eyebrow: '02 · Una diferencia sobre la Trinidad',
         title: 'La misma palabra puede comunicar doctrinas distintas',
         paragraphs: [
-          'La Iglesia SUD enseña que el Padre, Jesucristo y el Espíritu Santo son tres personajes distintos, unidos en propósito y doctrina. En su explicación, el Padre y el Hijo tienen cuerpos glorificados; el Espíritu Santo es un personaje de espíritu. La fe cuadrangular de Iglesia Jerusalén confiesa un solo Dios en tres personas, no tres seres separados.',
+          'La Iglesia SUD enseña que el Padre, Jesucristo y el Espíritu Santo son tres personajes distintos, unidos en propósito y doctrina. En su explicación, el Padre y el Hijo tienen cuerpos glorificados; el Espíritu Santo es un personaje de espíritu. El cristianismo cuadrangular confiesa un solo Dios en tres personas, no tres seres separados.',
           'Por eso, escuchar la palabra “Trinidad” no significa que ambas tradiciones estén afirmando lo mismo. Pide a la persona que describa cómo entiende la relación entre Padre, Hijo y Espíritu Santo y explica después cómo Iglesia Jerusalén comprende esa unidad.'
         ]
       },
@@ -282,11 +283,6 @@ export const apologeticsTopics: ApologeticsTopic[] = [
       { label: 'Guía oficial sobre el nombre de la Iglesia', url: 'https://newsroom.churchofjesuschrist.org/style-guide?simple=True', description: 'La institución recomienda el nombre completo en la primera referencia y desaconseja usar “mormones” como nombre de sus miembros.', kind: 'doctrina' },
       { label: 'Doctrinas básicas · Seminarios e Institutos de Religión', url: 'https://www.churchofjesuschrist.org/bc/content/shared/content/spanish/pdf/language-materials/PD00010275_spa.pdf?lang=spa', description: 'Material oficial en español sobre Jesucristo, la Trinidad, el plan de salvación y otras doctrinas.', kind: 'doctrina' },
       { label: 'Guía de estudio: la Trinidad o Deidad', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/godhead-study-guide?lang=spa', description: 'Explicación oficial de la enseñanza sobre el Padre, el Hijo y el Espíritu Santo.', kind: 'doctrina' },
-      { label: 'Restauración del Evangelio y de la Iglesia · guía de estudio', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/restoration-of-the-church-study-guide?lang=spa', description: 'Fuente oficial sobre la restauración de la Iglesia de Jesucristo según esta tradición.', kind: 'doctrina' },
-      { label: 'Profetas · guía de estudio', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/prophets-study-guide?lang=spa', description: 'Explicación institucional sobre profetas vivientes y autoridad de la Iglesia.', kind: 'doctrina' },
-      { label: 'Gracia · guía de estudio', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/grace-study-guide?lang=spa', description: 'Describe la gracia de Jesucristo y la respuesta de fe, arrepentimiento y obediencia.', kind: 'doctrina' },
-      { label: 'Ordenanzas · estudio doctrinal', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/ordinances?lang=spa', description: 'Presenta la enseñanza institucional sobre ordenanzas y convenios.', kind: 'doctrina' },
-      { label: 'Segunda venida de Jesucristo · estudio doctrinal', url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/second-coming-of-jesus-christ?lang=spa', description: 'Expone la esperanza institucional en el regreso de Jesucristo.', kind: 'doctrina' },
       { label: 'Creencias de Foursquare', url: 'https://www.foursquare.org/es/sobre-nosotros/creencias/', description: 'Referencia del marco doctrinal cuadrangular que profesa Iglesia Jerusalén.', kind: 'doctrina' }
     ]
   },
@@ -349,9 +345,6 @@ export const apologeticsTopics: ApologeticsTopic[] = [
       { label: 'Jesucristo, verdadero Dios y verdadero hombre · §§ 456–483', url: 'https://www.vatican.va/archive/catechism_sp/p1s2a3p1_sp.html', description: 'Enseñanza oficial sobre la encarnación, la identidad y la misión de Jesús.', kind: 'doctrina' },
       { label: 'La gracia · §§ 1987–2029', url: 'https://www.vatican.va/content/dam/wss/archive/catechism_sp/p3s1c3a2_sp.html', description: 'Presenta la gracia como iniciativa y don de Dios en la vida cristiana.', kind: 'doctrina' },
       { label: 'Los sacramentos · §§ 1113–1134', url: 'https://www.vatican.va/archive/catechism_sp/p2s1c1a2_sp.html', description: 'Expone la doctrina católica sobre los sacramentos.', kind: 'doctrina' },
-      { label: 'La última venida de Cristo · §§ 668–682', url: 'https://www.vatican.va/archive/catechism_sp/p1s2c2a7_sp.html', description: 'Enseñanza del Catecismo sobre el regreso de Cristo.', kind: 'doctrina' },
-      { label: 'Los carismas · §§ 799–801', url: 'https://www.vatican.va/archive/catechism_sp/p123a9p2_sp.html', description: 'Explica los carismas en la vida y misión de la Iglesia.', kind: 'doctrina' },
-      { label: 'La participación de la Iglesia en el sacerdocio de Cristo · §§ 1544–1547', url: 'https://www.vatican.va/archive/catechism_sp/p2s2c3a6_sp.html', description: 'Contexto doctrinal para la afirmación sobre la participación eclesial en la mediación de Cristo.', kind: 'doctrina' },
       { label: 'Unción de los enfermos · §§ 1499–1532', url: 'https://www.vatican.va/archive/catechism_sp/p2s2c2a5_sp.html', description: 'Incluye la enseñanza católica sobre enfermedad, oración y sanidad.', kind: 'doctrina' },
       { label: 'Creencias de Foursquare', url: 'https://www.foursquare.org/es/sobre-nosotros/creencias/', description: 'Referencia denominacional para el marco de Iglesia Jerusalén.', kind: 'doctrina' }
     ]
@@ -421,6 +414,8 @@ export const apologeticsTopics: ApologeticsTopic[] = [
     ]
   }
 ];
+
+export const apologeticsTopics = addFurtherStudies(addCriticalStudies(introductoryTopics));
 
 export const getApologeticsTopic = (slug: string | undefined) =>
   apologeticsTopics.find((topic) => topic.slug === slug);

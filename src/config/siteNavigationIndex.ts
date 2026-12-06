@@ -247,7 +247,7 @@ export const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     title: 'Apologética y diálogo',
     subtitle: 'Guías bíblicas, fuentes institucionales y estudios sobre fe, ciencia e historia',
     category: 'formacion',
-    keywords: ['apologetica', 'defensa del evangelio', 'defensa de la fe', 'dialogo', 'musulmanes', 'islam', 'testigos de jehova', 'santos de los ultimos dias', 'mormones', 'catolicismo', 'fe y ciencia', 'historia cristiana'],
+    keywords: ['apologetica', 'defensa del evangelio', 'defensa de la fe', 'dialogo', 'musulmanes', 'islam', 'testigos de jehova', 'santos de los ultimos dias', 'mormones', 'catolicismo', 'fe y ciencia', 'historia cristiana', 'hinduismo', 'contradicciones', 'maria', 'imagenes', 'purgatorio', 'aisha', 'abel', '1975'],
     icon: MessageCircle,
   },
   {

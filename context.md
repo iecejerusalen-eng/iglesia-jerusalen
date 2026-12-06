@@ -456,3 +456,7 @@ Verificación local: build, ESLint focalizado, 264 pruebas unitarias de 62 suite
 ## 5-dic-2026 — Programas y estudios bíblicos preparados para ampliarse
 
 `/programas` presenta los formatos con contenido publicado, dirige al estudio por libro y capítulo y deja claro que se añadirán guías por etapas. `bibleChapterStudyCatalog` es la fuente única para marcar capítulos disponibles y elegir la plantilla estructurada; el flujo editorial `docs/BIBLE_STUDY_CONTENT_WORKFLOW.md` documenta referencias, fuentes, derechos, límites de interpretación y revisión. Se añadieron guías de apologética con fuentes identificadas y límites entre doctrina institucional y creencia individual. Preparación para 1.14.58; registrar la publicación solo después de confirmar Vercel, Supabase y las rutas públicas.
+
+
+## 2026-12-05 — Apologética editorial 1.14.59
+Siete guías con fuentes contrastadas, imágenes ilustrativas WebP, búsqueda y lectura accesible. Sin dependencias nuevas. Publicación preparada en rama aislada desde origin/main.
