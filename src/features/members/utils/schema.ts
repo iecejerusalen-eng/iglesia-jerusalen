@@ -3,29 +3,8 @@ import type { Member as DbMember, CatalogRole } from '../../../types';
 
 export const CHURCH_COORDS = { lat: -2.139188, lng: -79.5949891 };
 
-export const parseCoordinates = (text: string) => {
-  if (!text) return null;
-  const atMatch = text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-  if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
-
-  const qMatch = text.match(/[?&](?:q|query)=(-?\d+\.\d+),(-?\d+\.\d+)/);
-  if (qMatch) return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]) };
-
-  const embedMatch = text.match(/!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)/);
-  if (embedMatch) {
-    return { lat: parseFloat(embedMatch[2]), lng: parseFloat(embedMatch[1]) };
-  }
-
-  const genericMatch = text.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-  if (genericMatch) {
-    const lat = parseFloat(genericMatch[1]);
-    const lng = parseFloat(genericMatch[2]);
-    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-      return { lat, lng };
-    }
-  }
-  return null;
-};
+export { parseGoogleMapsCoordinates as parseCoordinates } from '../../../utils/googleMapsLocation';
+const coordinate = (max: number) => z.number().min(-max, 'Coordenada fuera de rango').max(max, 'Coordenada fuera de rango').optional().nullable().or(z.literal('')).or(z.nan().transform(() => null));
 
 export const memberSchema = z.object({
   first_name: z.string().min(1, 'El nombre es obligatorio'),
@@ -40,8 +19,8 @@ export const memberSchema = z.object({
   dni: z.string().or(z.literal('')),
   address: z.string().or(z.literal('')),
   maps_link: z.string().or(z.literal('')),
-  latitude: z.number().optional().nullable().or(z.literal('')),
-  longitude: z.number().optional().nullable().or(z.literal('')),
+  latitude: coordinate(90),
+  longitude: coordinate(180),
   is_leader: z.boolean(),
   leadership_role: z.string().or(z.literal('')),
   ministry_id: z.string().nullable().optional(),
@@ -64,6 +43,10 @@ export const memberSchema = z.object({
     phone: z.string(),
     phone_country_code: z.string().optional()
   })).optional(),
+}).superRefine((value, ctx) => {
+  const hasLat = typeof value.latitude === 'number' && Number.isFinite(value.latitude);
+  const hasLng = typeof value.longitude === 'number' && Number.isFinite(value.longitude);
+  if (hasLat !== hasLng) ctx.addIssue({ code: 'custom', path: [hasLat ? 'longitude' : 'latitude'], message: 'Completa ambas coordenadas o deja ambas vacias.' });
 });
 
 export type MemberForm = z.infer<typeof memberSchema>;

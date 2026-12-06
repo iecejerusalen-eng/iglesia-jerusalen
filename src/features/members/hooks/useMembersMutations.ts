@@ -44,6 +44,7 @@ export const useMembersMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['map-members'] });
       toast.success('Miembro guardado con éxito');
     },
     onError: (error) => {
@@ -78,6 +79,7 @@ export const useMembersMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['map-members'] });
       toast.success('Miembro eliminado');
     },
     onError: (error) => {
@@ -113,6 +115,7 @@ export const useMembersMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['map-members'] });
       queryClient.invalidateQueries({ queryKey: ['deleted_members'] });
       toast.success('Miembro restaurado exitosamente');
     },

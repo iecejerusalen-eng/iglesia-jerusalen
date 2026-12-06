@@ -1,3 +1,15 @@
+## [1.14.65] - 2026-12-05
+
+### Corregido
+- Crear contactos CRM admite coordenadas vacías y muestra los errores de validación.
+- El enlace de Google Maps completa automáticamente latitud y longitud, incluidos enlaces cortos mediante un resolutor autenticado con límites y validación de redirecciones.
+- Cambiar el enlace descarta coordenadas anteriores; si no se puede resolver, permite guardar el contacto como pendiente de ubicación.
+- La sincronización conserva coordenadas cero y actualiza el mapa al guardar el CRM.
+
+### Mejorado
+- El mapa territorial muestra un listado permanente con personas ubicadas y pendientes, centra el contacto seleccionado y permite abrir su ficha autorizada.
+- Carga paginada de miembros y restablecimiento de filtros para evitar omisiones silenciosas.
+
 ## [1.14.64] - 2026-12-05
 
 ### Corregido

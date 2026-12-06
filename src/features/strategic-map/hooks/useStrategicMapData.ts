@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { supabase } from '../../../config/supabase';
 import type { Cell, Profile } from '../../../types';
 import type { StrategicMapLocation, StrategicMapMember } from '../types';
+import { loadMapMemberPages } from '../utils/memberPages';
 
 export const useStrategicMapData = () => {
   const queryClient = useQueryClient();
@@ -13,9 +14,11 @@ export const useStrategicMapData = () => {
     queryKey: ['map-members'],
     retry: 1,
     queryFn: ({ signal }) => withMapDeadline(signal, async (signal) => {
-      const { data, error } = await supabase.rpc('get_strategic_map_members').abortSignal(signal);
-      if (error) throw error;
-      return (data ?? []) as StrategicMapMember[];
+      return loadMapMemberPages(async (from, to) => {
+        const { data, error } = await supabase.rpc('get_strategic_map_members').order('id').range(from, to).abortSignal(signal);
+        if (error) throw error;
+        return (data ?? []) as StrategicMapMember[];
+      });
     })
   });
 

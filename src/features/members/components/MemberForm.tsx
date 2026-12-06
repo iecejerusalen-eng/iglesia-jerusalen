@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import type { MemberForm as MemberFormType, MemberWithRelations } from '../utils
 import { useLookups } from '../hooks/useLookups';
 import { useCareers } from '../hooks/useCareers';
 import { COUNTRY_CODES } from '../../../utils/whatsapp';
+import { resolveGoogleMapsLocation } from '../services/resolveGoogleMapsLocation';
 import { MapPickerModal } from './MapPickerModal';
 import { AnimeFadeUp } from '../../../components/animations/AnimeWrappers';
 import { uploadMediaFile } from '../../../lib/mediaService';
@@ -24,6 +25,10 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [showMapPicker, setShowMapPicker] = useState(false);
 
+  const [pendingLink, setPendingLink] = useState<string | null>(null);
+  const [resolvingLocation, setResolvingLocation] = useState(false);
+  const [locationNotice, setLocationNotice] = useState('');
+  const cancelLocationResolution = () => { setPendingLink(null); setResolvingLocation(false); };
   const { data: lookups } = useLookups();
   const { data: careersList = [] } = useCareers();
   
@@ -87,6 +92,22 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
     }
   });
 
+  useEffect(() => {
+    if (pendingLink === null) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void resolveGoogleMapsLocation(pendingLink, controller.signal).then((coords) => {
+        if (controller.signal.aborted) return;
+        setValue('latitude', coords.lat, { shouldValidate: true });
+        setValue('longitude', coords.lng, { shouldValidate: true });
+        setLocationNotice('Ubicacion identificada. Se guardara con la ficha.');
+      }).catch((error: unknown) => {
+        if (!controller.signal.aborted) setLocationNotice((error instanceof Error ? error.message : 'Ubicacion pendiente.') + ' Puedes guardar sin ubicacion o elegirla en el mapa.');
+      }).finally(() => { if (!controller.signal.aborted) setResolvingLocation(false); });
+    }, 450);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [pendingLink, setValue]);
+
   const hasDisability = useWatch({ control, name: 'has_disability' });
   const formLat = useWatch({ control, name: 'latitude' });
   const formLng = useWatch({ control, name: 'longitude' });
@@ -139,6 +160,7 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
   };
 
   const handleConfirmLocation = async (lat: number, lng: number) => {
+    cancelLocationResolution();
     setValue('latitude', Number(lat.toFixed(6)));
     setValue('longitude', Number(lng.toFixed(6)));
     setValue('maps_link', `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
@@ -177,6 +199,7 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
   };
 
   const _onSubmit = (data: MemberFormType) => {
+    if (resolvingLocation) return;
     onSubmitMember(data, editingMember?.id || null, selectedAreas, selectedTalents, selectedGifts);
   };
 
@@ -219,7 +242,7 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
         ))}
       </div>
 
-      <form onSubmit={handleSubmit(_onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(_onSubmit, (invalid) => { toast.error('Revisa los campos antes de guardar: ' + Object.keys(invalid).join(', ')); })} className="space-y-6">
         {activeTab === 'personal' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -353,28 +376,42 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
                   {...register('maps_link')}
                   onChange={(e) => {
                     const val = e.target.value;
-                    setValue('maps_link', val);
+                    setValue('maps_link', val, { shouldDirty: true });
+                    setValue('latitude', null, { shouldValidate: true });
+                    setValue('longitude', null, { shouldValidate: true });
+                    setPendingLink(null);
                     const coords = parseCoordinates(val);
                     if (coords) {
-                      setValue('latitude', coords.lat);
-                      setValue('longitude', coords.lng);
-                      toast.success(`Coordenadas extraídas: ${coords.lat}, ${coords.lng}`);
+                      setValue('latitude', coords.lat, { shouldValidate: true });
+                      setValue('longitude', coords.lng, { shouldValidate: true });
+                      setResolvingLocation(false);
+                      setLocationNotice('Ubicacion identificada. Se guardara con la ficha.');
+                    } else if (val.trim()) {
+                      setPendingLink(val);
+                      setResolvingLocation(true);
+                      setLocationNotice('Resolviendo enlace de ubicacion...');
+                    } else {
+                      setResolvingLocation(false);
+                      setLocationNotice('Sin ubicacion. Puedes guardar y completarla despues.');
                     }
                   }}
                   className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   placeholder="Pega link de Google Maps, iframe o coordenadas..."
                 />
+                <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-600 dark:text-slate-300">{locationNotice}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 dark:text-gray-450 uppercase tracking-wider mb-1">Latitud</label>
-                <input type="number" step="any" {...register('latitude', { valueAsNumber: true })} className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none font-mono" placeholder="Ej. -2.1391" />
+                <input type="number" step="any" {...register('latitude', { valueAsNumber: true, onChange: cancelLocationResolution })} className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none font-mono" placeholder="Ej. -2.1391" />
+                {errors.latitude && <p role="alert" className="mt-1 text-xs text-red-600">{errors.latitude.message}</p>}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-500 dark:text-gray-450 uppercase tracking-wider mb-1">Longitud</label>
-                <input type="number" step="any" {...register('longitude', { valueAsNumber: true })} className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none font-mono" placeholder="Ej. -79.5950" />
+                <input type="number" step="any" {...register('longitude', { valueAsNumber: true, onChange: cancelLocationResolution })} className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none font-mono" placeholder="Ej. -79.5950" />
+                {errors.longitude && <p role="alert" className="mt-1 text-xs text-red-600">{errors.longitude.message}</p>}
               </div>
               <div className="flex gap-2">
                 <button
@@ -386,6 +423,7 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
                     }
                     navigator.geolocation.getCurrentPosition(
                       (pos) => {
+                        cancelLocationResolution();
                         setValue('latitude', Number(pos.coords.latitude.toFixed(6)));
                         setValue('longitude', Number(pos.coords.longitude.toFixed(6)));
                         toast.success('Ubicación capturada con éxito vía GPS');
@@ -645,7 +683,7 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
           <button type="button" onClick={onClose} className="px-5 py-2.5 border border-gray-250 dark:border-white/10 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
             Cancelar
           </button>
-          <button type="submit" disabled={actionLoading} className="bg-primary hover:bg-blue-900 disabled:bg-gray-200 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
+          <button type="submit" disabled={actionLoading || resolvingLocation} className="bg-primary hover:bg-blue-900 disabled:bg-gray-200 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
             {actionLoading ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
             {editingMember ? 'Actualizar Ficha' : 'Registrar Miembro'}
           </button>
@@ -654,8 +692,8 @@ export const MemberForm = ({ editingMember, onClose, onSubmitMember, actionLoadi
 
       {showMapPicker && (
         <MapPickerModal
-          initialLat={formLat && !isNaN(Number(formLat)) ? Number(formLat) : CHURCH_COORDS.lat}
-          initialLng={formLng && !isNaN(Number(formLng)) ? Number(formLng) : CHURCH_COORDS.lng}
+          initialLat={typeof formLat === 'number' && Number.isFinite(formLat) ? formLat : CHURCH_COORDS.lat}
+          initialLng={typeof formLng === 'number' && Number.isFinite(formLng) ? formLng : CHURCH_COORDS.lng}
           onClose={() => setShowMapPicker(false)}
           onConfirm={handleConfirmLocation}
         />
