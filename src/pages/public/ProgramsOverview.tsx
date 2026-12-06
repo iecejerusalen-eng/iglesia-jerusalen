@@ -8,6 +8,9 @@ import {
 import { fetchProgramCatalog } from '../../features/study-programs/service';
 import type { StudyProgram, StudyProgramType } from '../../features/study-programs/types';
 import ApologeticsProgramSection from '../../features/study-programs/ApologeticsProgramSection';
+import { Marquee } from '../../components/ui/magicui/marquee';
+import { ProgressiveBlur } from '../../components/ui/magicui/progressive-blur';
+import { MagicCard } from '../../components/ui/magicui/magic-card';
 
 const typeDetails: Record<StudyProgramType, { label: string; description: string; icon: typeof Users }> = {
   community_group: { label: 'Grupos en comunidad', description: 'Encuentros con facilitador, calendario y acompañamiento.', icon: Users },
@@ -26,6 +29,7 @@ function ProgramCard({ program }: { program: StudyProgram }) {
   const parsedLessonCount = Number(program.lesson_count);
   const lessonCount = Number.isFinite(parsedLessonCount) && parsedLessonCount > 0 ? Math.floor(parsedLessonCount) : 0;
   return (
+    <MagicCard className="rounded-[2rem]">
     <motion.article
       layout
       initial={{ opacity: 0, y: 18 }}
@@ -62,6 +66,7 @@ function ProgramCard({ program }: { program: StudyProgram }) {
         </Link>
       </div>
     </motion.article>
+    </MagicCard>
   );
 }
 
@@ -122,6 +127,8 @@ export default function ProgramsOverview() {
         </div>
       </section>
 
+      {!loading && !error && programs.length > 1 && <section aria-label="Temas de los programas publicados" className="mx-auto -mt-8 mb-12 max-w-7xl px-4 sm:px-6 lg:px-8"><Marquee label="Programas publicados" className="[--duration:36s]" pauseOnHover>{programs.map((program) => <span key={program.id} className="rounded-full border border-blue-900/10 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">{program.title}</span>)}</Marquee></section>}
+
       <section id="programs_bible_study" className="mx-auto -mt-7 max-w-7xl scroll-mt-28 px-4 pb-14 sm:px-6 lg:px-8" aria-labelledby="bible-study-title">
         <Link to="/programas/estudio-biblico" className="group relative block overflow-hidden rounded-[2rem] border border-amber-900/15 bg-[#f7f0df] p-6 shadow-[0_28px_80px_-55px_rgba(31,41,55,.65)] transition hover:-translate-y-1 hover:shadow-[0_34px_90px_-55px_rgba(31,41,55,.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-200/15 dark:bg-[#111d31] sm:p-9">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-72 w-72 rounded-full border border-amber-800/10 bg-[radial-gradient(circle,rgba(206,163,70,.28),transparent_68%)] dark:border-amber-200/10 dark:bg-[radial-gradient(circle,rgba(240,206,135,.16),transparent_68%)]" />
@@ -150,13 +157,15 @@ export default function ProgramsOverview() {
             <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-amber-900 dark:text-amber-200">Programas publicados</p><h2 id="programs-formats-title" className="mt-1 font-serif text-2xl">Elige cómo quieres aprender</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Mostramos los formatos que ya tienen contenido disponible.</p></div>
             <button type="button" aria-pressed={type === 'all'} aria-controls="programs_grid" onClick={() => setType('all')} className={`min-h-11 rounded-full border px-4 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${type === 'all' ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 dark:border-white/15 dark:bg-white/5 dark:text-slate-200'}`}>Todos los formatos</button>
           </div>
-          {loading ? <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[1, 2].map((item) => <div key={item} className="h-32 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/5" />)}</div> : error ? <p className="rounded-2xl border border-amber-300/40 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">No se pudieron cargar los formatos ahora.</p> : activeProgramTypes.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {loading ? <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[1, 2].map((item) => <div key={item} className="h-32 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/5" />)}</div> : error ? <p className="rounded-2xl border border-amber-300/40 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">No se pudieron cargar los formatos ahora.</p> : activeProgramTypes.length ? <div className="relative">
+            <div className="flex gap-3 overflow-x-auto pb-3 pr-6 snap-x snap-mandatory sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-4">
             {activeProgramTypes.map((value) => {
               const details = typeDetails[value];
               const Icon = details.icon;
               const count = programs.filter((program) => program.program_type === value).length;
-              return <button key={value} type="button" aria-pressed={type === value} aria-controls="programs_grid" onClick={() => setType(value)} className={`min-h-32 rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 motion-reduce:transform-none motion-reduce:transition-none ${type === value ? 'border-blue-700 bg-blue-50 shadow-sm dark:border-amber-200/50 dark:bg-amber-200/10' : 'border-slate-200 bg-white/65 hover:border-blue-300 dark:border-white/10 dark:bg-white/5'}`}><span className="flex items-start justify-between gap-3"><Icon className="text-blue-700 dark:text-amber-300" aria-hidden="true" /><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200">{count}</span></span><strong className="mt-3 block text-sm">{details.label}</strong><span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">{details.description}</span></button>;
+              return <button key={value} type="button" aria-pressed={type === value} aria-controls="programs_grid" onClick={() => setType(value)} className={`min-h-32 min-w-[min(82vw,18rem)] snap-start rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 motion-reduce:transform-none motion-reduce:transition-none sm:min-w-0 ${type === value ? 'border-blue-700 bg-blue-50 shadow-sm dark:border-amber-200/50 dark:bg-amber-200/10' : 'border-slate-200 bg-white/65 hover:border-blue-300 dark:border-white/10 dark:bg-white/5'}`}><span className="flex items-start justify-between gap-3"><Icon className="text-blue-700 dark:text-amber-300" aria-hidden="true" /><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200">{count}</span></span><strong className="mt-3 block text-sm">{details.label}</strong><span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">{details.description}</span></button>;
             })}
+            </div><ProgressiveBlur position="left" height="2.5rem" className="sm:hidden" /><ProgressiveBlur position="right" height="2.5rem" className="sm:hidden" />
           </div> : <p className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-5 text-sm text-slate-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300">Aún no hay programas publicados por formato. Mientras tanto, puedes explorar el estudio bíblico y sus guías disponibles.</p>}
         </div>
 

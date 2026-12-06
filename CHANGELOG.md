@@ -5,6 +5,11 @@
 - La PWA activa las actualizaciones sin quedar esperando pestañas antiguas y renueva las páginas públicas de Programas abiertas.
 - La navegación consulta el HTML vigente con conexión y conserva la lectura sin conexión mediante el respaldo local.
 
+## [1.14.62] - 2026-12-05
+
+### Mejorado
+- La página pública reutiliza componentes accesibles de video, filtros, liderazgo, titulares, agendas, programas, estadísticas y formularios con movimiento reducido y contenido dinámico.
+- Los catálogos de programas y ministerios comparten tarjetas, cintas de contenido y estados visuales; la agenda conserva sus filtros, calendario y selección de eventos.
 ## [1.14.59] - 2026-12-05
 
 ### Añadido

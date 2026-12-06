@@ -14,6 +14,7 @@ import { supabase } from '../../config/supabase';
 import { useSearchParams } from 'react-router-dom';
 import type { Event as DbEvent } from '../../types';
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
+import { AnimatedList } from '../../components/ui/magicui/animated-list';
 import CalendarPdfDialog from '../../components/common/CalendarPdfDialog';
 import PublicEventCard from '../../features/events/components/PublicEventCard';
 import EventDetailsDialog from '../../features/events/components/EventDetailsDialog';
@@ -273,9 +274,9 @@ const Events = () => {
                   <button type="button" onClick={resetFilters} className="mt-5 text-sm font-black text-indigo-700 hover:underline dark:text-indigo-300">Limpiar filtros</button>
                 </div>
               ) : view === 'agenda' ? (
-                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <AnimatedList className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {filteredEvents.map((event) => <PublicEventCard key={event.id} event={event} onSelect={setSelectedEvent} />)}
-                </div>
+                </AnimatedList>
               ) : (
                 <div className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900">
                   <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-white/10">

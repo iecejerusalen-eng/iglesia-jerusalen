@@ -1,3 +1,7 @@
+## 05-dic-2026 — Componentes reutilizables en páginas públicas
+
+Se integraron adaptaciones locales con licencia MIT de Magic UI, copiadas de `D:\COMPONENTES\PROVEEDORES\MAGIC-UI` tras actualizar su índice. Se reutilizan en Inicio, Prédicas, Agenda, Programas, Ministerios, Nosotros, Contacto y Visita; los formularios solo celebran un envío confirmado. Las tarjetas mantienen enlaces semánticos, y la agenda/calendario conserva sus filtros y estados. Se respetan `prefers-reduced-motion`, contenido dinámico de Supabase y estilos existentes. La versión de lanzamiento 1.14.62, asignada después de que main avanzara a 1.14.61; su entrada se preparó como borrador sincronizado en las tablas `changelog_versiones` y `changelog_cambios`. Fuente: colección local D:\COMPONENTES, índice actualizado y notas de implementación, 2026-12-05.
+
 ## 24-nov-2026 — Fotos documentales de Iglesia Jerusalén para Google Imágenes
 
 La fachada documentada IJ-REF-001 se publica como WebP de 1800 × 1200, sin retoque, y reemplaza la propuesta de fachada generada por IA en metadatos, Visita e Historia. La página /visita muestra además la foto real del auditorio; sus textos alternativos describen las escenas. Open Graph, datos estructurados y sitemap apuntan a imágenes que aparecen en el sitio. Se conserva HTML semántico y no se añade una biblioteca de galería. El usuario pidió usar fotos locales para Google Imágenes el 24-nov-2026.
@@ -462,9 +466,9 @@ Verificación local: build, ESLint focalizado, 264 pruebas unitarias de 62 suite
 Siete guías con fuentes contrastadas, imágenes ilustrativas WebP, búsqueda y lectura accesible. Sin dependencias nuevas. Publicación preparada en rama aislada desde origin/main.
 
 
-## 2026-12-05 — Corrección móvil PWA 1.14.60
+## 2026-12-05 — Corrección móvil PWA 1.14.61
 Causa: injectManifest con autoUpdate carecía de skipWaiting y clients.claim; la navegación devolvía siempre el shell precacheado. Se activa el worker nuevo, se renuevan Programas abiertos y se prefiere HTML de red con respaldo offline. Fuente: documentación oficial Vite PWA injectManifest.
 
 Comprobación de actualización real en Chromium móvil (390 px): shell antiguo -> nuevo automáticamente sin limpiar caché; recarga sin conexión conserva el shell nuevo. Se evita esperar navigate dentro de activate para no bloquear las solicitudes de navegación.
 
-Release bookkeeping: mobile PWA fix is 1.14.61; 1.14.60 is reserved by a concurrent draft release.
+El arreglo móvil de la PWA se publicó como 1.14.61; estos componentes se preparan como 1.14.62.

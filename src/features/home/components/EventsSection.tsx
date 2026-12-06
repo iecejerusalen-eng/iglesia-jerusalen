@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
-import { AnimeFadeUp, AnimeStaggerGrid, AnimeHoverCard } from '../../../components/animations/AnimeWrappers';
+import { AnimeFadeUp, AnimeHoverCard } from '../../../components/animations/AnimeWrappers';
+import { AnimatedList } from '../../../components/ui/magicui/animated-list';
 import type { Event as DbEvent } from '../../../types';
 import type { PageSection } from '../types';
 
@@ -74,7 +75,7 @@ export const EventsSection = ({ sectionData, events, loading }: EventsSectionPro
           <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-amber-500"></div>
         </div>
       ) : events.length > 0 ? (
-        <AnimeStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <AnimatedList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {events.map((event) => {
             const dateObj = formatEventDate(event.start_date);
             return (
@@ -149,7 +150,7 @@ export const EventsSection = ({ sectionData, events, loading }: EventsSectionPro
               </div>
             );
           })}
-        </AnimeStaggerGrid>
+        </AnimatedList>
       ) : (
         <AnimeFadeUp className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-white/10 shadow-xs">
           <Calendar className="mx-auto text-slate-300 dark:text-slate-700 mb-3 animate-pulse" size={40} />

@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { AnimeFadeUp, AnimeHoverCard } from '../../../components/animations/AnimeWrappers';
+import { BentoGrid } from '../../../components/ui/magicui/bento-grid';
 import type { Sermon, Event as DbEvent } from '../../../types';
 import { getYoutubeId } from '../utils';
 
@@ -42,7 +43,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
       <div className="mx-auto max-w-7xl">
         <AnimeFadeUp>
           <div className="rounded-[2rem] border border-white/80 bg-white/78 p-2.5 shadow-[0_28px_90px_-36px_rgba(15,23,42,0.42)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/78 md:p-3.5">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[11.5rem]">
+            <BentoGrid className="grid-cols-1 auto-rows-auto gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[11.5rem]">
               <Link
                 to={latestSermon ? '/predicas/' + latestSermon.id : '/predicas'}
                 aria-label={latestSermon ? `Escuchar prédica: ${latestSermon.title}` : 'Explorar las últimas prédicas'}
@@ -156,7 +157,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-rose-300/30 text-rose-600 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:bg-rose-600 group-hover:text-white dark:border-rose-300/20 dark:text-rose-300"><ArrowUpRight size={18} /></span>
                 </AnimeHoverCard>
               </Link>
-            </div>
+            </BentoGrid>
           </div>
         </AnimeFadeUp>
       </div>

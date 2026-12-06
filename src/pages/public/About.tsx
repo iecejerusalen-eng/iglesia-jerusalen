@@ -8,6 +8,7 @@ import type { Speaker } from '../../types';
 import PremiumAboutHero from './components/PremiumAboutHero';
 import QuadrangularSymbol from '../../components/public/QuadrangularSymbol';
 import VolumetricIcon from '../../components/public/VolumetricIcon';
+import { AvatarCircles } from '../../components/ui/magicui/avatar-circles';
 import pastorDavidPhoto from '../../assets/Jerusalén/Pastor-David-auditorio-jerusalen-v01.webp';
 import pastoraCorinaPhoto from '../../assets/Jerusalén/Pastora-Corina-auditorio-jerusalen-v01.webp';
 
@@ -69,8 +70,8 @@ const mergeLeaders = (remote: Speaker[]) => {
   return Array.from(merged.values()).sort((a, b) => a.display_order - b.display_order);
 };
 
-function GlassCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl border border-white/60 bg-white/70 shadow-[0_18px_60px_-32px_rgba(35,51,84,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/65 ${className}`}>{children}</div>;
+function GlassCard({ children, className = '', id }: { children: ReactNode; className?: string; id?: string }) {
+  return <div id={id} className={`rounded-3xl border border-white/60 bg-white/70 shadow-[0_18px_60px_-32px_rgba(35,51,84,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/65 ${className}`}>{children}</div>;
 }
 
 const About = () => {
@@ -210,10 +211,11 @@ const About = () => {
             <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-600">Personas que sirven</p>
             <h2 className="editorial-heading-accent editorial-heading-accent-center mt-2 font-serif text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">Liderazgo de la iglesia</h2>
             <p className="mt-3 leading-7 text-slate-600 dark:text-slate-400">Pastores que acompañan, enseñan y sirven a nuestra comunidad.</p>
+            <AvatarCircles className="mt-5 justify-center" profiles={leaders.filter((leader) => !!leader.photo_url).map((leader) => ({ imageUrl: leader.photo_url!, profileUrl: `#leader-${leader.id}`, name: `${leader.first_name} ${leader.last_name}`, imageAlt: `Ver perfil de ${leader.first_name} ${leader.last_name}` }))} />
           </div>
           <div className="mx-auto grid max-w-3xl gap-5 sm:grid-cols-2">
             {leaders.map((leader) => (
-              <GlassCard key={leader.id} className="group overflow-hidden border-t-2 border-t-church-gold-emphasis-soft">
+              <GlassCard key={leader.id} id={`leader-${leader.id}`} className="group overflow-hidden border-t-2 border-t-church-gold-emphasis-soft">
                 <div className="aspect-[4/3] overflow-hidden bg-gradient-to-br from-amber-100 via-slate-100 to-indigo-100 dark:from-amber-950/50 dark:via-slate-800 dark:to-indigo-950">
                   {leader.photo_url ? (
                     <img
