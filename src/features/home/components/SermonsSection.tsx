@@ -5,6 +5,7 @@ import { AnimeFadeUp, AnimeStaggerGrid } from '../../../components/animations/An
 import type { Sermon } from '../../../types';
 import type { PageSection } from '../types';
 import { getYoutubeId } from '../utils';
+import { HeroVideoDialog } from '../../../components/ui/magicui/hero-video-dialog';
 
 interface SermonsSectionProps {
   sectionData: PageSection;
@@ -72,6 +73,7 @@ export const SermonsSection = ({ sectionData, sermons, loading }: SermonsSection
     .filter(({ imageUrl }) => !imageUrl).length;
   const visibleCount = Math.min(sermonMedia.length, baseCount + compactCardsInBase, maxCount);
   const visibleSermons = sermonMedia.slice(0, visibleCount);
+  const featuredVideo = visibleSermons.find(({ sermon, imageUrl }) => !!sermon.youtube_url && !!imageUrl);
 
   return (
     <section id="sermons" className="bg-slate-50 dark:bg-[#0a0f1d] py-16 border-y border-slate-200 dark:border-white/5 scroll-mt-24 transition-colors duration-300 !mt-0 relative overflow-hidden">
@@ -110,6 +112,8 @@ export const SermonsSection = ({ sectionData, sermons, loading }: SermonsSection
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-amber-500"></div>
           </div>
         ) : (
+          <>
+          {featuredVideo?.sermon.youtube_url && featuredVideo.imageUrl && <div className="mx-auto max-w-4xl"><HeroVideoDialog videoSrc={featuredVideo.sermon.youtube_url} thumbnailSrc={featuredVideo.imageUrl} thumbnailAlt={`Reproducir el mensaje ${featuredVideo.sermon.title}`} title={featuredVideo.sermon.title} /></div>}
           <AnimeStaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 items-start gap-3 sm:gap-5 lg:gap-6">
             {visibleSermons.map(({ sermon, imageUrl, youtubeId }, index) => {
               const hasImage = !!imageUrl;
@@ -181,6 +185,7 @@ export const SermonsSection = ({ sectionData, sermons, loading }: SermonsSection
               );
             })}
           </AnimeStaggerGrid>
+          </>
         )}
       </div>
     </section>

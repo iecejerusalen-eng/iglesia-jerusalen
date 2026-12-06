@@ -22,6 +22,7 @@ import { GoogleChurchMap } from '../../components/map/GoogleChurchMap';
 import { CHURCH_LOCATION } from '../../components/map/churchLocation';
 import churchFacadePhoto from '../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.jpg';
 import PremiumContactHero from './components/PremiumContactHero';
+import { fireConfetti } from '../../components/ui/magicui/confetti';
 
 const CHURCH_ADDRESS = 'Baquerizo Moreno entre Av. Colón y Tulcán, Milagro, Guayas, Ecuador';
 const CHURCH_PHONE = '+593 98 526 3122';
@@ -92,6 +93,7 @@ const Contact = () => {
       });
 
       if (insertError) throw insertError;
+      fireConfetti();
       setSuccess(true);
       reset();
     } catch (error: unknown) {

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowDown, ArrowRight, BookOpen, CalendarDays, Headphones, Play, Radio, Sparkles, UserRound, Waves } from 'lucide-react';
 import type { Sermon } from '../../../types';
+import { HeroVideoDialog } from '../../../components/ui/magicui/hero-video-dialog';
+import { getYoutubeId } from '../../../features/home/utils';
 
 interface PremiumSermonsHeroProps {
   latestSermon?: Sermon;
@@ -22,6 +24,7 @@ export default function PremiumSermonsHero({ latestSermon, sermonCount }: Premiu
   const visualRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const latestYoutubeId = latestSermon?.youtube_url ? getYoutubeId(latestSermon.youtube_url) : null;
 
   useEffect(() => () => {
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
@@ -152,6 +155,7 @@ export default function PremiumSermonsHero({ latestSermon, sermonCount }: Premiu
           <div className="absolute -inset-6 rounded-[3rem] border border-blue-500/10 bg-white/20 blur-sm dark:border-blue-300/10 dark:bg-blue-400/5" aria-hidden="true" />
           <div className="relative [transform:rotateX(var(--sermons-rotate-x))_rotateY(var(--sermons-rotate-y))] transition-transform duration-500 ease-out [transform-style:preserve-3d]">
             <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-slate-950 p-5 shadow-[0_30px_70px_rgba(15,23,42,0.3)] dark:border-white/15 dark:shadow-[0_30px_80px_rgba(0,0,0,0.5)] sm:p-7">
+              {latestSermon?.youtube_url && latestYoutubeId && <HeroVideoDialog className="relative z-10 mb-5" videoSrc={latestSermon.youtube_url} thumbnailSrc={latestSermon.metadata?.cover_image_url || `https://img.youtube.com/vi/${latestYoutubeId}/hqdefault.jpg`} thumbnailAlt={`Reproducir el mensaje ${latestSermon.title}`} title={latestSermon.title} />}
               <div className="sermons-hero-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden="true" />
               <div className="absolute -right-20 -top-24 size-64 rounded-full bg-blue-500/20 blur-[70px]" aria-hidden="true" />
               <div className="relative z-10 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">

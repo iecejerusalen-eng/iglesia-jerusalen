@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/ui/magicui/public-collection-components.css";
 
 .bulletin-preview {
   width: 100%;

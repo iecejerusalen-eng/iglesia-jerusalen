@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, Church, Compass, MapPin, Sparkles } from 'lucide
 import { Link } from 'react-router-dom';
 import fachadaImage from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.jpg';
 import BlockRenderer from '../../../components/public/BlockRenderer';
+import { AuroraText } from '../../../components/ui/magicui/aurora-text';
 import type { PageSection } from '../types';
 
 interface PremiumHeroVisualProps {
@@ -174,9 +175,9 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
 
           <h1 id="hero-title" aria-label={HERO_TITLE} className="hero-reveal hero-reveal-delay-1 mt-8 max-w-3xl font-serif text-[clamp(3.1rem,7.2vw,6.8rem)] font-black leading-[0.95] tracking-[-.05em] text-slate-950 dark:text-white">
             <span className="block">Jerusalén,</span>
-            <span className="mt-2.5 inline-block bg-gradient-to-r from-blue-800 via-indigo-700 to-blue-500 bg-clip-text pb-2.5 pt-1 pr-2 text-transparent dark:from-blue-200 dark:via-indigo-200 dark:to-blue-400">
+            <AuroraText className="mt-2.5 inline-block pb-2.5 pt-1 pr-2 text-blue-800 dark:text-blue-200">
               Posesión de Paz
-            </span>
+            </AuroraText>
           </h1>
 
           <div className="hero-reveal hero-reveal-delay-2 mt-8 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">

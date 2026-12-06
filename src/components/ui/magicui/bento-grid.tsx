@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../../lib/utils';
+
+/* Adapted from Magic UI (MIT). Preserve D:\COMPONENTES\PROVEEDORES\MAGIC-UI\LICENSE.md. */
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -50,13 +52,15 @@ export function BentoCard({
   onClick,
   children,
 }: BentoItemProps) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      whileHover={{ y: -4, scale: 1.01 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      whileHover={reduceMotion ? undefined : { y: -4, scale: 1.01 }}
+      transition={{ duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' }}
       className={cn(
         'group relative col-span-1 flex flex-col justify-between overflow-hidden rounded-3xl',
-        'bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 shadow-lg hover:shadow-2xl transition-all duration-300',
+        'bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 shadow-lg hover:shadow-2xl transition-all duration-300 motion-reduce:transform-none motion-reduce:transition-none',
         className
       )}
     >
@@ -69,7 +73,7 @@ export function BentoCard({
       {/* Header Badge & Icon */}
       <div className="relative z-20 flex items-start justify-between p-4 sm:p-6">
         {Icon && (
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300">
+          <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300 motion-reduce:transform-none motion-reduce:transition-none">
             <Icon size={24} />
           </div>
         )}
@@ -93,19 +97,19 @@ export function BentoCard({
         {href ? (
           <Link
             to={href}
-            className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform duration-200 cursor-pointer"
+            className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform duration-200 motion-reduce:transform-none motion-reduce:transition-none cursor-pointer"
           >
             <span>{cta}</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         ) : onClick ? (
           <button
             type="button"
             onClick={onClick}
-            className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform duration-200 cursor-pointer bg-transparent border-none p-0"
+            className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform duration-200 motion-reduce:transform-none motion-reduce:transition-none cursor-pointer bg-transparent border-none p-0"
           >
             <span>{cta}</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={14} aria-hidden="true" />
           </button>
         ) : null}
 

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { supabase } from '../../config/supabase';
+import { fireConfetti } from '../../components/ui/magicui/confetti';
 import { CHURCH_LOCATION } from '../../components/map/churchLocation';
 import type { Event as DbEvent, Schedule } from '../../types';
 import { formatEventDateRange, formatEventTime } from '../../features/events/utils/eventPresentation';
@@ -144,6 +145,7 @@ export default function PlanYourVisit() {
         status: 'unread',
       }]);
       if (error) throw error;
+      fireConfetti();
       setSubmitted(true);
       toast.success('Tu visita quedó registrada. ¡Te esperamos!');
     } catch (error) {

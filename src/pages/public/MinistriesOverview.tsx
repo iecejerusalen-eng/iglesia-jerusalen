@@ -6,6 +6,8 @@ import { AnimeFadeUp, AnimeZoomIn } from '../../components/animations/AnimeWrapp
 import { motion, AnimatePresence } from 'framer-motion';
 import MagneticButton from '../../components/animations/MagneticButton';
 import type { Ministry } from '../../types';
+import { Marquee } from '../../components/ui/magicui/marquee';
+import { MagicCard } from '../../components/ui/magicui/magic-card';
 
 const stripHtmlAndTruncate = (html: string | null | undefined, maxLength: number = 120) => {
   if (!html) return '';
@@ -86,6 +88,8 @@ const MinistriesOverview = () => {
           </div>
         </div>
 
+        {!isLoading && filteredMinistries.length > 1 && <section aria-label="Ministerios de la iglesia" className="-mt-6"><Marquee label="Ministerios publicados" className="[--duration:38s]" pauseOnHover>{filteredMinistries.map((min) => <span key={min.id} className="rounded-full border border-indigo-200/70 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">{min.name}</span>)}</Marquee></section>}
+
         {/* CONTROLES / TOOLBAR */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-6 py-4 rounded-2xl border border-white/60 dark:border-white/10 shadow-sm">
           <div className="relative w-full sm:w-72">
@@ -152,6 +156,7 @@ const MinistriesOverview = () => {
                   key={min.id} 
                   className="h-full"
                 >
+                  <MagicCard className="h-full rounded-[2rem]">
                   <Link 
                     to={`/ministerios/${min.slug}`}
                     className={`bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-[2rem] border border-white/60 dark:border-white/10 overflow-hidden shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)] hover:-translate-y-1 transition-all duration-300 group flex ${viewMode === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row'}`}
@@ -208,6 +213,7 @@ const MinistriesOverview = () => {
                       </div>
                     </div>
                   </Link>
+                  </MagicCard>
                 </motion.div>
               ))}
             </AnimatePresence>
