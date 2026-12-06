@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { usePermissions } from '../../hooks/usePermissions';
+import { useState, useEffect } from 'react';
 import { Plus, Award, Trash2, Compass, List } from 'lucide-react';
 import AdminHeader from '../../components/admin/AdminHeader';
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
@@ -12,7 +15,7 @@ import { DeletedMembersModal } from '../../features/members/components/DeletedMe
 import { PurposeDashboard } from '../../features/members/components/PurposeDashboard';
 
 const MembersManager = () => {
-  const { data: members = [], isLoading: membersLoading } = useMembers();
+  const { data: members = [], isLoading: membersLoading, isSuccess: membersLoaded } = useMembers();
   const { handleSave, handleDelete, isPending: actionLoading } = useMembersMutations();
 
   const [showForm, setShowForm] = useState(false);
@@ -20,6 +23,21 @@ const MembersManager = () => {
   const [showCareersModal, setShowCareersModal] = useState(false);
   const [showDeletedModal, setShowDeletedModal] = useState(false);
   const [activeView, setActiveView] = useState<'purpose' | 'directory'>('purpose');
+
+  const [params, setParams] = useSearchParams();
+  const { hasPermission } = usePermissions();
+  const requestedMemberId = params.get('memberId');
+  useEffect(() => {
+    if (!requestedMemberId || !membersLoaded) return;
+    const timer = window.setTimeout(() => {
+      const member = members.find((item) => item.id === requestedMemberId);
+      if (!hasPermission('members', 'edit')) toast.error('No tienes permiso para editar la ficha.');
+      else if (!member) toast.error('La ficha solicitada no esta disponible.');
+      else { setEditingMember(member); setShowForm(true); }
+      setParams((previous) => { const next = new URLSearchParams(previous); next.delete('memberId'); return next; }, { replace: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [requestedMemberId, membersLoaded, members, hasPermission, setParams]);
 
   const handleOpenCreate = () => {
     setEditingMember(null);

@@ -7,6 +7,7 @@ import { useMapMutations } from '../../features/strategic-map/hooks/useMapMutati
 import { MapSidebar } from '../../features/strategic-map/components/MapSidebar';
 import { MapVisuals } from '../../features/strategic-map/components/MapVisuals';
 import { MapDetailsPanel } from '../../features/strategic-map/components/MapDetailsPanel';
+import { MapMemberResults } from '../../features/strategic-map/components/MapMemberResults';
 import { hasValidCoordinates, calculateStrategicMapMetrics, filterMembersForMap } from '../../features/strategic-map/utils/geoAnalysis';
 import type { StrategicMapMode, StrategicMapSelection } from '../../features/strategic-map/types';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -313,7 +314,7 @@ const StrategicMap = () => {
         </div>
       </div>
 
-      <div className="relative flex flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         <MapSidebar 
           className={`${isSidebarOpen ? 'absolute inset-y-0 left-0 z-30 shadow-2xl' : 'hidden'} lg:static lg:flex`}
           showChurch={showChurch} setShowChurch={setShowChurch}
@@ -333,13 +334,14 @@ const StrategicMap = () => {
           locationsCount={locations.length}
         />
 
-        <div className="flex-grow h-full relative overflow-hidden">
+        <div className="relative min-h-48 min-w-0 flex-1 overflow-hidden">
           <section aria-label="Modos y filtros del mapa" className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-2 md:left-5 md:top-5">
             <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-white/60 bg-white/80 p-1.5 shadow-xl shadow-slate-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80">
               <ModeButton active={mode === 'pastoral'} onClick={() => setMode('pastoral')}>Pastoral</ModeButton>
               <ModeButton active={mode === 'cells'} onClick={() => setMode('cells')}>Células</ModeButton>
               <ModeButton active={mode === 'expansion'} onClick={() => setMode('expansion')}>Expansión</ModeButton>
               <ModeButton active={mode === 'quality'} onClick={() => setMode('quality')}>Calidad</ModeButton>
+              <button type="button" className="min-h-10 shrink-0 rounded-xl px-3 text-xs font-bold text-blue-800 dark:text-blue-300" onClick={() => { setMode('pastoral'); setMemberQuery(''); setShowMembers(true); }}>Restablecer filtros</button>
             </div>
             <label className="flex w-72 max-w-full items-center gap-2 rounded-2xl border border-white/60 bg-white/80 px-3 py-2.5 shadow-lg shadow-slate-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80">
               <Search size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
@@ -355,7 +357,7 @@ const StrategicMap = () => {
           </section>
           {mode === 'quality' && (
             <div className="absolute bottom-5 left-5 z-10 max-w-sm rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3 text-xs text-amber-950 shadow-lg backdrop-blur-xl dark:border-amber-500/20 dark:bg-amber-950/80 dark:text-amber-100">
-              <strong>{metrics.membersWithoutLocation} registros</strong> necesitan una ubicación válida. Selecciona “Pastoral” para consultar y completar sus fichas autorizadas.
+              <strong>{metrics.membersWithoutLocation} registros</strong> necesitan una ubicación válida. Puedes seleccionarlos en el listado y abrir su ficha CRM para completarla.
             </div>
           )}
           <MapVisuals 
@@ -388,6 +390,14 @@ const StrategicMap = () => {
             />
           )}
         </div>
+        <MapMemberResults members={filteredMembers} canOpenCRM={hasPermission('members', 'edit')} layersHidden={!showMembers || mode === 'cells'} onSelect={(member) => {
+          setSelectedItem({ type: 'member', data: member });
+          if (hasValidCoordinates(member.latitude, member.longitude)) {
+            setShowMembers(true);
+            if (mode === 'cells') setMode('pastoral');
+            focusLocation(member.latitude!, member.longitude!);
+          }
+        }} />
       </div>
     </div>
   );

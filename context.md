@@ -479,3 +479,6 @@ Captura y sesión real confirmaron TypeError al leer center. Causa: react-map-gl
 
 ## 2026-12-05 — Registro Google y CRM
 Ficha en /mi-ficha con cuatro pasos, formularios nativos etiquetados, foco al cambiar de paso y estados de carga/error/reintento. Reutiliza la base visual existente; no añade biblioteca UI. Patrón de estado consultado en shadcn Alert; conserva accesibilidad, móvil y ausencia de animación obligatoria. Guardado mediante RPC autenticada, con identidad de auth.uid y campos permitidos, sin modificar roles. Diseño aprobado: docs/superpowers/specs/2026-12-05-google-crm-design.md.
+
+## 2026-12-05 — Ubicación CRM y resultados territoriales
+Coordenadas opcionales con mensajes de validación; auto-resolución de Google Maps cancelable y con espera limitada. Listado permanente accesible, contactos sin ubicación, selección que centra mapa y enlace a ficha con permiso de edición. Se consultó Alert de shadcn y guía de interfaz de Obsidian; se conservaron controles nativos, React/Tailwind y la base existente sin dependencias nuevas. Revisión visual pendiente: navegador deshabilitado en Work.

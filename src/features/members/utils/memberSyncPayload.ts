@@ -10,6 +10,8 @@ export function createMemberSyncPayload(
   const { emails, additional_phones, ...member } = data;
   return {
     ...member,
+    latitude: typeof data.latitude === 'number' && Number.isFinite(data.latitude) ? data.latitude : null,
+    longitude: typeof data.longitude === 'number' && Number.isFinite(data.longitude) ? data.longitude : null,
     id,
     is_leader: data.is_leader || false,
     emails: emails ?? [],

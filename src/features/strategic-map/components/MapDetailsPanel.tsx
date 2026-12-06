@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify';
 import type { Cell } from '../../../types';
 import type { StrategicMapMember, StrategicMapSelection } from '../types';
 import { formatWhatsAppLink } from '../../../utils/whatsapp';
+import { hasValidCoordinates } from '../utils/geoAnalysis';
 
 interface MapDetailsPanelProps {
   selectedItem: StrategicMapSelection;
@@ -100,7 +101,7 @@ export const MapDetailsPanel = ({ selectedItem, onClose, onFocusLocation, canVie
           )}
         </div>
 
-        {member.latitude && member.longitude && (
+        {hasValidCoordinates(member.latitude, member.longitude) && (
           <button
             onClick={() => onFocusLocation(Number(member.latitude), Number(member.longitude))}
             className="w-full bg-primary hover:bg-blue-800 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-4"
