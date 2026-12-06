@@ -1,4 +1,4 @@
-## [1.14.60] - 2026-12-05
+## [1.14.61] - 2026-12-05
 
 ### Corregido
 - La renovación de una página abierta evita bloquear la activación del worker.
