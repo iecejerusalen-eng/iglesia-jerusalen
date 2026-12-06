@@ -460,3 +460,9 @@ Verificación local: build, ESLint focalizado, 264 pruebas unitarias de 62 suite
 
 ## 2026-12-05 — Apologética editorial 1.14.59
 Siete guías con fuentes contrastadas, imágenes ilustrativas WebP, búsqueda y lectura accesible. Sin dependencias nuevas. Publicación preparada en rama aislada desde origin/main.
+
+
+## 2026-12-05 — Corrección móvil PWA 1.14.60
+Causa: injectManifest con autoUpdate carecía de skipWaiting y clients.claim; la navegación devolvía siempre el shell precacheado. Se activa el worker nuevo, se renuevan Programas abiertos y se prefiere HTML de red con respaldo offline. Fuente: documentación oficial Vite PWA injectManifest.
+
+Comprobación de actualización real en Chromium móvil (390 px): shell antiguo -> nuevo automáticamente sin limpiar caché; recarga sin conexión conserva el shell nuevo. Se evita esperar navigate dentro de activate para no bloquear las solicitudes de navegación.

@@ -1,3 +1,10 @@
+## [1.14.60] - 2026-12-05
+
+### Corregido
+- La renovación de una página abierta evita bloquear la activación del worker.
+- La PWA activa las actualizaciones sin quedar esperando pestañas antiguas y renueva las páginas públicas de Programas abiertas.
+- La navegación consulta el HTML vigente con conexión y conserva la lectura sin conexión mediante el respaldo local.
+
 ## [1.14.59] - 2026-12-05
 
 ### Añadido
