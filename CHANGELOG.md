@@ -1,3 +1,14 @@
+## [1.14.64] - 2026-12-05
+
+### Corregido
+- Los perfiles de Google conservan nombre, correo y foto en Usuarios; se reparan datos básicos faltantes sin cambiar permisos.
+- La sincronización de perfiles se realiza en el servidor y evita consultas dentro del bloqueo de autenticación.
+- El listado de usuarios sigue disponible si falla una consulta auxiliar del CRM.
+
+### Añadido
+- Registro con Google y ficha personal en cuatro pasos en /mi-ficha, con datos opcionales y confirmación de uso.
+- Guardado transaccional con correo verificado, protección de permisos y reintentos sin duplicar fichas ni borrar información previa durante la vinculación.
+
 ## [1.14.63] - 2026-12-05
 
 ### Corregido

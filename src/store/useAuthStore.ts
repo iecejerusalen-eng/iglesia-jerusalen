@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { User, Subscription } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import type { UserRole } from '../types';
-import { checkSessionLogic, initializeAuthLogic } from '../features/auth/services/authService';
+import { checkSessionLogic, initializeAuthLogic, invalidateAuthRequests } from '../features/auth/services/authService';
 
 export interface AuthState {
   user: User | null;
@@ -79,6 +79,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   })),
 
   logout: async () => {
+    invalidateAuthRequests();
     try {
       const prefix = `jerusalen-recovery:${get().user?.id}:`;
       for (const key of Object.keys(sessionStorage)) if (key.startsWith(prefix)) sessionStorage.removeItem(key);

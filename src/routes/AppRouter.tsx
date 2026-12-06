@@ -16,6 +16,7 @@ const AdminLayout = lazyWithRetry(() => import('../layouts/AdminLayout'));
 const Home = lazyWithRetry(() => import('../pages/public/Home'));
 const Anniversary65 = lazyWithRetry(() => import('../pages/public/Anniversary65'));
 const PlanYourVisit = lazyWithRetry(() => import('../pages/public/PlanYourVisit'));
+const RegistrationWizard = lazyWithRetry(() => import('../features/registration/RegistrationWizard'));
 const Login = lazyWithRetry(() => import('../pages/auth/Login'));
 const Agenda = lazyWithRetry(() => import('../pages/admin/Agenda'));
 const Store = lazyWithRetry(() => import('../pages/public/Store'));
@@ -190,6 +191,7 @@ export default function AppRouter() {
           <Route path="/" element={<Home />} />
           <Route path="/visita" element={<PlanYourVisit />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/mi-ficha" element={<RegistrationWizard />} />
           <Route path="/tienda" element={!visibilityLoaded ? <PageSkeleton /> : visibility.store ? <Store /> : <Navigate to="/" replace />} />
           <Route path="/cart" element={!visibilityLoaded ? <PageSkeleton /> : visibility.store ? <Cart /> : <Navigate to="/" replace />} />
           <Route path="/donaciones" element={<Donations />} />
