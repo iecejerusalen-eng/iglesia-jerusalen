@@ -27,23 +27,24 @@ export const SchedulesSection = ({ sectionData, schedules, loading }: SchedulesS
   );
 
   return (
-    <section id="schedules" className="bg-slate-50 dark:bg-slate-950 py-16 border-y border-slate-200 dark:border-white/10 scroll-mt-24 relative overflow-hidden transition-colors duration-300 !mt-0">
+    <section id="schedules" className="bg-slate-50 dark:bg-slate-950 py-10 md:py-16 border-y border-slate-200 dark:border-white/10 scroll-mt-24 relative overflow-hidden transition-colors duration-300 !mt-0">
       <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-church-gold-light/5 rounded-full blur-[100px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-16 relative z-10">
-        <AnimeFadeUp className="text-center max-w-2xl mx-auto space-y-4">
-          <span className="text-xs font-bold text-church-gold-dark dark:text-church-gold-bright uppercase tracking-widest bg-amber-100/50 dark:bg-amber-950/20 px-4 py-1.5 rounded-full">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-9 md:space-y-16 relative z-10">
+        <AnimeFadeUp className="text-center max-w-2xl mx-auto space-y-3 md:space-y-4">
+          <span className="text-[10px] md:text-xs font-bold text-church-gold-dark dark:text-church-gold-bright uppercase tracking-widest bg-amber-100/50 dark:bg-amber-950/20 px-3 md:px-4 py-1.5 rounded-full">
             Reuniones y Servicios
           </span>
-          <h2 className="editorial-heading-accent editorial-heading-accent-center text-4xl md:text-5xl font-serif font-bold text-slate-900 dark:text-white">
+          <h2 className="editorial-heading-accent editorial-heading-accent-center text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-slate-900 dark:text-white">
             {title || 'Horarios de Reunión'}
           </h2>
           {subtitle && (
-            <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+            <p className="hidden md:block text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
               {subtitle}
             </p>
           )}
+          <p className="md:hidden text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Cultos y actividades de la semana.</p>
         </AnimeFadeUp>
 
         {loading ? (
@@ -51,7 +52,40 @@ export const SchedulesSection = ({ sectionData, schedules, loading }: SchedulesS
             <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-church-gold-medium"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          <>
+          <div className="md:hidden overflow-hidden rounded-2xl border border-slate-200 bg-white/80 shadow-sm dark:border-white/10 dark:bg-slate-900/80">
+            {sortedDays.map((day, index) => {
+              const daySchedules = schedulesByDay[day];
+              const primary = daySchedules[0];
+              const remaining = daySchedules.slice(1);
+              return (
+                <details key={day} className={`${index > 0 ? 'border-t border-slate-200 dark:border-white/10' : ''} group`}>
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 px-3.5 py-3 marker:content-none [&::-webkit-details-marker]:hidden">
+                    <span className={`w-[4.6rem] shrink-0 rounded-lg px-2 py-1 text-center text-[9px] font-extrabold uppercase tracking-wide ${day === 'Domingo' ? 'bg-church-gold-emphasis-soft text-church-gold-emphasis' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                      {day}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-100">{primary?.title}</span>
+                      {remaining.length > 0 && <span className="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">+{remaining.length} {remaining.length === 1 ? 'actividad' : 'actividades'}</span>}
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-church-gold-emphasis dark:text-church-gold-bright">{primary?.time_range}</span>
+                  </summary>
+                  {remaining.length > 0 && (
+                    <div className="space-y-2 px-3.5 pb-3.5 pl-[5.8rem]">
+                      {remaining.map((schedule) => (
+                        <div key={schedule.id} className="flex items-start justify-between gap-3 border-t border-slate-100 pt-2 text-[11px] dark:border-white/10">
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">{schedule.title}</span>
+                          <span className="shrink-0 whitespace-nowrap text-slate-500 dark:text-slate-400">{schedule.time_range}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
             <AnimeStaggerGrid className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
               {sortedDays
                 .filter((day) => day !== 'Domingo')
@@ -189,6 +223,7 @@ export const SchedulesSection = ({ sectionData, schedules, loading }: SchedulesS
               </div>
             )}
           </div>
+          </>
         )}
       </div>
     </section>

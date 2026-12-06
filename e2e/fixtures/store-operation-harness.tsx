@@ -1,0 +1,11 @@
+import ReactDOM from 'react-dom/client';
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+import {BrowserRouter} from 'react-router-dom';
+import {useAuthStore} from '../../src/store/useAuthStore';
+import StoreOperationSettings from '../../src/features/store/components/StoreOperationSettings';
+import PickupInformation from '../../src/features/store/components/PickupInformation';
+import '../../src/index.css';
+const root=document.getElementById('root');
+if(!root)throw new Error('Falta raíz QA');
+useAuthStore.setState({user:{id:'00000000-0000-0000-0000-000000000003',aud:'authenticated',app_metadata:{},user_metadata:{},created_at:'2026-10-23T00:00:00Z'},isLoading:false});
+ReactDOM.createRoot(root).render(<BrowserRouter><QueryClientProvider client={new QueryClient()}><main className="min-h-screen bg-slate-50 p-4 dark:bg-slate-950"><StoreOperationSettings/><PickupInformation/></main></QueryClientProvider></BrowserRouter>);

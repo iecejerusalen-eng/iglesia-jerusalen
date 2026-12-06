@@ -49,13 +49,26 @@ function wrapper({ children }: { children: ReactNode }) {
 const payload = { sessionId: 'session-1', cashierName: 'Caja', customerName: 'Cliente', paymentMethod: 'cash' as const, items: [{ product, quantity: 1, unit_price: 10, discount: 0 }], subtotal: 10, taxTotal: 1, discountTotal: 0, total: 11, amountPaid: 20, changeDue: 9 };
 
 describe('Persistencia de productos', () => {
-  it('actualiza variantes conservando sus identificadores', async () => {
+  it('actualiza precios y variantes conservando sus identificadores y existencias', async () => {
     const { result } = renderHook(() => useStoreMutations(), { wrapper });
-    await act(async () => { await result.current.updateProduct.mutateAsync({ id: product.id, product: { name: 'Nuevo nombre', stock: 777 }, variants: [{ ...variant, stock: 777 }] }); });
+    const productChanges = {
+      name: 'Nuevo nombre',
+      price: 19.99,
+      discount_price: 17.5,
+      metadata: { price_tiers: [{ min_quantity: 3, unit_price: 16, label: 'Mayorista' }] },
+      stock: 777,
+    };
+    await act(async () => { await result.current.updateProduct.mutateAsync({ id: product.id, product: productChanges, variants: [{ ...variant, stock: 777, price_adjustment: 4.5 }] }); });
     expect(calls.some(call => call.table === 'product_variants' && call.action === 'delete')).toBe(false);
     const update = calls.find(call => call.table === 'product_variants' && call.action === 'update');
-    expect(update?.payload).toEqual(expect.objectContaining({ id: variant.id, product_id: product.id }));
+    expect(update?.payload).toEqual(expect.objectContaining({ id: variant.id, product_id: product.id, price_adjustment: 4.5 }));
     expect(update?.payload).not.toHaveProperty('stock');
+    expect(calls.find(call => call.table === 'products' && call.action === 'update')?.payload).toEqual(expect.objectContaining({
+      name: 'Nuevo nombre',
+      price: 19.99,
+      discount_price: 17.5,
+      metadata: productChanges.metadata,
+    }));
     expect(calls.find(call => call.table === 'products' && call.action === 'update')?.payload).not.toHaveProperty('stock');
   });
   it('protege variantes con pedidos antes de modificar el producto', async () => {

@@ -8,6 +8,7 @@ import { useAudioPlayerStore } from '../../store/useAudioPlayerStore';
 import { supabase } from '../../config/supabase';
 import type { PodcastEpisode, PodcastShow } from '../../features/podcast/types';
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
+import { useSearchParams } from 'react-router-dom';
 
 export const Podcast = () => {
   const [episodes, setEpisodes] = useState<PodcastEpisode[]>([]);
@@ -15,6 +16,8 @@ export const Podcast = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState<Partial<PodcastShow> | null>(null);
+  const [searchParams] = useSearchParams();
+  const requestedEpisodeId = searchParams.get('episode');
 
   const { currentTrack, isPlaying, playTrack, togglePlay } = useAudioPlayerStore();
 
@@ -63,6 +66,16 @@ export const Podcast = () => {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (loading || !requestedEpisodeId || !episodes.some((episode) => episode.id === requestedEpisodeId)) return;
+    const frame = window.requestAnimationFrame(() => {
+      const episodeCard = document.getElementById(`podcast-episode-${requestedEpisodeId}`);
+      episodeCard?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+      episodeCard?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [episodes, loading, requestedEpisodeId]);
 
   const filteredEpisodes = episodes.filter(ep => {
     const matchesSearch = ep.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -167,6 +180,8 @@ export const Podcast = () => {
               return (
                 <motion.div
                   key={episode.id}
+                  id={`podcast-episode-${episode.id}`}
+                  tabIndex={-1}
                   whileHover={{ y: -4 }}
                   className="bg-slate-900/80 border border-white/10 hover:border-amber-400/40 rounded-2xl p-5 shadow-xl backdrop-blur-md flex flex-col justify-between space-y-4 group transition-all"
                 >

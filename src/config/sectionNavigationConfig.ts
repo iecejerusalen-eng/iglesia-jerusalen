@@ -229,6 +229,26 @@ export const PAGE_SECTIONS_CONFIG: PageSectionConfig[] = [
     ]
   },
   {
+    pathPattern: '^/programas/estudio-biblico$',
+    title: 'Estudio bíblico',
+    sections: [
+      { id: 'bible-study-hero', label: 'Estudio', icon: BookOpen },
+      { id: 'bible-study-workspace', label: 'Explorar', icon: Compass },
+      { id: 'bible-study-sources', label: 'Fuentes', icon: Info }
+    ]
+  },
+  {
+    pathPattern: '^/programas/apologetica$',
+    title: 'Apologética y diálogo',
+    sections: [
+      { id: 'apologetics_hero', label: 'Introducción', icon: MessageCircle },
+      { id: 'apologetics_method', label: 'Método', icon: Compass },
+      { id: 'apologetics_guides', label: 'Guías', icon: BookOpen },
+      { id: 'apologetics_doctrine', label: 'Nuestra doctrina', icon: ShieldCheck },
+      { id: 'apologetics_sources', label: 'Fuentes', icon: Info }
+    ]
+  },
+  {
     pathPattern: '^/programas/[^/]+$',
     title: 'Detalle de Programa',
     sections: [
@@ -243,7 +263,9 @@ export const PAGE_SECTIONS_CONFIG: PageSectionConfig[] = [
     title: 'Catálogo de Programas',
     sections: [
       { id: 'programs_hero', label: 'Programas', icon: GraduationCap },
-      { id: 'programs_categories', label: 'Categorías', icon: Compass },
+      { id: 'programs_bible_study', label: 'Estudio bíblico', icon: BookOpen },
+      { id: 'programs_apologetics', label: 'Guías temáticas', icon: MessageCircle },
+      { id: 'programs_categories', label: 'Formatos', icon: Compass },
       { id: 'programs_grid', label: 'Catálogo', icon: BookOpen }
     ]
   },

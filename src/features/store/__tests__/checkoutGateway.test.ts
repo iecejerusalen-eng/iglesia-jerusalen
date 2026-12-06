@@ -17,6 +17,11 @@ beforeEach(() => {
   backend.signedUrl.mockResolvedValue('https://example.invalid/signed');
 });
 describe('Pasarela de pedidos', () => {
+  it('exige sesión para configurar retiro y rol, sin aceptar actor del cliente', async () => {
+    for(const action of ['operation_read','operation_save','operation_role_save','operation_methods_save']) expect((await handler(jsonRequest({action,payload:{}}))).status).toBe(401);
+    await handler(jsonRequest({action:'operation_save',payload:{actor_id:'forged'}},{authorization:'Bearer verified-token'}));
+    expect(backend.execute).toHaveBeenCalledWith('operation_save','verified-user','',{actor_id:'forged'});
+  });
   it('exige sesión verificada para vincular y abrir biblioteca', async () => {
     for (const action of ['customer_claim', 'customer_library', 'customer_digital_open']) expect((await handler(jsonRequest({ action, payload: {} }))).status).toBe(401);
     await handler(jsonRequest({ action: 'customer_library', payload: { actor_id: 'forged' } }, { authorization: 'Bearer verified-token' }));

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Share2, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, Share2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CHURCH_LOCATION } from '../../components/map/churchLocation';
 
@@ -17,7 +17,7 @@ const GALLERY = [
   },
 ] as const;
 
-const ANNIVERSARY_SHARE_TEXT = 'Hoy celebramos 65 años de Iglesia Jerusalén. Damos gracias a Dios por cada persona que forma parte de esta comunidad. ¡Te esperamos el domingo 25 de octubre! Preludio 08:45, culto 09:00. Baquerizo Moreno entre Av. Colón y Tulcán, Milagro.';
+const ANNIVERSARY_SHARE_TEXT = 'Damos gracias a Dios por los 65 años de Iglesia Jerusalén y por cada persona que forma parte de esta comunidad.';
 
 export default function Anniversary65() {
   const [activeImage, setActiveImage] = useState(0);
@@ -32,7 +32,7 @@ export default function Anniversary65() {
     <>
       <Helmet>
         <title>65.º aniversario | Iglesia Jerusalén</title>
-        <meta name="description" content="Celebremos 65 años de Iglesia Jerusalén. Domingo 25 de octubre de 2026: preludio a las 08:45 y culto a las 09:00 en Milagro." />
+        <meta name="description" content="Una página de gratitud por los 65 años de Iglesia Jerusalén y su comunidad en Milagro, Ecuador." />
         <meta property="og:title" content="65.º aniversario | Iglesia Jerusalén" />
         <meta property="og:description" content="Testigos fieles en nuestra comunidad y hasta los confines de la tierra." />
         <meta property="og:image" content={`${window.location.origin}/images/cuadrangular/jerusalen.webp`} />
@@ -88,24 +88,17 @@ export default function Anniversary65() {
           </div>
         </section>
 
-        <section aria-labelledby="anniversary-event-title" className="border-y border-slate-200 bg-white/75 dark:border-white/10 dark:bg-white/[.03]">
+        <section aria-labelledby="anniversary-story-title" className="border-y border-slate-200 bg-white/75 dark:border-white/10 dark:bg-white/[.03]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[.75fr_1.25fr] lg:items-center lg:px-12">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.18em] text-amber-800 dark:text-amber-300">Nos reunimos</p>
-              <h2 id="anniversary-event-title" className="mt-2 font-serif text-3xl font-black text-[#10274a] dark:text-white sm:text-4xl">Domingo, 25 de octubre</h2>
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-amber-800 dark:text-amber-300">Con gratitud</p>
+              <h2 id="anniversary-story-title" className="mt-2 font-serif text-3xl font-black text-[#10274a] dark:text-white sm:text-4xl">Una historia compartida</h2>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-900">
-                <CalendarDays size={20} className="mt-0.5 shrink-0 text-blue-800 dark:text-blue-300" aria-hidden="true" />
-                <p className="text-sm leading-6 text-slate-700 dark:text-slate-200"><strong className="block text-slate-950 dark:text-white">Preludio · 08:45</strong>Inicio del encuentro.</p>
-              </div>
-              <div className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-900">
-                <CalendarDays size={20} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
-                <p className="text-sm leading-6 text-slate-700 dark:text-slate-200"><strong className="block text-slate-950 dark:text-white">Culto · 09:00</strong>Celebración del aniversario.</p>
-              </div>
-              <div className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 sm:col-span-2 dark:bg-slate-900">
+            <div className="rounded-2xl bg-slate-50 p-5 dark:bg-slate-900 sm:p-6">
+              <p className="text-sm leading-7 text-slate-700 dark:text-slate-200">Damos gracias a Dios por las personas y generaciones que han formado parte de Iglesia Jerusalén. Esta página conserva el motivo de gratitud por sus 65 años y la invitación a seguir compartiendo la fe y la vida en comunidad.</p>
+              <div className="mt-5 flex items-start gap-3 border-t border-slate-200 pt-4 dark:border-white/10">
                 <MapPin size={20} className="mt-0.5 shrink-0 text-blue-800 dark:text-blue-300" aria-hidden="true" />
-                <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200"><strong className="block text-slate-950 dark:text-white">Iglesia Jerusalén</strong>{CHURCH_LOCATION.address}</p>
+                <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200"><strong className="block text-slate-950 dark:text-white">Iglesia Jerusalén · Milagro</strong>{CHURCH_LOCATION.address}</p>
                 <a href={CHURCH_LOCATION.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-black text-blue-800 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:text-blue-200 dark:hover:bg-white/5">Mapa <ArrowRight size={14} aria-hidden="true" /></a>
               </div>
             </div>
@@ -115,8 +108,8 @@ export default function Anniversary65() {
         <section aria-labelledby="anniversary-share-title" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
           <div className="flex flex-col gap-5 rounded-[1.75rem] bg-[#10274a] px-6 py-8 text-white sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-9">
             <div>
-              <h2 id="anniversary-share-title" className="font-serif text-2xl font-black sm:text-3xl">Una celebración que se comparte</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100/80">Envía una nota de gratitud a alguien que forma parte de esta comunidad.</p>
+              <h2 id="anniversary-share-title" className="font-serif text-2xl font-black sm:text-3xl">Una gratitud que se comparte</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100/80">Envía un mensaje de agradecimiento por la historia y la comunidad de Iglesia Jerusalén.</p>
             </div>
             <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-black text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#10274a]">
               Compartir por WhatsApp <Share2 size={16} aria-hidden="true" />

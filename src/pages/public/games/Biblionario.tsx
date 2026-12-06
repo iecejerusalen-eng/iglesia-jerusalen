@@ -741,6 +741,21 @@ export const Biblionario = () => {
               </div>
             )}
 
+            {currentQuestion.image_url?.startsWith('/images/games/') && (
+              <figure className="relative mt-5 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/45">
+                <img
+                  src={currentQuestion.image_url}
+                  alt="Ilustración artística relacionada con esta pregunta bíblica"
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-52 w-full object-cover sm:max-h-64"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent px-4 pb-3 pt-8 text-[10px] font-bold uppercase tracking-[.14em] text-amber-100/90">
+                  Ilustración bíblica
+                </figcaption>
+              </figure>
+            )}
+
             <h2 id="biblionario-question" className="relative mt-5 text-balance text-left text-2xl font-bold leading-snug tracking-tight text-white sm:text-center sm:text-3xl md:mt-6 md:text-4xl">
               {currentQuestion.question}
             </h2>

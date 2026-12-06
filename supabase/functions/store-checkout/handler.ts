@@ -87,8 +87,9 @@ export function createStoreHandler(backend: StoreBackend, anonKey: string) {
       const { action, payload } = input;
       const inventoryActions = ['inventory_read', 'inventory_profile', 'inventory_move', 'inventory_count_start', 'inventory_count_save', 'inventory_count_commit', 'inventory_count_cancel'];
       const customerActions = ['customer_claim', 'customer_library', 'customer_digital_open'];
-      if (!['create', 'pos', 'status', 'list_orders', 'receipt_read', 'admin_update', ...inventoryActions, ...customerActions].includes(action)) throw new Error('Operación no disponible');
-      if ((['pos', 'list_orders', 'admin_update'].includes(action) || inventoryActions.includes(action) || customerActions.includes(action)) && !actor) return response({ error: 'Inicia sesión para continuar' }, 401);
+      const operationActions = ['operation_read', 'operation_save', 'operation_role_save', 'operation_methods_save'];
+      if (!['create', 'pos', 'status', 'list_orders', 'receipt_read', 'admin_update', ...inventoryActions, ...customerActions, ...operationActions].includes(action)) throw new Error('Operación no disponible');
+      if ((['pos', 'list_orders', 'admin_update'].includes(action) || inventoryActions.includes(action) || customerActions.includes(action) || operationActions.includes(action)) && !actor) return response({ error: 'Inicia sesión para continuar' }, 401);
       const result = await backend.execute(action, actor, typeof input.secret === 'string' ? input.secret : '', payload);
       if (action === 'receipt_read') {
         if (!record(result) || typeof result.path !== 'string') throw new Error('Comprobante no disponible');

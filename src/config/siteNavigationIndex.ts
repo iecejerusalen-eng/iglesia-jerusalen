@@ -8,6 +8,7 @@ import {
   Heart,
   Megaphone,
   Map,
+  MessageCircle,
   Music,
   Radio,
   Send,
@@ -239,6 +240,15 @@ export const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     category: 'formacion',
     keywords: ['programas', 'pensum', 'estudio', 'mallas curriculares', 'diplomados'],
     icon: GraduationCap,
+  },
+  {
+    id: 'nav-apologetica',
+    path: '/programas/apologetica',
+    title: 'Apologética y diálogo',
+    subtitle: 'Guías bíblicas, fuentes institucionales y estudios sobre fe, ciencia e historia',
+    category: 'formacion',
+    keywords: ['apologetica', 'defensa del evangelio', 'defensa de la fe', 'dialogo', 'musulmanes', 'islam', 'testigos de jehova', 'santos de los ultimos dias', 'mormones', 'catolicismo', 'fe y ciencia', 'historia cristiana'],
+    icon: MessageCircle,
   },
   {
     id: 'nav-publicaciones',

@@ -4,9 +4,11 @@ import { supabase } from '../../config/supabase';
 import { X, Plus, Trash2, User, Mail, Phone, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { AnimeFadeUp } from '../animations/AnimeWrappers';
+import { isGoogleAuthUser } from './isGoogleAuthUser';
 
 const CRMRegistrationPrompt = () => {
-  const { user, memberId, firstName, lastName, setMemberId, isLoading } = useAuthStore();
+  const { user, memberId, role, firstName, lastName, setMemberId, isLoading } = useAuthStore();
+  const isGoogleUser = isGoogleAuthUser(user);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isBannerDismissed, setIsBannerDismissed] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -22,7 +24,7 @@ const CRMRegistrationPrompt = () => {
 
   // Initialization
   useEffect(() => {
-    if (isLoading || !user || memberId) return undefined;
+    if (isLoading || !user || memberId || role === 'member' || isGoogleUser) return undefined;
 
     const timer = window.setTimeout(() => {
       const snoozedUntil = localStorage.getItem(`crm_prompt_snoozed_until_${user.id}`);
@@ -49,7 +51,7 @@ const CRMRegistrationPrompt = () => {
     }, 2800);
 
     return () => window.clearTimeout(timer);
-  }, [user, memberId, isLoading, firstName, lastName]);
+  }, [user, memberId, role, isGoogleUser, isLoading, firstName, lastName]);
 
   const handleDismiss = () => {
     if (user) {
@@ -212,7 +214,7 @@ const CRMRegistrationPrompt = () => {
   };
 
   // If loading, not logged in, or already registered, render nothing
-  if (isLoading || !user || memberId) return null;
+  if (isLoading || !user || memberId || role === 'member' || isGoogleUser) return null;
 
   return (
     <>

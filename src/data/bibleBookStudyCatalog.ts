@@ -231,3 +231,23 @@ export const genesisChapterOne = {
     { title: 'El Sabbat', duration: '5:47', category: 'Continuación · Génesis 2:1-3', summary: 'Sigue el motivo del descanso que cierra la semana narrativa.', url: 'https://bibleproject.com/es/videos/sabbat-video/' },
   ],
 };
+
+export type BibleChapterStudyEntry =
+  | { kind: 'genesis-one'; study: typeof genesisChapterOne }
+  | { kind: 'structured'; study: BibleChapterStudyRecord };
+
+/**
+ * Publicly available chapter guides. Add a chapter here only after its content
+ * has been reviewed; the book index and study renderer both read this registry.
+ */
+export const bibleChapterStudyCatalog: Readonly<Record<string, Readonly<Record<number, BibleChapterStudyEntry>>>> = {
+  genesis: {
+    1: { kind: 'genesis-one', study: genesisChapterOne },
+    2: { kind: 'structured', study: genesisChapterTwo },
+    3: { kind: 'structured', study: genesisChapterThree },
+  },
+};
+
+export function getBibleChapterStudy(bookId: string, chapter: number): BibleChapterStudyEntry | undefined {
+  return bibleChapterStudyCatalog[bookId]?.[chapter];
+}
