@@ -285,8 +285,8 @@ export default function UsersManager() {
       ]);
 
       if (profilesResult.error) throw profilesResult.error;
-      if (membersResult.error) throw membersResult.error;
-      if (ministriesResult.error) throw ministriesResult.error;
+      if (membersResult.error) setDatabaseNotice('Las cuentas se cargaron, pero las fichas CRM no están disponibles. Reintenta actualizar.');
+      if (ministriesResult.error) setDatabaseNotice('Las cuentas se cargaron, pero los ministerios no están disponibles.');
 
       const profileRows = (profilesResult.data ?? []) as ProfileQueryRow[];
       setProfiles(profileRows.map(({ member, ...profile }) => ({
@@ -313,6 +313,13 @@ export default function UsersManager() {
       setRefreshing(false);
     }
   }, []);
+
+  useEffect(() => {
+    const channel = supabase.channel('registered-users-refresh')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { void loadData(true); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [loadData]);
 
   const loadSystemPermissions = useCallback(async (role: UserRole) => {
     setLoadingPermissions(true);

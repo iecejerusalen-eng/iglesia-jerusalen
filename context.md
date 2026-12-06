@@ -476,3 +476,6 @@ El arreglo móvil de la PWA se publicó como 1.14.61; estos componentes se prepa
 
 ## 2026-12-05 — Mapa territorial: compatibilidad y recuperación (1.14.63)
 Captura y sesión real confirmaron TypeError al leer center. Causa: react-map-gl 8.1.1 con MapLibre 6.16.0; soporte de v6 desde 8.1.2 según notas oficiales. Se fija react-map-gl 8.1.3 (MIT), sin nueva base UI. Revisados Alert de shadcn en D:/COMPONENTES (ficha y fuente) y catálogo oficial; se adapta el patrón de aviso con React y Tailwind existentes. MapLibre conserva BSD-3-Clause y su worker Vite. Recuperación local del lienzo, timeout de 20 s, listado alternativo sin ampliar datos/permisos, filtros de coordenadas, consultas abortables de 15 s, búsqueda de 10 s y GPS de 12 s. QA local con mapa real de Milagro y caída/restablecimiento del proveedor; no se escribieron datos pastorales.
+
+## 2026-12-05 — Registro Google y CRM
+Ficha en /mi-ficha con cuatro pasos, formularios nativos etiquetados, foco al cambiar de paso y estados de carga/error/reintento. Reutiliza la base visual existente; no añade biblioteca UI. Patrón de estado consultado en shadcn Alert; conserva accesibilidad, móvil y ausencia de animación obligatoria. Guardado mediante RPC autenticada, con identidad de auth.uid y campos permitidos, sin modificar roles. Diseño aprobado: docs/superpowers/specs/2026-12-05-google-crm-design.md.

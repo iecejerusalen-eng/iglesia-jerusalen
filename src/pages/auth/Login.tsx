@@ -1,3 +1,5 @@
+import { googleReturnUrl } from '../../features/registration/model';
+import { clearGoogleRegistration, rememberGoogleRegistration } from '../../features/registration/googleIntent';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -113,11 +115,13 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     setErrorMsg('');
+    clearGoogleRegistration();
+    if (isRegister) rememberGoogleRegistration(new URLSearchParams(window.location.search).get('redirectTo'));
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: googleReturnUrl(window.location.origin,isRegister?'register':'login',new URLSearchParams(window.location.search).get('redirectTo')),
           queryParams: {
             prompt: 'select_account'
           }
@@ -125,6 +129,7 @@ const Login = () => {
       });
       if (error) throw error;
     } catch (err: unknown) {
+      clearGoogleRegistration();
       setErrorMsg(err instanceof Error ? err.message : String(err));
       setLoading(false);
     }
@@ -134,10 +139,10 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-surface dark:bg-gray-900 px-4 py-8 sm:py-12">
       <div className="bg-white dark:bg-gray-800 p-5 sm:p-8 rounded-2xl border border-gray-150 dark:border-gray-700 shadow-md w-full max-w-md">
         <h1 className="text-2xl font-serif font-bold text-gray-800 dark:text-gray-100 text-center">
-          Accede a tu cuenta
+          {isRegister ? 'Crea tu cuenta' : 'Accede a tu cuenta'}
         </h1>
         <p className="mt-2 mb-5 text-center text-sm leading-5 text-gray-500 dark:text-gray-400">
-          Ingresa con Google en un paso. Si tu cuenta tiene permisos, podrás abrir el panel de administración.
+          {isRegister ? 'Regístrate con Google y completa tu ficha de comunidad por pasos.' : 'Ingresa con Google. Tu acceso al panel depende de los permisos de tu cuenta.'}
         </p>
 
         <button
@@ -152,7 +157,7 @@ const Login = () => {
             <path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z" />
             <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z" />
           </svg>
-          {loading ? 'Conectando con Google…' : 'Ingresar con Google'}
+          {loading ? 'Conectando con Google…' : isRegister ? 'Registrarse con Google' : 'Ingresar con Google'}
         </button>
 
         <div className="relative my-5">
