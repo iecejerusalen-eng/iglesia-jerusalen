@@ -22,6 +22,7 @@ interface MapSidebarProps {
   canManageCells: boolean;
   
   isCreatingCell: boolean;
+  isSavingCell?: boolean;
   setIsCreatingCell: (val: boolean) => void;
   cellForm: { name: string; sector: string; leader_id: string; latitude: number; longitude: number; status: 'active' | 'paused' | 'planning' | 'archived'; capacity: number | null; coverage_radius_m: number };
   setCellForm: React.Dispatch<React.SetStateAction<{ name: string; sector: string; leader_id: string; latitude: number; longitude: number; status: 'active' | 'paused' | 'planning' | 'archived'; capacity: number | null; coverage_radius_m: number }>>;
@@ -42,7 +43,7 @@ export const MapSidebar = ({
   showHeatmap, setShowHeatmap,
   showOtherChurches, setShowOtherChurches,
   cells, profiles, canManageCells,
-  isCreatingCell, setIsCreatingCell,
+  isCreatingCell, setIsCreatingCell, isSavingCell = false,
   cellForm, setCellForm,
   handleCreateCell, handleDeleteCell,
   getCurrentLocation, onFocusLocation,
@@ -212,8 +213,9 @@ export const MapSidebar = ({
                 <input
                   type="number"
                   step="any"
-                  value={cellForm.latitude}
-                  onChange={e => setCellForm((prev) => ({ ...prev, latitude: Number(e.target.value) }))}
+                  aria-label="Latitud de la célula" required min="-90" max="90"
+                  value={Number.isFinite(cellForm.latitude) ? cellForm.latitude : ''}
+                  onChange={e => setCellForm((prev) => ({ ...prev, latitude: e.currentTarget.valueAsNumber }))}
                   className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-slate-600 dark:text-gray-400 font-mono shadow-2xs focus:outline-none"
                 />
               </div>
@@ -222,8 +224,9 @@ export const MapSidebar = ({
                 <input
                   type="number"
                   step="any"
-                  value={cellForm.longitude}
-                  onChange={e => setCellForm((prev) => ({ ...prev, longitude: Number(e.target.value) }))}
+                  aria-label="Longitud de la célula" required min="-180" max="180"
+                  value={Number.isFinite(cellForm.longitude) ? cellForm.longitude : ''}
+                  onChange={e => setCellForm((prev) => ({ ...prev, longitude: e.currentTarget.valueAsNumber }))}
                   className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-slate-600 dark:text-gray-400 font-mono shadow-2xs focus:outline-none"
                 />
               </div>
@@ -263,9 +266,10 @@ export const MapSidebar = ({
               </button>
               <button
                 type="submit"
+                disabled={isSavingCell}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl font-bold transition-all shadow-md shadow-emerald-600/10 cursor-pointer"
               >
-                Crear
+                {isSavingCell ? 'Guardando…' : 'Crear'}
               </button>
             </div>
           </form>

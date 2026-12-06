@@ -1,3 +1,14 @@
+## [1.14.63] - 2026-12-05
+
+### Corregido
+- El mapa territorial usa react-map-gl 8.1.3, compatible con MapLibre 6, para evitar el cierre al leer center.
+- Los errores de datos se muestran como errores y las consultas tienen cancelación y tiempo máximo.
+- Búsqueda de direcciones y GPS con límites de espera, coordenadas validadas y protección al guardar células.
+
+### Mejorado
+- Recuperación local del mapa, reintento y listado territorial si falla el lienzo o la cartografía.
+- Búsqueda disponible en móvil y atribución cartográfica visible.
+
 ## [1.14.61] - 2026-12-05
 
 ### Corregido

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { toast } from 'sonner';
 import { AlertCircle, CheckCircle2, Layers3, LocateFixed, Menu, RefreshCw, Search, Target, UsersRound, X } from 'lucide-react';
@@ -7,16 +7,18 @@ import { useMapMutations } from '../../features/strategic-map/hooks/useMapMutati
 import { MapSidebar } from '../../features/strategic-map/components/MapSidebar';
 import { MapVisuals } from '../../features/strategic-map/components/MapVisuals';
 import { MapDetailsPanel } from '../../features/strategic-map/components/MapDetailsPanel';
-import { calculateStrategicMapMetrics, filterMembersForMap } from '../../features/strategic-map/utils/geoAnalysis';
+import { hasValidCoordinates, calculateStrategicMapMetrics, filterMembersForMap } from '../../features/strategic-map/utils/geoAnalysis';
 import type { StrategicMapMode, StrategicMapSelection } from '../../features/strategic-map/types';
 import { usePermissions } from '../../hooks/usePermissions';
 import type { MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre';
+
+import { searchMapAddress } from '../../features/strategic-map/utils/reliability';
 
 const CHURCH_COORDS = { lat: -2.139188, lng: -79.5949891 }; // Iglesia Jerusalén Central (Milagro, Ecuador)
 
 const StrategicMap = () => {
   const { members, cells, locations, profiles, isLoading, error, refetch } = useStrategicMapData();
-  const { createCell, handleDeleteCell } = useMapMutations();
+  const { createCell, handleDeleteCell, isCreatingCell: isSavingCell } = useMapMutations();
   const { hasPermission } = usePermissions();
 
   // Layer toggles
@@ -52,6 +54,8 @@ const StrategicMap = () => {
   // Geocoding Search State
   const [searchQuery, setSearchQuery] = useState('');
   const [geocoding, setGeocoding] = useState(false);
+  const searchAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => searchAbort.current?.abort(), []);
 
   // Cell creation state
   const [isCreatingCellUI, setIsCreatingCellUI] = useState(false);
@@ -136,13 +140,15 @@ const StrategicMap = () => {
       },
       (err) => {
         toast.error('Error al obtener ubicación GPS: ' + err.message);
-      }
+      },
+      { timeout: 12_000, maximumAge: 60_000, enableHighAccuracy: false }
     );
   };
 
   const handleCreateCell = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cellForm.name) {
+    if (isSavingCell) return;
+    if (!cellForm.name.trim()) {
       toast.error('El nombre de la célula es obligatorio');
       return;
     }
@@ -151,7 +157,9 @@ const StrategicMap = () => {
       return;
     }
 
-    createCell(cellForm, {
+    if (!hasValidCoordinates(cellForm.latitude, cellForm.longitude)) { toast.error('Indica coordenadas válidas para la célula.'); return; }
+    if (cellForm.capacity !== null && (!Number.isInteger(cellForm.capacity) || cellForm.capacity < 1)) { toast.error('La capacidad debe ser un entero positivo.'); return; }
+    createCell({ ...cellForm, name: cellForm.name.trim() }, {
       onSuccess: () => {
         setIsCreatingCellUI(false);
         setCellForm({
@@ -169,6 +177,8 @@ const StrategicMap = () => {
   };
 
   const focusLocation = (lat: number, lng: number) => {
+    if (!hasValidCoordinates(lat, lng)) { toast.error('Este registro no tiene coordenadas válidas.'); return; }
+    setViewState(prev => ({ ...prev, latitude: lat, longitude: lng, zoom: 16 }));
     mapRef.current?.flyTo({
       center: [lng, lat],
       zoom: 16,
@@ -179,16 +189,16 @@ const StrategicMap = () => {
   const centerOnChurch = () => focusLocation(CHURCH_COORDS.lat, CHURCH_COORDS.lng);
 
   const handleGeocodeSearch = async () => {
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim() || geocoding) return;
+    const controller = new AbortController();
+    searchAbort.current?.abort();
+    searchAbort.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
     setGeocoding(true);
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}`);
-      const data = await response.json();
-      if (data && data.length > 0) {
-        const result = data[0];
-        const lat = parseFloat(result.lat);
-        const lon = parseFloat(result.lon);
-        
+      const result = await searchMapAddress(searchQuery, controller.signal);
+      if (result) {
+        const { lat, lon } = result;
         focusLocation(lat, lon);
 
         if (isCreatingCellUI) {
@@ -204,8 +214,9 @@ const StrategicMap = () => {
       }
     } catch (err) {
       console.error('Error in geocoding search:', err);
-      toast.error('Error al realizar la búsqueda geográfica.');
+      toast.error(controller.signal.aborted ? 'La búsqueda tardó demasiado. Intenta nuevamente.' : err instanceof Error ? err.message : 'No se pudo buscar la dirección.');
     } finally {
+      window.clearTimeout(timeout);
       setGeocoding(false);
     }
   };
@@ -312,6 +323,7 @@ const StrategicMap = () => {
           showHeatmap={showHeatmap} setShowHeatmap={setShowHeatmap}
           showOtherChurches={showOtherChurches} setShowOtherChurches={setShowOtherChurches}
           cells={cells} profiles={profiles} canManageCells={canManageMap}
+          isSavingCell={isSavingCell}
           isCreatingCell={isCreatingCellUI} setIsCreatingCell={setIsCreatingCellUI}
           cellForm={cellForm} setCellForm={setCellForm}
           handleCreateCell={handleCreateCell} handleDeleteCell={handleDeleteCell}
@@ -334,6 +346,7 @@ const StrategicMap = () => {
               <input
                 value={memberQuery}
                 onChange={(event) => setMemberQuery(event.target.value)}
+                aria-label="Buscar miembro en el mapa"
                 placeholder="Buscar miembro en el mapa"
                 className="min-w-0 flex-1 bg-transparent text-xs font-medium text-slate-800 outline-none placeholder:text-slate-400 dark:text-white"
               />
