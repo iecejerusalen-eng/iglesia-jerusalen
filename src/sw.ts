@@ -16,8 +16,9 @@ self.addEventListener('activate', (event) => {
     // Do not interrupt admin forms or other workflows.
     if (replacesExistingWorker) {
       const windows = await self.clients.matchAll({ type: 'window' })
-      await Promise.all(windows.filter((client) => new URL(client.url).pathname.startsWith('/programas'))
-        .map((client) => client.navigate(client.url)))
+      // Do not await navigation here: fetches wait for activation to finish.
+      void Promise.all(windows.filter((client) => new URL(client.url).pathname.startsWith('/programas'))
+        .map((client) => client.navigate(client.url))).catch(() => undefined)
     }
   })())
 })
