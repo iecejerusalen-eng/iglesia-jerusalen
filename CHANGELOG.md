@@ -1,3 +1,12 @@
+## [1.14.59] - 2026-12-05
+
+### Añadido
+- Siete guías de apologética con fuentes primarias y comentarios identificados, incluido hinduismo.
+- Imágenes editoriales, búsqueda de guías y fuentes, tiempos de lectura e índice móvil.
+
+### Mejorado
+- Diseño adaptable, navegación accesible por teclado y descubrimiento desde el buscador y sitemap.
+
 ## [1.14.58] - 2026-12-05
 
 ### Añadido
