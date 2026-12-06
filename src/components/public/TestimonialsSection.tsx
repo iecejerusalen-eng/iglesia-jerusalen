@@ -79,23 +79,23 @@ export default function TestimonialsSection() {
 
   return (
     <section 
-      className="max-w-4xl mx-auto px-6 py-20 space-y-12 relative overflow-hidden"
+      className="max-w-4xl mx-auto px-4 py-8 space-y-5 relative overflow-hidden sm:px-6 sm:py-20 sm:space-y-12"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="text-center max-w-2xl mx-auto space-y-4">
+      <div className="text-center max-w-2xl mx-auto space-y-3 sm:space-y-4">
         <span className="inline-block text-xs font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest border border-amber-200 dark:border-amber-900/30 bg-amber-100 dark:bg-amber-950/45 px-4 py-1.5 rounded-full">
           Testimonios
         </span>
-        <h2 className="text-3xl md:text-4xl font-bold font-serif text-slate-900 dark:text-white">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-900 dark:text-white">
           Historias de Transformación
         </h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed">
+        <p className="hidden sm:block text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed">
           Lo que Dios está haciendo en medio de nuestra congregación.
         </p>
       </div>
 
-      <div className="relative min-h-[340px] md:min-h-[280px] flex items-center justify-center">
+      <div className="relative min-h-[270px] sm:min-h-[340px] md:min-h-[280px] flex items-center justify-center">
         {/* Navigation Buttons */}
         <button
           type="button"
@@ -115,17 +115,17 @@ export default function TestimonialsSection() {
         </button>
 
         {/* Carousel slide container */}
-        <div className="w-full max-w-2xl overflow-hidden px-10 py-6">
+        <div className="w-full max-w-2xl overflow-hidden px-8 py-3 sm:px-10 sm:py-6">
           <div
             ref={slideRef}
-            className="bg-white/70 dark:bg-slate-900/60 backdrop-blur-md rounded-3xl p-8 md:p-10 border border-slate-200 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-blue-950/15 flex flex-col justify-between items-center relative text-center"
+            className="bg-white/70 dark:bg-slate-900/60 backdrop-blur-md rounded-3xl p-4 sm:p-8 md:p-10 border border-slate-200 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-blue-950/15 flex flex-col justify-between items-center relative text-center"
           >
             {/* Quote Mark background */}
-            <div className="absolute top-6 left-6 text-amber-500/10 dark:text-amber-500/5 pointer-events-none">
-              <Quote size={80} className="stroke-[3px]" />
+            <div className="absolute left-4 top-4 text-amber-500/10 dark:text-amber-500/5 pointer-events-none sm:left-6 sm:top-6">
+              <Quote size={52} className="stroke-[3px] sm:size-20" />
             </div>
 
-            <div className="space-y-6 relative z-10 flex flex-col items-center">
+            <div className="space-y-3 sm:space-y-6 relative z-10 flex flex-col items-center">
               {/* 5 Stars */}
               <div className="flex gap-1.5 text-amber-500">
                 {Array.from({ length: active.rating }).map((_, i) => (
@@ -134,21 +134,21 @@ export default function TestimonialsSection() {
               </div>
 
               {/* Testimony text */}
-              <p className="text-slate-700 dark:text-slate-200 text-lg md:text-xl font-serif font-light italic leading-relaxed max-w-xl">
+              <p className="text-slate-700 dark:text-slate-200 text-sm sm:text-lg md:text-xl font-serif font-light italic leading-relaxed max-w-xl">
                 "{active.text}"
               </p>
             </div>
 
             {/* Avatar and Identity */}
-            <div className="flex flex-col items-center gap-2 pt-6 mt-8 border-t border-slate-250 dark:border-white/5 w-full max-w-xs relative z-10">
+            <div className="flex flex-col items-center gap-1.5 pt-3 mt-4 sm:gap-2 sm:pt-6 sm:mt-8 border-t border-slate-250 dark:border-white/5 w-full max-w-xs relative z-10">
               {active.avatarUrl ? (
                 <img loading="lazy"
                   src={active.avatarUrl}
                   alt={active.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-amber-500/40"
+                  className="w-10 h-10 rounded-full object-cover border-2 border-amber-500/40 sm:size-12"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center font-bold text-lg shadow-md select-none">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center font-bold text-base shadow-md select-none sm:size-12 sm:text-lg">
                   {active.name[0]}
                 </div>
               )}

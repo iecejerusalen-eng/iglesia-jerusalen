@@ -6,6 +6,7 @@ import { useSearchStore } from '../../store/useSearchStore';
 import { supabase } from '../../config/supabase';
 import {
   Home,
+  LayoutDashboard,
   Info,
   BookOpen,
   Book,
@@ -34,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useMenuStore } from '../../store/useMenuStore';
 import { DEFAULT_MENU_ITEMS } from '../../services/menuService';
+import { usePermissions } from '../../hooks/usePermissions';
 import { buildMobileExploreItems, MOBILE_EXPLORE_GROUPS, type MobileExploreGroupId } from './mobileNavigationModel';
 import { useSiteFeatureVisibilityStore } from '../../store/useSiteFeatureVisibilityStore';
 
@@ -133,6 +135,10 @@ const MobileBottomNav: React.FC = () => {
   const location = useLocation();
   const menuItems = useMenuStore((state) => state.items);
   const featureVisibility = useSiteFeatureVisibilityStore((state) => state.visibility);
+  const { hasPermission } = usePermissions();
+  const canAccessAdmin = hasPermission('dashboard', 'view');
+  const navItemWidth = canAccessAdmin ? 'min-w-0' : 'min-w-[56px]';
+  const navLabelSize = canAccessAdmin ? 'text-[10px] max-[360px]:text-[9px]' : 'text-[11px]';
   const [activeSheet, setActiveSheet] = useState<'explorar' | 'comunidad' | null>(null);
   const [activeSheetPath, setActiveSheetPath] = useState(location.pathname);
   const [activeGroup, setActiveGroup] = useState<MobileExploreGroupId | 'todas'>('todas');
@@ -210,6 +216,7 @@ const MobileBottomNav: React.FC = () => {
   // Estado activo de los accesos visibles para la cuenta actual
   const isHomeActive = location.pathname === '/';
   const isEventsActive = location.pathname === '/eventos';
+  const isAdminActive = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
   const isResourcesActive = (isPanelOpen && activeSheet === 'explorar') || exploreItems.some(
     (item) => item.group === 'recursos' && (location.pathname === item.url || location.pathname.startsWith(`${item.url}/`)),
@@ -227,7 +234,7 @@ const MobileBottomNav: React.FC = () => {
 
   // Mantener visible si hay una hoja o el buscador abierto
   // Las cuentas autorizadas conservan su acceso directo a Admin mientras navegan.
-  const shouldShowNav = isScrollVisible || isPanelOpen || isSearchOpen;
+  const shouldShowNav = canAccessAdmin || isScrollVisible || isPanelOpen || isSearchOpen;
 
   return (
     <>
@@ -248,7 +255,7 @@ const MobileBottomNav: React.FC = () => {
               closeSheet();
             }}
             aria-label="Ir a Inicio"
-            className={`group relative flex-1 min-w-[56px] h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
+            className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
             <motion.div
               whileTap={{ scale: 0.88 }}
@@ -275,7 +282,7 @@ const MobileBottomNav: React.FC = () => {
                 )}
               </div>
               <span
-                className={`text-[11px] mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
+                className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
                   isHomeActive
                     ? 'text-primary dark:text-gold font-bold'
                     : 'text-slate-500 dark:text-slate-400'
@@ -293,7 +300,7 @@ const MobileBottomNav: React.FC = () => {
             aria-label="Explorar todas las páginas públicas"
             aria-expanded={activeSheet === 'explorar'}
             aria-controls="mobile-explore-dialog"
-            className={`group relative flex-1 min-w-[56px] h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
+            className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
             <motion.div
               whileTap={{ scale: 0.88 }}
@@ -320,7 +327,7 @@ const MobileBottomNav: React.FC = () => {
                 )}
               </div>
               <span
-                className={`text-[11px] mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
+                className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
                   isResourcesActive
                     ? 'text-primary dark:text-gold font-bold'
                     : 'text-slate-500 dark:text-slate-400'
@@ -332,7 +339,7 @@ const MobileBottomNav: React.FC = () => {
           </button>
 
           {/* 3. CTA CENTRAL ELEVADO - BUSCAR */}
-          <div className={`relative flex-1 min-w-[56px] h-full flex items-center justify-center`}>
+          <div className={`relative flex-1 ${navItemWidth} h-full flex items-center justify-center`}>
             <motion.button
               type="button"
               onClick={handleCtaSearch}
@@ -351,11 +358,29 @@ const MobileBottomNav: React.FC = () => {
                   />
                 )}
               </span>
-              <span className={`mt-0.5 text-[11px] tracking-tight transition-colors duration-200 ${isSearchOpen ? 'font-bold text-primary dark:text-gold' : 'font-medium text-slate-500 dark:text-slate-400'}`}>
+              <span className={`mt-0.5 ${navLabelSize} tracking-tight transition-colors duration-200 ${isSearchOpen ? 'font-bold text-primary dark:text-gold' : 'font-medium text-slate-500 dark:text-slate-400'}`}>
                 Buscar
               </span>
             </motion.button>
           </div>
+
+          {canAccessAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => { triggerHaptic(8); closeSheet(); }}
+              aria-label="Abrir panel de administración"
+              title="Panel de administración"
+              className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 rounded-xl outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${isAdminActive ? 'text-primary dark:text-gold' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-gold'}`}
+            >
+              <motion.div whileTap={{ scale: 0.9 }} className="relative flex flex-col items-center justify-center">
+                <span className={`grid size-8 place-items-center rounded-xl transition-colors ${isAdminActive ? 'bg-blue-900 text-amber-200 shadow-sm dark:bg-blue-950' : 'bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200'}`}>
+                  <LayoutDashboard size={18} strokeWidth={2.2} aria-hidden="true" />
+                </span>
+                <span className={`${navLabelSize} mt-0.5 tracking-tight font-bold text-primary dark:text-gold`}>Admin</span>
+                {isAdminActive && <motion.span layoutId="bottomNavActiveIndicator" className="absolute -bottom-1 left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-primary shadow-sm shadow-primary/40 dark:bg-gold dark:shadow-gold/40" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+              </motion.div>
+            </Link>
+          )}
 
           {/* 4. EVENTOS */}
           <Link
@@ -365,7 +390,7 @@ const MobileBottomNav: React.FC = () => {
               closeSheet();
             }}
             aria-label="Ir a Eventos y Calendario"
-            className={`group relative flex-1 min-w-[56px] h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
+            className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
             <motion.div
               whileTap={{ scale: 0.88 }}
@@ -393,7 +418,7 @@ const MobileBottomNav: React.FC = () => {
                 )}
               </div>
               <span
-                className={`text-[11px] mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
+                className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
                   isEventsActive
                     ? 'text-primary dark:text-gold font-bold'
                     : 'text-slate-500 dark:text-slate-400'
@@ -411,7 +436,7 @@ const MobileBottomNav: React.FC = () => {
             aria-label="Abrir comunidad, ministerios y peticiones"
             aria-expanded={activeSheet === 'comunidad'}
             aria-controls="mobile-explore-dialog"
-            className={`group relative flex-1 min-w-[56px] h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
+            className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
             <motion.div
               whileTap={{ scale: 0.88 }}
@@ -439,13 +464,13 @@ const MobileBottomNav: React.FC = () => {
                 )}
               </div>
               <span
-                className={`text-[11px] mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
+                className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
                   isCommunityActive
                     ? 'text-primary dark:text-gold font-bold'
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                Comunidad
+                {canAccessAdmin ? 'Vida' : 'Comunidad'}
               </span>
             </motion.div>
           </button>

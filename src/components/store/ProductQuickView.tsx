@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useCartStore } from '../../store/useCartStore';
 import type { Product } from '../../types';
 import {
@@ -102,12 +103,12 @@ const ProductQuickView = ({ product, onClose, onNext, onPrev }: ProductQuickView
   const variantImage = matchedVariant?.cloudinary_image_url;
   const displayImage = variantImage || activeImage || baseImage;
 
-  return (
+  return createPortal((
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       <motion.div
@@ -115,7 +116,7 @@ const ProductQuickView = ({ product, onClose, onNext, onPrev }: ProductQuickView
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.95, y: 20, opacity: 0 }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        ref={dialogRef} role="dialog" aria-modal="true" aria-label={product.name} tabIndex={-1} className="bg-white dark:bg-slate-900 w-full max-w-5xl max-h-[90vh] rounded-3xl overflow-hidden shadow-2xl relative flex flex-col"
+        ref={dialogRef} role="dialog" aria-modal="true" aria-label={product.name} tabIndex={-1} className="bg-white dark:bg-slate-900 w-full max-w-5xl max-h-[calc(100vh-1rem)] rounded-3xl overflow-hidden shadow-2xl relative flex flex-col" style={{ maxHeight: 'calc(100dvh - 1rem)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Options */}
@@ -148,7 +149,7 @@ const ProductQuickView = ({ product, onClose, onNext, onPrev }: ProductQuickView
         )}
 
         {/* Content Area - Scrollable */}
-        <div className="overflow-y-auto flex-1 p-6 md:p-10 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+        <div className="overflow-y-auto flex-1 p-4 sm:p-6 md:p-10 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
             {/* Left Column: Media Gallery */}
@@ -428,7 +429,7 @@ const ProductQuickView = ({ product, onClose, onNext, onPrev }: ProductQuickView
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center"
+            className="fixed inset-0 z-[90] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center"
             onClick={(e) => {
               e.stopPropagation();
               setIsLightboxOpen(false);
@@ -458,7 +459,7 @@ const ProductQuickView = ({ product, onClose, onNext, onPrev }: ProductQuickView
         )}
       </AnimatePresence>
     </motion.div>
-  );
+  ), document.body);
 };
 
 export default ProductQuickView;

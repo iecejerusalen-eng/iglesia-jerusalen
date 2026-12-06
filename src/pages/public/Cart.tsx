@@ -10,6 +10,7 @@ import { formatStoreCurrency, isDigitalProduct } from '../../features/store/cata
 import { forgetCompletedCheckout, getCheckout, getCheckoutOptions, readPendingCheckout, reserveCheckout, retryPendingCheckout, submitPrivateReceipt } from '../../features/store/services/checkoutService';
 import type { SecureOrder } from '../../features/store/services/checkoutService';
 import TrackingKey from '../../features/store/components/TrackingKey';
+import PickupInformation from '../../features/store/components/PickupInformation';
 
 const panel = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900 sm:p-6';
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 disabled:opacity-50';
@@ -102,6 +103,7 @@ export default function Cart() {
     <Helmet><title>Carrito y compra | Tienda Jerusalén</title><meta name="description" content="Revisa tu compra, reserva y comprobante privado en Tienda Jerusalén." /></Helmet>
     <p className="text-xs font-bold uppercase tracking-widest text-church-gold-emphasis">Tienda Jerusalén</p>
     <h1 className="mt-3 font-serif text-3xl font-bold">{order ? 'Tu pedido' : 'Revisión del carrito'}</h1>
+    {physical && !order && <PickupInformation />}
     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">1. Revisa tu compra · 2. Reserva · 3. Transfiere y adjunta el comprobante</p>
     {error && <p role="alert" className="my-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}
     {options.isError && <p role="alert" className="my-5 text-sm text-red-700 dark:text-red-300">{options.error.message} <button type="button" onClick={() => { void options.refetch(); }} className="min-h-11 underline">Reintentar configuración</button></p>}

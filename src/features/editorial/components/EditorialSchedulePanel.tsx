@@ -3,6 +3,7 @@ import { CalendarDays, Clock3, FileText, Megaphone, RefreshCw } from 'lucide-rea
 import { Link } from 'react-router-dom';
 import { supabase } from '../../../config/supabase';
 import { usePermissions } from '../../../hooks/usePermissions';
+import { useAuthStore } from '../../../store/useAuthStore';
 
 type ScheduleEntry = {
   id: string;
@@ -23,12 +24,13 @@ const formatScheduleDate = (value: string) => {
 
 export default function EditorialSchedulePanel() {
   const { hasPermission } = usePermissions();
+  const userId = useAuthStore(state => state.user?.id);
   const canSeeEvents = hasPermission('events', 'view');
   const canSeeEditorial = hasPermission('editorial', 'view');
   const canSeePages = hasPermission('pages', 'view');
   const enabled = canSeeEvents || canSeeEditorial || canSeePages;
   const query = useQuery({
-    queryKey: ['admin-editorial-schedule', canSeeEvents, canSeeEditorial],
+    queryKey: ['admin-editorial-schedule', userId, canSeeEvents, canSeeEditorial, canSeePages],
     enabled,
     staleTime: 60_000,
     queryFn: async () => {

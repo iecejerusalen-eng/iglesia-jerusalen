@@ -28,6 +28,7 @@ import EventsGrid from '../../features/events/components/EventsGrid';
 import EventsCalendar from '../../features/events/components/calendar/EventsCalendar';
 import CalendarPdfDialog from '../../components/common/CalendarPdfDialog';
 import { exportEventsPdf } from '../../utils/calendarPdfExport';
+import { ecuadorDateKey } from '../../utils/dateInEcuador';
 
 type MainViewMode = 'table' | 'grid' | 'calendar';
 
@@ -181,7 +182,7 @@ const EventsManager = () => {
 
     // Status filter
     if (filterStatus !== 'all') {
-      const today = new Date().toISOString().split('T')[0];
+      const today = ecuadorDateKey();
       if (filterStatus === 'upcoming' && event.end_date < today) return false;
       if (filterStatus === 'past' && event.end_date >= today) return false;
     }
@@ -198,7 +199,7 @@ const EventsManager = () => {
   }), [events, filterMinistry, filterStatus, searchQuery, userProfile, userRoles]);
 
   const eventStats = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = ecuadorDateKey();
     return {
       total: events.length,
       upcoming: events.filter((event) => event.end_date >= today).length,

@@ -40,6 +40,8 @@ const Petitions = lazyWithRetry(() => import('../pages/public/Petitions'));
 const SongsLibrary = lazyWithRetry(() => import('../pages/public/SongsLibrary'));
 const ProgramsOverview = lazyWithRetry(() => import('../pages/public/ProgramsOverview'));
 const BibleStudyHub = lazyWithRetry(() => import('../pages/public/BibleStudyHub'));
+const ApologeticsHub = lazyWithRetry(() => import('../pages/public/ApologeticsHub'));
+const ApologeticsTopic = lazyWithRetry(() => import('../pages/public/ApologeticsTopic'));
 const CertificateViewer = lazyWithRetry(() => import('../pages/lms/CertificateViewer'));
 const VirtualClassroomLanding = lazyWithRetry(() => import('../pages/public/VirtualClassroomLanding'));
 const Presentation = lazyWithRetry(() => import('../pages/public/Presentation').then(m => ({ default: m.Presentation })));
@@ -224,6 +226,8 @@ export default function AppRouter() {
           <Route path="/recursos/alabanzas/:songSlug" element={<SongsLibrary />} />
           <Route path="/programas" element={<ProgramsOverview />} />
           <Route path="/programas/estudio-biblico" element={<BibleStudyHub />} />
+          <Route path="/programas/apologetica" element={<ApologeticsHub />} />
+          <Route path="/programas/apologetica/:topic" element={<ApologeticsTopic />} />
           <Route path="/programas/:id" element={<ProgramDetail />} />
           <Route path="/publicaciones" element={<PublicationsHub />} />
           <Route path="/publicaciones/:spaceSlug" element={<EditorialSpacePage />} />

@@ -59,7 +59,7 @@ Estado: propuesto / local / verificado / publicado
 
 ### Contrato de datos de capítulo
 
-Los primeros estudios desarrollados en la interfaz usan `BibleChapterStudyRecord` (`src/data/bibleBookStudyCatalog.ts`) y el componente compartido `GenesisChapterStudyTemplate` (`src/components/public/bible/BibleBookCatalog.tsx`). Antes de crear otro componente, añade una ficha de datos con:
+Los estudios estructurados de la interfaz usan `BibleChapterStudyRecord` (`src/data/bibleBookStudyCatalog.ts`) y el componente compartido `BibleChapterStudyTemplate` (`src/components/public/bible/BibleBookCatalog.tsx`). Antes de crear otro componente, añade una ficha de datos con:
 
 - síntesis, referencias completas y movimientos con límites exactos;
 - observaciones separadas de preguntas de conversación;
@@ -68,6 +68,14 @@ Los primeros estudios desarrollados en la interfaz usan `BibleChapterStudyRecord
 - cada fuente con título, URL o referencias bíblicas, afirmación/aporte, tipo, uso permitido y fecha de consulta.
 
 La interfaz no reemplaza esta bitácora. La tabla por afirmación de este documento conserva los límites de la evidencia; la ficha TypeScript hace visible la procedencia junto al estudio y reduce el coste de extender la plantilla. Para volúmenes grandes conviene mover estos registros a archivos de contenido por libro/capítulo conservando este contrato, sin copiar el componente.
+
+#### Registro de disponibilidad y ampliación
+
+`bibleChapterStudyCatalog` (`src/data/bibleBookStudyCatalog.ts`) es el registro único de las guías listas para consulta. Para añadir un capítulo nuevo, prepara su ficha `BibleChapterStudyRecord`, revisa fuentes y referencias según este flujo, y agrega el libro/capítulo al registro con `kind: 'structured'`. El índice del libro usa ese registro para marcar los capítulos que tienen guía, y el panel Estudio usa la misma entrada para elegir la plantilla; no mantengas una segunda lista de capítulos disponibles.
+
+`kind: 'genesis-one'` conserva la guía inicial de Génesis, cuya forma histórica de contenido tiene una presentación propia. Las guías nuevas deben usar `kind: 'structured'` y la plantilla compartida. Atlas, Enciclopedia y Cronología pueden ampliarse en sus catálogos existentes cuando una referencia verificable conecte el capítulo; no inventes ubicaciones, fechas o datos para completar una vista.
+
+La disponibilidad significa que la ficha editorial está publicada en el código del sitio; no equivale a una revisión teológica, jurídica o de licencias fuera de lo que documenta cada fuente. Si cambia el criterio editorial o la fuente, actualiza la bitácora y registra la fecha de consulta.
 
 ## Fuentes añadidas o actualizadas — Génesis 2 y 3
 
@@ -93,7 +101,7 @@ Génesis 2 y 3 comparten ahora `BibleChapterStudyRecord`: resumen y referencias,
 - Biblia: Génesis 2:16-17; 3:1-24; Romanos 5:12-19; 1 Corintios 15:21-22; Romanos 16:20; Hebreos 2:14-15; Apocalipsis 12:9; 20:2. Pasajes consultados mediante el lector compartido; el sitio no republica aquí el texto de una traducción.
 - Proyecto Biblia, «Génesis 1–11»: https://bibleproject.com/es/videos/genesis-1-11/ — video oficial enlazado; no se copia ni se aloja.
 - Proyecto Biblia, «Exilio»: https://bibleproject.com/es/videos/exilio/ — recurso temático enlazado por su relación con la salida de Edén; no sustituye la lectura de Génesis.
-- Ilustraciones originales creadas para la guía Génesis 3; PNG maestro en LOCAL y WebP optimizado en `public/images/bible-study/`. Las escenas son interpretativas y no pretenden reconstruir un sitio arqueológico.
+- Ilustraciones originales creadas para la guía Génesis 3; PNG maestro conservado fuera del repositorio público y WebP optimizado en `public/images/bible-study/`. Las escenas son interpretativas y no pretenden reconstruir un sitio arqueológico.
 
 ## Bitácora por afirmación: Génesis 2
 
@@ -119,6 +127,6 @@ Consulta de fuentes: 2026-10-24. **Fuente bíblica primaria:** Génesis 3:1-24 y
 | Génesis 3:15 tiene una recepción cristiana posterior como esperanza de victoria sobre el mal, pero se debe distinguir de la lectura del contexto inmediato y de su debate interpretativo. | Génesis 3:15; conexiones canónicas enlazadas: Romanos 5:12-19; 16:20; 1 Corintios 15:21-22; Hebreos 2:14-15. | Lectura teológica cristiana identificada como recepción, no como única interpretación histórica. | Referencias enlazadas; sin reproducción extensa del texto. |
 | La identificación de la “serpiente antigua” con diablo/Satanás aparece expresamente en Apocalipsis, no como nombre usado por Génesis 3. | Apocalipsis 12:9; 20:2, comparados con Génesis 3:1-15. | Conexión canónica directa; se mantienen separados los vocabularios de cada libro. | Referencias enlazadas al lector compartido. |
 | El exilio es una lectura temática posterior que conecta Edén con otros relatos bíblicos. | Proyecto Biblia, “Génesis 1-11”, https://bibleproject.com/es/videos/genesis-1-11/ y “El exilio”, https://bibleproject.com/es/videos/exilio/ (consulta 2026-10-24). | Recurso audiovisual evangélico complementario; interpretación contemporánea, no fuente primaria ni consenso universal. | Enlaces al sitio oficial; videos no descargados, editados ni alojados localmente. |
-| Las escenas de diálogo y salida son arte interpretativo; no reconstrucción arqueológica. | PNG maestros `LOCAL/04_Trabajos_y_proyectos/Estudio_biblico_iLumina/Ilustraciones_originales/Genesis3/genesis3-dialogue-v01.png` (SHA-256 `3ADD667248487EFC604AA02F0BA0953F8EB3A306C1BC90FE8EE9D5245FE1E083`) y `genesis3-departure-v01.png` (SHA-256 `D09E2237B93C4B6F5C28D6BD4CCB51410A94B92BEA2BDAEAF71C013B44DF5B38`); derivados y hashes completos en `Genesis3/FUENTES.md`. | Arte original generado para la guía. | Se preservan los maestros y se sirven derivados WebP; brief y procedencia técnica en el manifiesto local. |
+| Las escenas de diálogo y salida son arte interpretativo; no reconstrucción arqueológica. | Maestros PNG conservados fuera del repositorio público (SHA-256 `3ADD667248487EFC604AA02F0BA0953F8EB3A306C1BC90FE8EE9D5245FE1E083` y `D09E2237B93C4B6F5C28D6BD4CCB51410A94B92BEA2BDAEAF71C013B44DF5B38`); derivados y hashes completos registrados en el manifiesto local de fuentes. | Arte original generado para la guía. | Se preservan los maestros y se sirven derivados WebP; brief y procedencia técnica en el manifiesto local. |
 
 **Plantilla aplicada a Génesis 3:** cuatro movimientos, observaciones, personajes y eventos enlazados, Atlas narrativo (sin geografía inventada), Cronología literaria (sin fechas), conexiones canónicas diferenciadas de la exégesis inmediata, videos oficiales enlazados y manifiesto de imágenes.

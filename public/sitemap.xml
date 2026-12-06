@@ -127,6 +127,41 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/fundamentos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/musulmanes</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/testigos-de-jehova</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/santos-de-los-ultimos-dias</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/catolicismo</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.iecejerusalen.com/programas/apologetica/fe-ciencia-historia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.iecejerusalen.com/reservas</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getVerseForDay, getYearlyShuffledVerses } from '../data/dailyVerses';
 import type { DailyVerseReference } from '../data/dailyVerses';
 import { parseVerseRange } from '../../../utils/bibleParser';
+import { ecuadorDateKey, ecuadorDayOfYear } from '../../../utils/dateInEcuador';
 
 interface VerseData {
   text: string;
@@ -31,21 +32,13 @@ export function useDailyVerse() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Helper to get current day of year
-  const getDayOfYear = (date: Date) => {
-    const start = new Date(date.getFullYear(), 0, 0);
-    const diff = date.getTime() - start.getTime();
-    const oneDay = 1000 * 60 * 60 * 24;
-    return Math.floor(diff / oneDay);
-  };
-
   const fetchVerseData = async (verseRef: DailyVerseReference, forceRefresh = false) => {
     if (forceRefresh) {
       setLoading(true);
       setError(null);
     }
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ecuadorDateKey();
     const cacheKey = `daily-verse-${todayStr}-${verseRef.reference}`;
     
     if (!forceRefresh) {
@@ -104,15 +97,14 @@ export function useDailyVerse() {
   };
 
   useEffect(() => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const day = getDayOfYear(now);
+    const todayStr = ecuadorDateKey();
+    const year = Number(todayStr.slice(0, 4));
+    const day = ecuadorDayOfYear();
     
     const verseRef = getVerseForDay(year, day);
     
     // Inline the initial fetch to avoid synchronous setState warnings from the compiler
     const initFetch = async () => {
-      const todayStr = new Date().toISOString().split('T')[0];
       const cacheKey = `daily-verse-${todayStr}-${verseRef.reference}`;
       
       const cached = localStorage.getItem(cacheKey);

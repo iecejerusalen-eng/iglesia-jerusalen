@@ -8,6 +8,8 @@ import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
 import AdminHeader from '../../components/admin/AdminHeader';
 import { CreditCard, Truck, Plus, Trash2, Save, Loader2 } from 'lucide-react';
 import type { StorePaymentMethod, StoreShippingMethod } from '../../types';
+import StoreOperationSettings from '../../features/store/components/StoreOperationSettings';
+import { callStore } from '../../features/store/services/checkoutService';
 
 interface StoreSettingsForm {
   payment_methods: StorePaymentMethod[];
@@ -22,6 +24,7 @@ const StoreSettings = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savedMethods, setSavedMethods] = useState<StoreSettingsForm | null>(null);
 
   const { register, control, handleSubmit, reset } = useForm<StoreSettingsForm>({
     defaultValues: {
@@ -55,6 +58,7 @@ const StoreSettings = () => {
       if (error) throw error;
 
       if (data) {
+        setSavedMethods(structuredClone({payment_methods:data.payment_methods||[],shipping_methods:data.shipping_methods||[]}));
         reset({
           payment_methods: data.payment_methods || [],
           shipping_methods: (data.shipping_methods || []).map((method: StoreShippingMethod) => ({ ...method, requires_address: method.requires_address ?? method.id !== 'pickup' }))
@@ -75,7 +79,7 @@ const StoreSettings = () => {
   }, [fetchSettings]);
 
   const onSubmit = async (data: StoreSettingsForm) => {
-    if (!canEdit || saving || loadError) return;
+    if (!canEdit || saving || loadError || !savedMethods) return;
     const ids = new Set<string>();
     for (const method of data.payment_methods) {
       if (!method.name.trim() || !method.id.trim() || ids.has(method.id) || !Number.isFinite(method.fee_percent) || method.fee_percent < 0 || method.fee_percent > 100) { toast.error('Revisa los métodos de pago: nombre, ID único y comisión entre 0 y 100.'); return; }
@@ -88,15 +92,11 @@ const StoreSettings = () => {
     }
     setSaving(true);
     try {
-      const { error } = await supabase
-        .from('church_settings')
-        .update({
-          payment_methods: data.payment_methods,
-          shipping_methods: data.shipping_methods,
-          updated_at: new Date().toISOString(),
-        }).eq('id', 1).select('id').single();
-
-      if (error) throw error;
+      await callStore('operation_methods_save',{
+        payment_methods:data.payment_methods,shipping_methods:data.shipping_methods,
+        previous_payments:savedMethods.payment_methods,previous_shipping:savedMethods.shipping_methods,
+      });
+      setSavedMethods(structuredClone(data));
       toast.success('Configuración de tienda guardada correctamente.');
     } catch (err: unknown) {
       console.error('Error saving store settings:', err);
@@ -124,6 +124,7 @@ const StoreSettings = () => {
       />
 
       {!canEdit && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-800">Acceso de consulta. Necesitas permiso de edición para modificar pagos y entregas.</p>}
+      <StoreOperationSettings />
       <form onSubmit={handleSubmit(onSubmit, () => toast.error('Revisa los nombres y valores antes de guardar.'))} className="space-y-8">
         <fieldset disabled={!canEdit || saving} className="space-y-8 min-w-0">
 

@@ -164,7 +164,7 @@ Deno.serve(async (request) => {
   const today = todayInEcuador();
   const [scheduleResult, eventResult, ministryResult] = await Promise.all([
     publicClient.from('schedules').select('day, title, time_range, description').order('order_index', { ascending: true }).limit(20),
-    publicClient.from('events').select('title, description, start_date, end_date, start_time, end_time, location_name').eq('is_public', true).gte('end_date', today).order('start_date', { ascending: true }).limit(8),
+    publicClient.from('events').select('title, description, start_date, end_date, start_time, end_time, location_name').eq('is_public', true).or(`start_date.gte.${today},and(start_date.lt.${today},end_date.gte.${today})`).order('start_date', { ascending: true }).limit(8),
     publicClient.from('ministries').select('name, slug, category, description, schedule').order('name', { ascending: true }).limit(30),
   ]);
 

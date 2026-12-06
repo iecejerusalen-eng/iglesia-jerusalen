@@ -65,8 +65,8 @@ export const SermonsSection = ({ sectionData, sermons, loading }: SermonsSection
     };
   }), [failedCovers, sermons]);
 
-  const baseCount = viewport === 'mobile' ? 4 : viewport === 'tablet' ? 6 : 8;
-  const maxCount = viewport === 'mobile' ? 8 : 12;
+  const baseCount = viewport === 'mobile' ? 2 : viewport === 'tablet' ? 6 : 8;
+  const maxCount = viewport === 'mobile' ? 2 : 12;
   const compactCardsInBase = sermonMedia
     .slice(0, baseCount)
     .filter(({ imageUrl }) => !imageUrl).length;

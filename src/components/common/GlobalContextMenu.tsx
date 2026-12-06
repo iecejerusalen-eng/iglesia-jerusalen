@@ -173,9 +173,10 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
 
     touchTimerRef.current = setTimeout(() => {
       touchTimerRef.current = null;
+      if (window.getSelection()?.toString().trim()) return;
       setIsMobileDrawerOpen(true);
       navigator.vibrate?.(50);
-    }, 450);
+    }, 550);
   };
 
   const handleTouchEndOrMove = () => {
@@ -205,12 +206,21 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
     return (
       <>
         <div
-          className="min-h-screen flex w-full flex-col touch-pan-y outline-none [-webkit-touch-callout:none]"
+          className="min-h-screen flex w-full flex-col touch-pan-y outline-none"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchEndOrMove}
           onTouchEnd={handleTouchEndOrMove}
           onTouchCancel={handleTouchEndOrMove}
-          onContextMenu={(e) => e.preventDefault()} // suppress native context menu on mobile
+          onContextMenu={(event) => {
+            const target = event.target instanceof HTMLElement ? event.target : null;
+            const hasSelection = Boolean(window.getSelection()?.toString().trim());
+            const preservesNativeMenu = hasSelection || Boolean(target?.closest('input, textarea, select, button, a, img, [data-no-context-menu]'));
+            handleTouchEndOrMove();
+            if (preservesNativeMenu) return;
+            event.preventDefault();
+            setIsMobileDrawerOpen(true);
+            navigator.vibrate?.(50);
+          }}
         >
           {children}
         </div>
@@ -233,7 +243,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
   return (
     <>
       <ContextMenu>
-        <ContextMenuTrigger className="min-h-screen flex flex-col w-full select-none outline-none">
+        <ContextMenuTrigger className="min-h-screen flex flex-col w-full select-text outline-none">
           {children}
         </ContextMenuTrigger>
 

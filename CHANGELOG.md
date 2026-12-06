@@ -1,3 +1,15 @@
+## [1.14.58] - 2026-12-05
+
+### Añadido
+- Seis guías de apologética reúnen una ruta de lectura, preguntas de conversación, límites de interpretación y fuentes primarias institucionales.
+- Los juegos bíblicos incorporan ilustraciones y preguntas de aprendizaje revisadas para el ahorcado, memorama y Biblionario.
+- La configuración de retiro, pagos y rol financiero de la tienda cuenta con controles de acceso y registro de cambios.
+
+### Mejorado
+- Programas distingue formatos con contenido publicado y guía a los estudios bíblicos disponibles; el registro único de capítulos facilita añadir futuras fichas con referencias y fuentes.
+- Los accesos y filtros de navegación, agenda, CRM, tienda, donaciones, prédicas, podcast y visitas presentan estados más claros y usan fechas de Ecuador donde corresponde.
+- El acceso móvil a Admin aparece solo con permiso `dashboard:view` y conserva los seis accesos en pantallas estrechas.
+
 ## [1.14.57] - 2026-11-24
 
 ### Mejorado
