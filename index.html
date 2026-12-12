@@ -71,9 +71,28 @@
       }
     }
     </script>
+    <style>
+      #root { min-height: 100vh; }
+      .boot-fallback { box-sizing: border-box; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 1.5rem; color: #0f172a; background: #f8fafc; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .boot-fallback__content { width: min(100%, 26rem); padding: 2rem; text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; box-shadow: 0 24px 48px -32px rgb(15 23 42 / 35%); }
+      .boot-fallback__message { margin: 0; font-size: 1.125rem; font-weight: 700; }
+      .boot-fallback__retry { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; margin-top: 1.25rem; padding: .65rem 1rem; color: #fff; font-weight: 600; text-decoration: none; background: #1e3a8a; border-radius: .75rem; }
+      .boot-fallback__retry:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+      @media (prefers-color-scheme: dark) {
+        .boot-fallback { color: #f8fafc; background: #020617; }
+        .boot-fallback__content { background: #0f172a; border-color: #334155; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot-fallback">
+        <div class="boot-fallback__content">
+          <p class="boot-fallback__message" role="status" aria-live="polite" aria-atomic="true">Cargando Iglesia Jerusalén</p>
+          <a class="boot-fallback__retry" href="/">Recargar página</a>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

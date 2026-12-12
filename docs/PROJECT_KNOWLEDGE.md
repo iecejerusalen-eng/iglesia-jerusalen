@@ -124,3 +124,9 @@ Fuentes actuales enlazadas en la interfaz: https://tyndaleopenresources.com/ ; h
 
 Implementación local: `src/data/bibleStudySources.ts` y `src/pages/public/BibleStudyHub.tsx`. ESLint focalizado y build TypeScript/Vite/PWA pasaron; 213 recursos precargados, CSS principal 899,864/900,000 bytes. `git diff --check` pendiente de cierre. Sin pruebas añadidas/ejecutadas, Supabase ni publicación. Work no tuvo navegador disponible para QA visual.
 
+## 2026-12-12 — Recuperación visible del inicio y de la bienvenida 3D
+
+Se implementó en la rama aislada basada en origin/main (1.14.66). El HTML conserva un estado inicial aunque no ejecute el script; React muestra una carga accesible y una acción manual tras 10 segundos, y la ruta raíz captura errores de módulos. La bienvenida 3D conserva la exclusión móvil existente y usa la fachada como fallback mientras carga o si falla. Los chunks de ruta reciben como máximo una actualización persistente por importación.
+
+Verificación: 94 archivos/367 pruebas unitarias; lint global sin errores y una advertencia existente de React Compiler en AdvancedTable; build TypeScript/Vite/PWA correcto (5.622 módulos, 222 recursos precargados). En Chromium pasan 8 escenarios focalizados y 2 pruebas de preview de producción, incluida la recuperación después de 120 segundos. La batería completa de 35 E2E registra 30 aprobadas y 5 fallidas ajenas a esta entrega: cuatro aserciones de selectores de estadísticas y una expectativa de horario del aniversario. La configuración predeterminada excluye la prueba que requiere preview de producción. npm audit fix cerró los avisos altos y críticos con cambios compatibles; quedan cuatro avisos moderados en la cadena Workbox/glob cuyo arreglo automático exige cambiar Vite PWA a 1.1.0.
+

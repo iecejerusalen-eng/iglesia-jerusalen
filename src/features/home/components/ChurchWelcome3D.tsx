@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { GlobalErrorBoundary } from '../../../components/common/ErrorBoundary';
 import './church-welcome-3d.css';
 
 const STORAGE_KEY = 'jerusalen_welcome_3d_seen_v1';
@@ -98,6 +99,9 @@ export function ChurchWelcome3D() {
 
   const visible = phase !== 'hidden';
   const overlay = phase === 'intro' || phase === 'entering';
+  const churchFallbackImage = (
+    <img className="church-welcome__fallback" src="/images/church-welcome-fallback.webp" alt="Fachada de Iglesia Jerusalén" />
+  );
 
   if (isMobileViewport) return null;
 
@@ -111,9 +115,13 @@ export function ChurchWelcome3D() {
           <div className="church-welcome__cloud church-welcome__cloud--high" aria-hidden="true" />
           <div className="church-welcome__ground" aria-hidden="true" />
           {!unavailable ? (
-            <Suspense fallback={null}><ChurchStage mode={phase} onUnavailable={markUnavailable} autoRotate={autoRotate} command={command} /></Suspense>
+            <GlobalErrorBoundary fallback={churchFallbackImage} onError={markUnavailable}>
+              <Suspense fallback={churchFallbackImage}>
+                <ChurchStage mode={phase} onUnavailable={markUnavailable} autoRotate={autoRotate} command={command} />
+              </Suspense>
+            </GlobalErrorBoundary>
           ) : (
-            <img className="church-welcome__fallback" src="/images/church-welcome-fallback.webp" alt="Fachada de Iglesia Jerusalén" />
+            churchFallbackImage
           )}
         </div>
       )}

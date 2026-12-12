@@ -1,3 +1,16 @@
+## [1.14.67] - 2026-12-12
+
+### Corregido
+- El inicio conserva un mensaje legible y una acción para recuperarse si el script o una sección no termina de cargar.
+- Si la bienvenida 3D falla o tarda, muestra la imagen de la iglesia y deja continuar al sitio.
+
+### Mejorado
+- Los errores de recursos desactualizados permiten una sola actualización por sección para evitar bucles de recarga.
+
+### Seguridad
+- Dependencias actualizadas dentro de los rangos compatibles, con correcciones de seguridad sin cambiar las interfaces del sitio.
+
+
 ## [1.14.66] - 2026-12-11
 
 ### Mejorado
