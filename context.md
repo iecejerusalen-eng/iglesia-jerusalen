@@ -485,3 +485,9 @@ Coordenadas opcionales con mensajes de validación; auto-resolución de Google M
 
 ## 2026-12-11 — Biblioteca editorial de Apologética
 Diseño y plan aprobados por Nicola. Portada dividida y compacta, tarjetas uniformes, Fundamentos destacado y buscador en región accesible. CSS nuevo limitado a .apo-hub; sin cambio de contenido/fuentes ni dependencias. Referencia consultada: Card de shadcn oficial; no había Card local en catálogo. QA CUA320/390/768/1440 sin desbordamiento; ocho imágenes cargadas, búsqueda1975 y foco restaurado. Estilos oscuros probados con clase temporal y movimiento reducido emulado; no equivale a verificar selector global de tema. Hero390px:620→541px. Lectores Fundamentos y Musulmanes abren. Registro de ejecución en docs/APOLOGETICS_EDITORIAL_LIBRARY_2026-12-11.md.
+
+
+
+## 2026-12-12 — Inicio móvil y bienvenida 3D recuperables
+
+No dejes el estado global de carga vacío: mientras se resuelve un módulo, anuncia el progreso y ofrece reintento manual si se demora; si el script de entrada falla, conserva un mensaje estático con enlace de recarga. Configura el límite de error de React Router para la ruta raíz. La bienvenida 3D es opcional, continúa sin cargarse en anchos móviles y debe mostrar la imagen existente durante una espera o un error, sin bloquear el contenido del sitio. Ante un chunk de ruta desactualizado, limita la actualización automática a un intento persistente por importación y muestra recuperación manual si falla de nuevo.

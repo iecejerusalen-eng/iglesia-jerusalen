@@ -17,6 +17,41 @@ function isChunkLoadError(error: unknown): boolean {
   return CHUNK_ERROR_MARKERS.some((marker) => message.includes(marker.toLowerCase()));
 }
 
+function getAssetRefreshStorageKey(componentImport: () => unknown): string {
+  const source = componentImport.toString();
+  let firstHash = 2166136261;
+  let secondHash = 5381;
+
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source.charCodeAt(index);
+    firstHash = Math.imul(firstHash ^ character, 16777619);
+    secondHash = Math.imul(secondHash, 33) ^ character;
+  }
+
+  return CHUNK_RELOAD_KEY + ':' + source.length + ':' + (firstHash >>> 0).toString(36) + ':' + (secondHash >>> 0).toString(36);
+}
+
+export function reserveAssetRefreshAttempt(componentImport: () => unknown): boolean {
+  const storageKey = getAssetRefreshStorageKey(componentImport);
+
+  try {
+    if (window.sessionStorage.getItem(storageKey) === '1') return false;
+
+    window.sessionStorage.setItem(storageKey, '1');
+    return window.sessionStorage.getItem(storageKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function clearAssetRefreshAttempt(componentImport: () => unknown): void {
+  try {
+    window.sessionStorage.removeItem(getAssetRefreshStorageKey(componentImport));
+  } catch {
+    // Storage can be disabled on some browsers; in that case, recovery stays manual.
+  }
+}
+
 async function refreshApplicationAssets(): Promise<void> {
   if ('serviceWorker' in navigator) {
     const registrations = await navigator.serviceWorker.getRegistrations();
@@ -46,15 +81,13 @@ export function lazyWithRetry<T extends ComponentType<unknown>>(
   return lazy(async () => {
     try {
       const component = await componentImport();
-      window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      clearAssetRefreshAttempt(componentImport);
       removeAssetRefreshParam();
       return component;
     } catch (error: unknown) {
       if (!isChunkLoadError(error)) throw error;
 
-      const previousAttempts = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? '0');
-      if (previousAttempts < 1) {
-        window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(previousAttempts + 1));
+      if (reserveAssetRefreshAttempt(componentImport)) {
         try {
           await refreshApplicationAssets();
         } catch (refreshError: unknown) {
@@ -65,7 +98,6 @@ export function lazyWithRetry<T extends ComponentType<unknown>>(
         }
       }
 
-      window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
       throw new Error(
         'No se pudo cargar esta sección porque la versión de la aplicación quedó desactualizada. Recarga la página.',
         { cause: error },

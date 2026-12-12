@@ -1,6 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
-import { GlobalErrorBoundary } from './components/common/ErrorBoundary';
+import { GlobalErrorBoundary, RouteErrorBoundary } from './components/common/ErrorBoundary';
+import { AppLoadingFallback } from './components/common/AppLoadingFallback';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import UnsavedNavigationGuard from './components/admin/UnsavedNavigationGuard';
 import { useAuthStore } from './store/useAuthStore';
@@ -36,7 +37,7 @@ function GlobalToolboxGate() {
   }, [enabled]);
   return enabled ? <GlobalToolbox /> : null;
 }
-const router=createBrowserRouter([{path:'*',element:<Suspense fallback={null}><GlobalContextMenu><ScrollToTop/><UnsavedNavigationGuard/><SearchPalette/><CRMRegistrationPrompt/><BirthdayCelebrationModal/><AppRouter/><GlobalToolboxGate/><MobileRefreshButton/></GlobalContextMenu></Suspense>}]);
+const router=createBrowserRouter([{path:'*',errorElement:<RouteErrorBoundary/>,element:<Suspense fallback={<AppLoadingFallback/>}><GlobalContextMenu><ScrollToTop/><UnsavedNavigationGuard/><SearchPalette/><CRMRegistrationPrompt/><BirthdayCelebrationModal/><AppRouter/><GlobalToolboxGate/><MobileRefreshButton/></GlobalContextMenu></Suspense>}]);
 
 export default function App() {
   const { initializeAuth } = useAuthStore();
