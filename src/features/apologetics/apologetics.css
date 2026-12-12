@@ -28,3 +28,105 @@
 @media(max-width:1023px) { .apo-guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.apo-hero { min-height:620px; }.apo-hero-art img { object-position:60% center; }.apo-method-grid { gap:20px; }.apo-proof-strip { gap:18px; }.apo-proof-strip strong { font-size:32px; }.apo-proof-strip>div { gap:10px; } }
 @media(max-width:639px) { .apo-wrap { width:calc(100% - 40px); }.apo-hero { min-height:620px; }.apo-hero-content { padding-block:24px 65px; }.apo-hero-content>.apo-kicker { margin-top:40px; font-size:9px; }.apo-hero h1 { font-size:51px; max-width:310px; }.apo-hero-art img { object-position:62% bottom; opacity:.55; }.apo-hero-shade { background:linear-gradient(180deg,#081b30ec 5%,#081b30dd 48%,#081b3060 100%); }.apo-hero-description { font-size:14px; margin-top:20px; }.apo-actions { gap:6px 16px; margin-top:24px; align-items:flex-start; flex-direction:column; }.apo-hero-note { max-width:260px; font-size:9px; margin-top:14px; }.apo-art-credit { right:12px; font-size:8px; }.apo-proof-strip { grid-template-columns:1fr 1fr; gap:18px; padding-block:23px; }.apo-proof-strip>p { grid-column:span 2; justify-self:start; border-top:1px solid #d7dcd9; width:100%; padding-top:16px; }.dark .apo-proof-strip>p { border-color:#2a3b4d; }.apo-proof-strip>p br { display:none; }.apo-proof-strip>p b { margin-left:5px; }.apo-proof-strip>div { gap:10px; }.apo-proof-strip strong { font-size:31px; }.apo-proof-strip span { font-size:10px; }.apo-library { padding-block:50px 55px; }.apo-section-heading { display:block; margin-bottom:25px; }.apo-section-heading h2 { font-size:37px; }.apo-section-heading>p { margin-top:20px; font-size:12px; }.apo-search-row { display:block; }.apo-search-row>p { margin-top:12px; }.apo-search { padding-left:12px; gap:8px; }.apo-search input { font-size:12px; }.apo-search-row>p { margin-top:12px; }.apo-guide-grid { grid-template-columns:1fr; gap:22px; }.apo-card-cover { height:180px; }.apo-card-body { padding:23px 21px 17px; }.apo-card-body h3 { font-size:27px; }.apo-card-body>p:not(.apo-kicker) { font-size:13px; }.apo-method { padding-block:50px; }.apo-method-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px 22px; margin-top:25px; }.apo-method-grid p { font-size:12px; }.apo-method-grid h3 { font-size:15px; }.apo-method-note { margin-top:28px; }.apo-doctrine { grid-template-columns:1fr; gap:25px; padding-block:50px; }.apo-doctrine-mark { width:70px; height:70px; }.apo-doctrine-mark svg { width:34px; }.apo-doctrine h2 { font-size:32px; }.apo-source-promise { padding-bottom:50px; }.apo-reader-hero::before { background:#0a1e38de; } }
 @media(prefers-reduced-motion:reduce) { .apologetics *,.apologetics *::before,.apologetics *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }.apo-guide-card:hover .apo-card-cover img { transform:none; } }
+
+/* Biblioteca editorial: scoped to the hub; guide readers retain their layout. */
+.apo-hub .apo-wrap { width:min(1200px,calc(100% - 64px)); }
+.apo-hub .apo-hero { min-height:0; background:#102a43; overflow:visible; }
+.apo-hub .apo-editorial-frame { display:grid; grid-template-columns:1.05fr 1fr; gap:56px; align-items:center; padding-block:28px 42px; }
+.apo-hub .apo-hero-content { padding:0; min-width:0; }
+.apo-hub .apo-breadcrumb { font-size:11px; align-items:center; }
+.apo-hub .apo-breadcrumb a { display:inline-flex; align-items:center; min-height:44px; }
+.apo-hub .apo-hero-content>.apo-kicker { margin-top:22px; }
+.apo-hub .apo-hero h1 { font-size:clamp(48px,5.5vw,74px); letter-spacing:-.045em; margin-top:16px; }
+.apo-hub .apo-hero-description { margin-top:20px; font-size:15px; line-height:1.7; }
+.apo-hub .apo-actions { gap:8px 20px; margin-top:24px; }
+.apo-hub .apo-hero-link { display:inline-flex; align-items:center; min-height:44px; }
+.apo-hub .apo-hero-note { font-size:10px; line-height:1.8; margin-top:18px; color:#c5d0db; }
+.apo-hub .apo-editorial-figure { min-width:0; align-self:stretch; margin:40px 0 0; display:flex; flex-direction:column; }
+.apo-hub .apo-hero-art { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:1.22; flex:1; min-height:280px; border-radius:4px 44px 4px 4px; overflow:hidden; background:#091a2c; border:1px solid #8192a03d; }
+.apo-hub .apo-hero-art img { opacity:1; object-position:65% 60%; }
+.apo-hub .apo-editorial-figure figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:14px; color:#b9c8d5; font-size:9px; line-height:1.6; }
+.apo-hub .apo-editorial-figure figcaption>span:first-child { color:#edcc93; font-family:Georgia,serif; font-style:italic; font-size:16px; }
+.apo-hub .apo-proof-strip { padding-block:23px; gap:28px; grid-template-columns:1fr 1fr 1.5fr; }
+.apo-hub .apo-proof-strip strong { font-size:31px; }
+.apo-hub .apo-proof-strip>div { gap:13px; }
+.apo-hub .apo-proof-strip>p { justify-self:end; font-size:11px; }
+.apo-hub .apo-library { padding-block:48px 64px; }
+.apo-hub .apo-section-heading { gap:30px; margin-bottom:24px; }
+.apo-hub .apo-section-heading h2 { font-size:clamp(30px,3.4vw,43px); margin-top:10px; }
+.apo-hub .apo-section-heading>p { font-size:13px; line-height:1.8; }
+.apo-hub .apo-search-row { margin-bottom:26px; }
+.apo-hub .apo-search { border-radius:10px; min-height:56px; box-shadow:0 3px 16px -12px #132e49; }
+.apo-hub .apo-search input { min-width:0; min-height:54px; font-size:14px; }
+.apo-hub .apo-search button { min-width:44px; min-height:44px; }
+.apo-hub .apo-guide-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; align-items:stretch; }
+.apo-hub .apo-guide-grid>.apo-guide-card:first-child { grid-column:auto; display:flex; }
+.apo-hub .apo-guide-grid .apo-card-cover { height:142px; min-height:0; flex:none; }
+.apo-hub .apo-guide-grid>.apo-guide-card:first-child .apo-card-cover { min-height:0; height:142px; }
+.apo-hub .apo-card-cover img { object-position:50% 58%; }
+.apo-hub .apo-guide-card-1 .apo-card-cover img { object-position:90% 76%; }
+.apo-hub .apo-guide-card-2 .apo-card-cover img { object-position:30% 88%; }
+.apo-hub .apo-card-cover::after { background:linear-gradient(0deg,#081c32f5, #081c3220); }
+.apo-hub .apo-card-number { top:14px; left:20px; font-size:30px; }
+.apo-hub .apo-card-category { font-size:10px; letter-spacing:.1em; }
+.apo-hub .apo-guide-grid .apo-card-body { padding:22px 22px 15px; }
+.apo-hub .apo-guide-grid .apo-card-body h3 { font-size:26px; margin-top:13px; }
+.apo-hub .apo-card-body .apo-kicker { min-height:22px; display:flex; align-items:center; }
+.apo-hub .apo-start-label { display:inline-flex; border:1px solid #af854c66; background:#f7efdF; border-radius:4px; padding:3px 8px; color:#76501c; }
+.apo-hub .apo-guide-card:has(.apo-start-label) { border-color:#c29f68; }
+.apo-hub .apo-card-body>p:not(.apo-kicker) { font-size:13px; line-height:1.8; margin-top:12px; }
+.apo-hub .apo-card-meta { font-size:11px; margin-top:20px; gap:12px; }
+.apo-hub .apo-card-link { padding-top:10px; min-height:48px; font-size:12px; }
+.apo-hub .apo-card-body h3,.apo-hub .apo-search-match { overflow-wrap:anywhere; }
+.apo-hub .apo-method { padding-block:42px; }
+.apo-hub .apo-method .apo-section-heading h2 { font-size:32px; }
+.apo-hub .apo-method-grid { margin-top:24px; gap:26px; }
+.apo-hub .apo-method-grid>li { padding-top:14px; }
+.apo-hub .apo-method-grid>li>span { font-size:24px; }
+.apo-hub .apo-method-grid h3 { margin-top:12px; }
+.apo-hub .apo-method-note { margin-top:22px; padding-top:16px; }
+.apo-hub .apo-doctrine { padding-block:40px; gap:28px; }
+.apo-hub .apo-doctrine-mark { width:76px; height:76px; }
+.apo-hub .apo-doctrine h2 { font-size:31px; }
+.apo-hub .apo-source-promise { padding-bottom:40px; }
+.dark .apo-hub .apo-hero { background:#0d2035; }
+.dark .apo-hub .apo-start-label { background:#d2ae6b18; color:#efd4a0; border-color:#bc985d80; }
+.dark .apo-hub .apo-guide-card:has(.apo-start-label) { border-color:#9f814e; }
+@media(max-width:1023px) {
+ .apo-hub .apo-editorial-frame { gap:28px; }
+ .apo-hub .apo-hero h1 { font-size:52px; }
+ .apo-hub .apo-guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .apo-hub .apo-proof-strip { gap:18px; }
+}
+@media(max-width:639px) {
+ .apo-hub .apo-wrap { width:calc(100% - 36px); }
+ .apo-hub .apo-editorial-frame { grid-template-columns:1fr; gap:20px; padding-block:12px 24px; }
+ .apo-hub .apo-hero-content>.apo-kicker { margin-top:8px; }
+ .apo-hub .apo-hero h1 { font-size:43px; margin-top:12px; }
+ .apo-hub .apo-hero-description { font-size:14px; margin-top:12px; }
+ .apo-hub .apo-actions { margin-top:14px; flex-direction:row; align-items:center; gap:4px 14px; }
+ .apo-hub .apo-hero-note { max-width:none; font-size:9px; margin-top:8px; }
+ .apo-hub .apo-editorial-figure { margin:0; }
+ .apo-hub .apo-hero-art { flex:none; min-height:0; height:96px; aspect-ratio:auto; border-radius:3px 26px 3px 3px; }
+ .apo-hub .apo-hero-art img { object-position:60% 62%; }
+ .apo-hub .apo-editorial-figure figcaption { padding-top:8px; font-size:8px; }
+ .apo-hub .apo-editorial-figure figcaption>span:first-child { font-size:13px; }
+ .apo-hub .apo-proof-strip { grid-template-columns:1fr 1fr; gap:13px; padding-block:18px; }
+ .apo-hub .apo-proof-strip>p { grid-column:span 2; border:0; padding:0; justify-self:start; }
+ .apo-hub .apo-proof-strip strong { font-size:27px; }
+ .apo-hub .apo-proof-strip>p br { display:none; }
+ .apo-hub .apo-library { padding-block:30px 40px; }
+ .apo-hub .apo-section-heading { margin-bottom:18px; }
+ .apo-hub .apo-section-heading h2 { font-size:31px; }
+ .apo-hub .apo-section-heading>p { margin-top:14px; font-size:12px; }
+ .apo-hub .apo-search input { font-size:13px; }
+ .apo-hub .apo-search-row { margin-bottom:20px; }
+ .apo-hub .apo-guide-grid { grid-template-columns:1fr; gap:18px; }
+ .apo-hub .apo-guide-grid .apo-card-cover { height:128px; }
+ .apo-hub .apo-guide-grid>.apo-guide-card:first-child .apo-card-cover { height:128px; }
+ .apo-hub .apo-method { padding-block:32px; }
+ .apo-hub .apo-method .apo-section-heading h2 { font-size:28px; }
+ .apo-hub .apo-method-grid { gap:22px; }
+ .apo-hub .apo-doctrine { padding-block:32px; gap:18px; }
+ .apo-hub .apo-source-promise { padding-bottom:32px; }
+}

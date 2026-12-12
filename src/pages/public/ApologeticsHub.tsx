@@ -31,12 +31,8 @@ export default function ApologeticsHub() {
         <link rel="canonical" href="https://www.iecejerusalen.com/programas/apologetica" />
       </Helmet>
       <section id="apologetics_hero" className="apo-hero">
-        <div className="apo-hero-art"><picture>
-          <source media="(max-width: 640px)" srcSet="/images/apologetics/estudio-editorial-v01-768.webp" />
-          <img src={APOLOGETICS_IMAGES.hero} alt="Libro abierto y lupa sobre manuscritos; ilustración conceptual de estudio bíblico." width="1536" height="1024" fetchPriority="high" />
-        </picture></div>
-        <div className="apo-hero-shade" aria-hidden="true" />
-        <div className="apo-wrap apo-hero-content">
+        <div className="apo-wrap apo-editorial-frame">
+        <div className="apo-hero-content">
           <nav aria-label="Ruta de navegación" className="apo-breadcrumb"><Link to="/programas">Programas</Link><span aria-hidden="true">/</span><span aria-current="page">Apologética</span></nav>
           <p className="apo-kicker"><span aria-hidden="true" /> Biblioteca de formación</p>
           <h1>Apologética<br /><em>y diálogo.</em></h1>
@@ -47,16 +43,23 @@ export default function ApologeticsHub() {
           </div>
           <p className="apo-hero-note">Biblia en contexto · Objeciones documentadas · Respeto por las personas</p>
         </div>
-        <span className="apo-art-credit">Ilustración conceptual generada con IA</span>
+        <figure className="apo-editorial-figure">
+          <div className="apo-hero-art"><picture>
+            <source media="(max-width: 640px)" srcSet="/images/apologetics/estudio-editorial-v01-768.webp" />
+            <img src={APOLOGETICS_IMAGES.hero} alt="Libro abierto y lupa sobre manuscritos; ilustración conceptual de estudio bíblico." width="1536" height="1024" fetchPriority="high" />
+          </picture></div>
+          <figcaption><span>La fe también se estudia.</span><span>Ilustración conceptual generada con IA</span></figcaption>
+        </figure>
+        </div>
       </section>
       <div className="apo-wrap apo-proof-strip" aria-label="Contenido de la biblioteca">
         <div><strong>{apologeticsTopics.length.toString().padStart(2, '0')}</strong><span>Guías para estudiar</span></div>
         <div><strong>{sourceCount}</strong><span>Fuentes enlazadas</span></div>
         <p><ShieldCheck size={21} aria-hidden="true" /><span>Convicción bíblica.<br /><b>Honestidad al contrastar.</b></span></p>
       </div>
-      <section id="apologetics_guides" className="apo-wrap apo-library" aria-labelledby="apo-guides-title">
+      <section id="apologetics_guides" className="apo-wrap apo-library" aria-label="Biblioteca de apologética">
         <div className="apo-section-heading">
-          <div><p className="apo-kicker">01 / Elige una conversación</p><h2 id="apo-guides-title">Estudia. Pregunta.<br /><em>Profundiza.</em></h2></div>
+          <div><p className="apo-kicker">01 / La biblioteca</p><h2 id="apo-guides-title">Una pregunta.<br /><em>Un buen lugar para empezar.</em></h2></div>
           <p>Encuentra una guía por tradición o una pregunta concreta: María, 1975, el Corán, la resurrección o la relación entre fe y ciencia.</p>
         </div>
         <div className="apo-search-row">
@@ -75,7 +78,7 @@ export default function ApologeticsHub() {
                 <img src={topicImage(topic.slug)} alt="" width="1536" height="1024" loading="lazy" decoding="async" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" srcSet={`${topicImage(topic.slug).replace('.webp', '-768.webp')} 768w, ${topicImage(topic.slug)} 1536w`} />
                 <span className="apo-card-number">{(index + 1).toString().padStart(2, '0')}</span><span className="apo-card-category">{topic.category}</span>
               </div>
-              <div className="apo-card-body"><p className="apo-kicker">{topic.eyebrow}</p>
+              <div className="apo-card-body"><p className="apo-kicker">{topic.slug === 'fundamentos' ? <span className="apo-start-label">Empieza aquí</span> : topic.eyebrow}</p>
                 <h3><Link to={`/programas/apologetica/${topic.slug}`}>{topic.title}</Link></h3><p>{topic.summary}</p>
                 {query && <span className="apo-search-match">Coincidencia en la guía: {query}</span>}
                 <div className="apo-card-meta"><span><Clock3 size={14} aria-hidden="true" /> {readingMinutes(topic)} min</span><span>{topic.sections.length} secciones</span></div>

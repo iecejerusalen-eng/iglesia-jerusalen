@@ -482,3 +482,6 @@ Ficha en /mi-ficha con cuatro pasos, formularios nativos etiquetados, foco al ca
 
 ## 2026-12-05 — Ubicación CRM y resultados territoriales
 Coordenadas opcionales con mensajes de validación; auto-resolución de Google Maps cancelable y con espera limitada. Listado permanente accesible, contactos sin ubicación, selección que centra mapa y enlace a ficha con permiso de edición. Se consultó Alert de shadcn y guía de interfaz de Obsidian; se conservaron controles nativos, React/Tailwind y la base existente sin dependencias nuevas. Revisión visual pendiente: navegador deshabilitado en Work.
+
+## 2026-12-11 — Biblioteca editorial de Apologética
+Diseño y plan aprobados por Nicola. Portada dividida y compacta, tarjetas uniformes, Fundamentos destacado y buscador en región accesible. CSS nuevo limitado a .apo-hub; sin cambio de contenido/fuentes ni dependencias. Referencia consultada: Card de shadcn oficial; no había Card local en catálogo. QA CUA320/390/768/1440 sin desbordamiento; ocho imágenes cargadas, búsqueda1975 y foco restaurado. Estilos oscuros probados con clase temporal y movimiento reducido emulado; no equivale a verificar selector global de tema. Hero390px:620→541px. Lectores Fundamentos y Musulmanes abren. Registro de ejecución en docs/APOLOGETICS_EDITORIAL_LIBRARY_2026-12-11.md.

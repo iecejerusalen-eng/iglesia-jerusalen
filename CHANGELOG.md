@@ -1,3 +1,10 @@
+## [1.14.66] - 2026-12-11
+
+### Mejorado
+- Biblioteca de Apologética con portada editorial dividida, tarjetas uniformes y acceso destacado a Fundamentos.
+- Catálogo más cercano al inicio en celular, buscador accesible y cierre de estudio más compacto.
+- Estilos limitados a la portada; guías, fuentes y direcciones conservadas, sin dependencias nuevas.
+
 ## [1.14.65] - 2026-12-05
 
 ### Corregido
