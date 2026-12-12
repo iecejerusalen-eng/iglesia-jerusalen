@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getVerseForDay, getYearlyShuffledVerses } from '../data/dailyVerses';
 import type { DailyVerseReference } from '../data/dailyVerses';
 import { parseVerseRange } from '../../../utils/bibleParser';
@@ -27,140 +27,107 @@ const BOLLS_BOOK_MAP: Record<string, number> = {
   '3-juan': 64, 'judas': 65, 'apocalipsis': 66
 };
 
+const REQUEST_TIMEOUT_MS = 12_000;
+
+function readCachedVerse(key: string, reference: string): VerseData | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object') return null;
+    const cached = value as Partial<VerseData>;
+    return typeof cached.text === 'string' && cached.text.trim().length > 0
+      && cached.reference === reference && typeof cached.bookName === 'string'
+      && cached.bookName.trim().length > 0 ? cached as VerseData : null;
+  } catch {
+    // Storage is optional: private browsing and damaged cache must not block reading.
+    return null;
+  }
+}
+
 export function useDailyVerse() {
   const [verseData, setVerseData] = useState<VerseData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const mounted = useRef(false);
+  const activeRequest = useRef<AbortController | null>(null);
 
-  const fetchVerseData = async (verseRef: DailyVerseReference, forceRefresh = false) => {
-    if (forceRefresh) {
-      setLoading(true);
-      setError(null);
-    }
-    
-    const todayStr = ecuadorDateKey();
-    const cacheKey = `daily-verse-${todayStr}-${verseRef.reference}`;
-    
-    if (!forceRefresh) {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        setVerseData(JSON.parse(cached));
-        setLoading(false);
-        return;
-      }
-    }
+  const fetchVerseData = useCallback(async (verseRef: DailyVerseReference, forceRefresh = false) => {
+    if (!mounted.current || activeRequest.current) return;
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setLoading(true);
+    setError(null);
+    const cacheKey = `daily-verse-${ecuadorDateKey()}-${verseRef.reference}`;
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const isCurrent = () => mounted.current && activeRequest.current === controller;
 
     try {
-      const bookIdInt = BOLLS_BOOK_MAP[verseRef.bookId];
-      if (!bookIdInt) throw new Error('Invalid book ID');
-      
-      const url = `https://bolls.life/get-chapter/RV1960/${bookIdInt}/${verseRef.chapter}/`;
-      const res = await fetch(url);
-      
-      if (!res.ok) {
-        throw new Error('API failed');
-      }
-      
-      const data = await res.json();
-      
-      // Filter the exact verses from the chapter
-      const requestedVerses = parseVerseRange(verseRef.verses);
-      const filteredVerses = data.filter((v: { verse: number; text: string }) => requestedVerses.includes(v.verse));
-      
-      if (filteredVerses.length === 0) {
-        throw new Error('Verses not found in chapter');
-      }
-      
-      const combinedText = filteredVerses.map((v: { text: string }) => v.text.replace(/<[^>]+>/g, '')).join(' ');
-      
-      const newVerseData = {
-        text: combinedText,
-        reference: verseRef.reference,
-        bookName: verseRef.reference.split(' ')[0] // extract name
-      };
-      
-      localStorage.setItem(cacheKey, JSON.stringify(newVerseData));
-      setVerseData(newVerseData);
-      
-    } catch (err) {
-      console.error('Failed to load verse of the day:', err);
-      // Fallback: just show the reference
-      setError('No se pudo cargar el texto del versículo, pero puedes leerlo aquí:');
-      setVerseData({
-        text: '',
-        reference: verseRef.reference,
-        bookName: verseRef.bookId // Fallback book name
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const todayStr = ecuadorDateKey();
-    const year = Number(todayStr.slice(0, 4));
-    const day = ecuadorDayOfYear();
-    
-    const verseRef = getVerseForDay(year, day);
-    
-    // Inline the initial fetch to avoid synchronous setState warnings from the compiler
-    const initFetch = async () => {
-      const cacheKey = `daily-verse-${todayStr}-${verseRef.reference}`;
-      
-      const cached = localStorage.getItem(cacheKey);
+      const cached = !forceRefresh && readCachedVerse(cacheKey, verseRef.reference);
       if (cached) {
-        setVerseData(JSON.parse(cached));
-        setLoading(false);
+        if (isCurrent()) setVerseData(cached);
         return;
       }
-
-      try {
-        const bookIdInt = BOLLS_BOOK_MAP[verseRef.bookId];
-        if (!bookIdInt) throw new Error('Invalid book ID');
-
-        const url = `https://bolls.life/get-chapter/RV1960/${bookIdInt}/${verseRef.chapter}/`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('API failed');
-        
-        const data = await res.json();
-        const requestedVerses = parseVerseRange(verseRef.verses);
-        const filteredVerses = data.filter((v: { verse: number; text: string }) => requestedVerses.includes(v.verse));
-        
-        if (filteredVerses.length === 0) throw new Error('Verses not found in chapter');
-        
-        const combinedText = filteredVerses.map((v: { text: string }) => v.text.replace(/<[^>]+>/g, '')).join(' ');
-        
-        const newVerseData = {
-          text: combinedText,
-          reference: verseRef.reference,
-          bookName: verseRef.reference.split(' ')[0]
-        };
-        
-        localStorage.setItem(cacheKey, JSON.stringify(newVerseData));
-        setVerseData(newVerseData);
-      } catch (err) {
-        console.error('Failed to load verse of the day:', err);
-        setError('No se pudo cargar el texto del versículo, pero puedes leerlo aquí:');
-        setVerseData({
-          text: '',
-          reference: verseRef.reference,
-          bookName: verseRef.bookId
-        });
-      } finally {
+      const bookIdInt = BOLLS_BOOK_MAP[verseRef.bookId];
+      if (!bookIdInt) throw new Error('Invalid book ID');
+      const response = await fetch(
+        `https://bolls.life/get-chapter/RV1960/${bookIdInt}/${verseRef.chapter}/`,
+        { signal: controller.signal },
+      );
+      if (!response.ok) throw new Error('API failed');
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) throw new Error('Invalid chapter response');
+      const requestedVerses = parseVerseRange(verseRef.verses);
+      const chapterVerses = data.filter((value): value is { verse: number; text: string } =>
+        value !== null && typeof value === 'object' && Number.isInteger(value.verse)
+        && typeof value.text === 'string');
+      const selected = requestedVerses.map(number => chapterVerses.find(value => value.verse === number));
+      if (!selected.length || selected.some(value => !value)) throw new Error('Verses not found in chapter');
+      const text = selected.map(value => value!.text.replace(/<[^>]+>/g, '').trim()).join(' ').trim();
+      if (!text) throw new Error('Empty verse text');
+      const nextVerse = { text, reference: verseRef.reference, bookName: verseRef.reference.split(/\s+\d/)[0] };
+      if (!isCurrent()) return;
+      setVerseData(nextVerse);
+      try { localStorage.setItem(cacheKey, JSON.stringify(nextVerse)); } catch { /* Optional cache. */ }
+    } catch (cause) {
+      if (!isCurrent()) return;
+      console.error('Failed to load verse of the day:', cause);
+      setError('No se pudo cargar el texto del versículo, pero puedes leerlo aquí:');
+      setVerseData({ text: '', reference: verseRef.reference, bookName: verseRef.bookId });
+    } finally {
+      clearTimeout(timeout);
+      if (isCurrent()) {
+        activeRequest.current = null;
         setLoading(false);
       }
-    };
-
-    initFetch();
+    }
   }, []);
 
-  const fetchRandomVerse = () => {
-    const now = new Date();
-    const year = now.getFullYear();
+  useEffect(() => {
+    mounted.current = true;
+    let cancelled = false;
+    // Defer initial state updates and allow StrictMode cleanup to cancel the first setup.
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const now = new Date();
+      const year = Number(ecuadorDateKey(now).slice(0, 4));
+      void fetchVerseData(getVerseForDay(year, ecuadorDayOfYear(now)));
+    });
+    return () => {
+      cancelled = true;
+      mounted.current = false;
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [fetchVerseData]);
+
+  const fetchRandomVerse = useCallback(() => {
+    if (activeRequest.current) return;
+    const year = Number(ecuadorDateKey().slice(0, 4));
     const shuffled = getYearlyShuffledVerses(year);
-    const randomIndex = Math.floor(Math.random() * shuffled.length);
-    fetchVerseData(shuffled[randomIndex], true);
-  };
+    if (!shuffled.length) return;
+    void fetchVerseData(shuffled[Math.floor(Math.random() * shuffled.length)], true);
+  }, [fetchVerseData]);
 
   return { verseData, loading, error, fetchRandomVerse };
 }

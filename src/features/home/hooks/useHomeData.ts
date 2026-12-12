@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../../config/supabase';
 import type { Schedule, Sermon, Event as DbEvent } from '../../../types';
@@ -108,14 +108,21 @@ export const useHomeData = () => {
     queryFn: fetchPublicBirthdays,
   });
 
+  const [birthdayDay, setBirthdayDay] = useState(() => ecuadorDateKey());
+  useEffect(() => {
+    const timer = window.setInterval(() => setBirthdayDay(ecuadorDateKey()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const homeBirthdayMembers = useMemo((): BirthdayMember[] => {
-    const now = new Date();
+    const [year, month, day] = birthdayDay.split('-').map(Number);
+    const now = new Date(year, month - 1, day);
     return (birthdaysQuery.data || [])
         .map((member) => toBirthdayInfo(member, now))
         .filter((birthday) => birthday.isThisWeek)
         .sort((a, b) => a.daysRemaining - b.daysRemaining)
         .map(({ member }) => member);
-  }, [birthdaysQuery.data]);
+  }, [birthdaysQuery.data, birthdayDay]);
 
   return {
     stats: unpublishedStats,
@@ -142,5 +149,6 @@ export const useHomeData = () => {
     
     birthdayMembers: homeBirthdayMembers,
     isBirthdaysLoading: birthdaysQuery.isLoading,
+    birthdaysError: birthdaysQuery.error,
   };
 };

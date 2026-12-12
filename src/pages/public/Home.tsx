@@ -32,6 +32,8 @@ const Home = () => {
     stats,
     isStatsLoading,
     birthdayMembers,
+    isBirthdaysLoading,
+    birthdaysError,
     loadingSchedules,
     schedulesError,
     loadingSermons,
@@ -131,7 +133,9 @@ const Home = () => {
               <div key={id} id={id}>
                 <BirthdaysSection 
                   sectionData={section} 
-                  birthdayMembers={birthdayMembers} 
+                  birthdayMembers={birthdayMembers}
+                  loading={isBirthdaysLoading}
+                  error={birthdaysError}
                 />
               </div>
             );

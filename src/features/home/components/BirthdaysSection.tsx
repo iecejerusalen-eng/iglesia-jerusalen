@@ -1,96 +1,102 @@
-import { Gift, Calendar } from 'lucide-react';
-import { AnimeFadeUp, AnimeStaggerGrid, AnimeHoverCard } from '../../../components/animations/AnimeWrappers';
-import type { PageSection } from '../types';
-import type { BirthdayMember } from '../types';
+import { useId, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Check, Copy, Gift, Heart, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
+import { ecuadorDateKey } from '../../../utils/dateInEcuador';
+import type { BirthdayMember, PageSection } from '../types';
+import { homeMotion } from './homeExperience';
+import './birthdayCelebration.css';
 
 interface BirthdaysSectionProps {
   sectionData: PageSection;
   birthdayMembers: BirthdayMember[];
+  loading?: boolean;
+  error?: unknown;
 }
 
-export const BirthdaysSection = ({ sectionData, birthdayMembers }: BirthdaysSectionProps) => {
-  const { title, subtitle } = sectionData;
+function BirthdayPass({ member, index, today }: { member: BirthdayMember; index: number; today: string }) {
+  const reducedMotion = useReducedMotion();
+  const greetingId = useId();
+  const name = `${member.first_name} ${member.last_name}`.trim() || 'Miembro de nuestra familia';
+  const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('');
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [greeting, setGreeting] = useState(`¡Feliz cumpleaños, ${member.first_name.trim() || name}! Que Dios llene este nuevo año de vida de paz, esperanza y bendiciones. Con cariño, tu familia Jerusalén.`);
+  const [copied, setCopied] = useState(false);
+  const month = new Intl.DateTimeFormat('es-EC', { month: 'long' }).format(new Date(2024, member.birth_month - 1, member.birth_day));
+  const isToday = today.slice(5) === `${String(member.birth_month).padStart(2, '0')}-${String(member.birth_day).padStart(2, '0')}`;
 
-  if (!birthdayMembers || birthdayMembers.length === 0) {
-    return null;
-  }
+  const copyGreeting = async () => {
+    try {
+      await navigator.clipboard.writeText(greeting);
+      setCopied(true);
+      toast.success('Saludo copiado. Ya puedes compartirlo.');
+    } catch {
+      setCopied(false);
+      toast.error('No se pudo copiar. Selecciona el saludo para copiarlo manualmente.');
+    }
+  };
 
   return (
-    <section className="bg-slate-50 dark:bg-slate-950 py-20 border-y border-slate-200 dark:border-white/5 relative overflow-hidden transition-colors duration-300">
-      <div className="absolute top-0 left-0 w-80 h-80 bg-amber-500/5 rounded-full blur-[90px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-[90px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-12 relative z-10">
-        <AnimeFadeUp className="text-center max-w-2xl mx-auto space-y-4">
-          <span className="text-xs font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest bg-amber-100 dark:bg-amber-950/45 px-4 py-1.5 rounded-full">
-            Celebración Congregacional
-          </span>
-          <h2 className="text-4xl md:text-5xl font-serif font-bold text-slate-900 dark:text-white">
-            {title || 'Próximos Cumpleaños'}
-          </h2>
-          {subtitle && (
-            <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
-              {subtitle}
-            </p>
-          )}
-        </AnimeFadeUp>
-
-        <AnimeFadeUp className="max-w-3xl mx-auto bg-gradient-to-r from-amber-500/5 via-amber-600/10 to-yellow-500/5 border border-amber-500/20 rounded-3xl p-6 text-center backdrop-blur-xs shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 opacity-[0.03] flex items-center justify-center pointer-events-none">
-            <Gift size={100} className="text-amber-500" />
+    <motion.article className={`birthday-pass ${isToday ? 'birthday-pass--today' : ''}`}
+      initial={false} whileInView={reducedMotion ? undefined : { opacity: [0.55, 1], y: [20, 0] }}
+      viewport={homeMotion.viewport} transition={{ duration: homeMotion.reveal, delay: Math.min(index, 5) * homeMotion.stagger, ease: homeMotion.ease }}>
+      <div className="birthday-pass__color-strip" aria-hidden="true" />
+      <div className="birthday-pass__sheen" aria-hidden="true" />
+      <div className="birthday-pass__topline">
+        <span className="birthday-pass__occasion"><Gift size={15} aria-hidden="true" /> Un año más de vida</span>
+        {isToday && <span className="birthday-pass__today"><Sparkles size={13} aria-hidden="true" /> ¡Es hoy!</span>}
+      </div>
+      <div className="birthday-pass__main">
+        <div className="birthday-pass__date">
+          <span>{String(member.birth_day).padStart(2, '0')}</span>
+          <span>{month}</span>
+        </div>
+        <div className="birthday-pass__person">
+          <div className="birthday-pass__portrait">
+            {member.photo_url && !photoFailed ? <img src={member.photo_url} loading="lazy" width={88} height={88} alt="" onError={() => setPhotoFailed(true)} /> : <span aria-hidden="true">{initials}</span>}
+            <Heart size={15} aria-hidden="true" className="birthday-pass__heart" />
           </div>
-          <p className="text-slate-800 dark:text-gray-200 font-serif font-bold text-base md:text-lg leading-relaxed italic">
-            "¡Querida familia Jerusalén, felicitamos con mucho amor a cada uno de nuestros hermanos en su cumpleaños! Oramos para que el favor de Dios, su gracia inagotable y su perfecta paz colmen sus vidas en este nuevo año. ¡Que el Señor les bendiga grandemente!"
-          </p>
-        </AnimeFadeUp>
+          <div className="birthday-pass__identity">
+            <h3>{name}</h3>
+            <p>{member.ministry_name || 'Familia Jerusalén'}</p>
+          </div>
+        </div>
+      </div>
+      {member.dedicated_verse && <p className="birthday-pass__verse">{member.dedicated_verse}</p>}
+      <div className="birthday-pass__footer">
+        <span>Celebramos tu vida</span>
+        <button type="button" className="birthday-pass__prepare" aria-expanded={expanded} aria-controls={greetingId} onClick={() => setExpanded(value => !value)}>
+          {expanded ? 'Cerrar saludo' : 'Preparar saludo'} <ArrowUpRight size={17} aria-hidden="true" />
+        </button>
+      </div>
+      <AnimatePresence initial={false}>
+        {expanded && <motion.div id={greetingId} className="birthday-pass__greeting" initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reducedMotion ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.25 }}>
+          <div className="birthday-pass__greeting-inner">
+            <label htmlFor={`${greetingId}-text`}>Tu saludo para {member.first_name || name}</label>
+            <textarea id={`${greetingId}-text`} rows={4} value={greeting} onChange={event => { setGreeting(event.target.value); setCopied(false); }} />
+            <div className="birthday-pass__copy-row"><span>Edítalo y compártelo a tu manera.</span><button type="button" onClick={copyGreeting} disabled={!greeting.trim()}>{copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}{copied ? 'Copiado' : 'Copiar saludo'}</button></div>
+          </div>
+        </motion.div>}
+      </AnimatePresence>
+    </motion.article>
+  );
+}
 
-        <AnimeStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {birthdayMembers.map((member, mIdx) => (
-            <div key={mIdx}>
-              <AnimeHoverCard
-                className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md rounded-3xl border border-slate-200 dark:border-white/10 p-6 shadow-sm dark:shadow-none hover:shadow-xl hover:border-amber-500/25 transition-all duration-300 relative flex flex-col justify-between h-full"
-              >
-                <div>
-                  <div className="flex items-start gap-4">
-                    {member.photo_url ? (
-                      <img loading="lazy"
-                        src={member.photo_url}
-                        alt={`${member.first_name} ${member.last_name}`}
-                        className="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shadow-md shrink-0 animate-pulse-slow"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-500 text-white flex items-center justify-center font-serif font-extrabold text-2xl border-2 border-amber-500 shadow-md shrink-0 select-none">
-                        {member.first_name[0]}
-                      </div>
-                    )}
-
-                    <div className="flex-grow text-left space-y-1">
-                      <h4 className="font-serif font-bold text-lg text-slate-800 dark:text-slate-100 leading-snug">
-                        {member.first_name} {member.last_name}
-                      </h4>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-500 dark:text-amber-400">
-                        <Calendar size={13} />
-                        <span>{new Date(2024, member.birth_month - 1, member.birth_day).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</span>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-850 dark:text-white bg-slate-100 dark:bg-slate-800 rounded-md border border-slate-200 dark:border-slate-700">
-                        <Gift size={11} className="text-amber-500 animate-bounce" />
-                        {member.ministry_name || 'Familia Jerusalén'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-slate-100 dark:border-white/5 my-4" />
-
-                  {member.dedicated_verse && (
-                    <div className="flex-grow text-left">
-                      <p className="text-slate-600 dark:text-slate-400 text-xs italic leading-relaxed font-sans font-light">“{member.dedicated_verse}”</p>
-                    </div>
-                  )}
-                </div>
-              </AnimeHoverCard>
-            </div>
-          ))}
-        </AnimeStaggerGrid>
+export const BirthdaysSection = ({ sectionData, birthdayMembers, loading = false, error }: BirthdaysSectionProps) => {
+  const today = ecuadorDateKey();
+  return (
+    <section className="birthday-celebration" aria-labelledby="weekly-birthdays-title" aria-busy={loading}>
+      <div className="birthday-celebration__glow" aria-hidden="true" />
+      <div className="birthday-celebration__container">
+        <header className="birthday-celebration__header">
+          <div><span className="birthday-celebration__eyebrow"><Sparkles size={15} aria-hidden="true" /> Celebración congregacional</span><h2 id="weekly-birthdays-title">{sectionData.title || 'Cumpleaños de la semana'}</h2><p>{sectionData.subtitle || 'Hay vidas que hacen nuestra familia más especial. Esta semana celebramos las suyas.'}</p></div>
+          <div className="birthday-celebration__seal" aria-hidden="true"><div><Gift size={30} strokeWidth={1.4} /><span>Celebramos<br />juntos</span></div></div>
+        </header>
+        {loading ? <div className="birthday-celebration__state" role="status"><Gift size={25} aria-hidden="true" /><p>Cargando los cumpleaños de esta semana…</p></div>
+          : error ? <div className="birthday-celebration__state" role="status"><p>No se pudieron cargar los cumpleaños. Vuelve a intentarlo más tarde.</p></div>
+          : birthdayMembers.length === 0 ? <div className="birthday-celebration__state"><Heart size={25} aria-hidden="true" /><p>No hay cumpleaños publicados para esta semana.</p></div>
+          : <div className={`birthday-celebration__grid ${birthdayMembers.length === 1 ? 'birthday-celebration__grid--single' : ''}`}>{birthdayMembers.map((member, index) => <BirthdayPass key={member.id} member={member} index={index} today={today} />)}</div>}
       </div>
     </section>
   );

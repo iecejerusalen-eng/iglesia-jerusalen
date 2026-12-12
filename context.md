@@ -500,3 +500,14 @@ Petición directa: mejorar el mouse y publicar todo. Integración en `.worktrees
 Verificación integrada: 95 archivos / 368 pruebas unitarias, 43 recorridos Chromium y 2 pruebas del build de producción aprobados. Compilación y presupuesto de recursos pasan; lint general sin errores y con una advertencia existente de AdvancedTable. Firefox no forma parte de esta comprobación por el fallo de runtime previamente documentado. Pruebas aisladas usan configuración ficticia sin escribir datos reales. La llamada pública de calendario respondió 200 con 7 eventos. `church-assistant` desplegado como v5; salud 200 y `ai_configured:false`: la clave de IA sigue pendiente de configurar, no se creó ni cambió ningún secreto. Store-checkout ya contiene operation_* y no requiere redespliegue; tienda comprobada cerrada. Las migraciones requeridas ya existen en remoto; no se ejecutan nuevamente. La migración histórica del censo se registra con el timestamp remoto, y la copia duplicada del juego se omite del release conservándose el archivo vigente.
 
 Changelog 1.14.68 preparado en repositorio y Supabase como borrador con cuatro cambios; se marcará publicado tras verificar Vercel. Fuente: petición del usuario, archivos Git, pruebas locales, Vercel y Supabase del proyecto gqtatqekfrswvplemknc. Imágenes finales de eventos y comprobación documental de la galería pendientes.
+
+
+## 2026-12-12 — Versículo y cumpleaños: revisión 1.14.69
+
+- Pedido: rediseño destacado de los dos bloques del inicio, tipografía sans normal, transiciones y funcionamiento en claro/oscuro y móvil.
+- Versículo: composición de página abierta, luz de entrada única, texto completo sin fragmentarlo, Biblia/copia/otra lectura; almacenamiento opcional, respuestas validadas y límite de 12 segundos.
+- Cumpleaños: tarjetas con fecha, foto/iniciales, marca de hoy en Ecuador, saludo desplegable editable y copia sin envío automático. Conserva título/subtítulo administrados y datos públicos; no añade miembros ni imágenes ficticias al sitio.
+- Catálogos consultados: fuente y ejemplo de Shine Border de Magic UI (MIT), ejemplo Dialog de shadcn, documentación Dialog de Material UI y catálogo de 21st.dev. Origin Kit no respondió en esta sesión. Se eligió composición original con CSS y Framer Motion existentes; sin dependencias nuevas ni copia de código externo.
+- Las pruebas de navegador usan fixtures ilustrativas aisladas bajo e2e; no escriben en servicios reales. Los recursos originales y el módulo personal de felicitación se conservan.
+
+Verificación local: 98 archivos/384 pruebas unitarias y 54 pruebas Chromium aprobadas. Se revisaron capturas de textos largos a 320/390/768/1024/1440 px en ambos temas; sin desbordamiento horizontal. Lint: 0 errores, 1 advertencia previa en AdvancedTable. Compilación TypeScript/Vite/PWA aprobada; sin nuevas dependencias ni recursos gráficos descargados. Publicación pendiente de comprobar en el dominio.

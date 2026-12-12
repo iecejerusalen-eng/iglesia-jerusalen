@@ -1,3 +1,17 @@
+## [1.14.69] - 2026-12-12
+
+### Mejorado
+- Versículo del día con una composición editorial azul y dorada, texto normal y legible, iluminación de entrada y transiciones al cambiar de lectura.
+- Cumpleaños de la semana con fecha protagonista, retratos o iniciales, indicador de celebración de hoy y diseño destacado para una sola persona.
+- Ambos bloques se adaptan a móvil y escritorio, modo claro/oscuro y movimiento reducido, sin animaciones continuas.
+
+### Nuevo
+- Saludos de cumpleaños editables que se pueden copiar, con confirmación real y alternativa manual si el navegador bloquea el portapapeles.
+
+### Corregido
+- La carga del versículo se recupera de caché dañada o almacenamiento bloqueado, valida las respuestas y cancela solicitudes lentas o duplicadas.
+- Los cumpleaños distinguen carga, error y ausencia de datos; la semana pública usa la fecha de Ecuador.
+
 ## [1.14.68] - 2026-12-12
 
 ### Mejorado
