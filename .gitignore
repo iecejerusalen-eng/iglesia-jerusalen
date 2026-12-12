@@ -36,4 +36,5 @@ supabase/.temp/
 
 # Biblioteca de conocimiento y trabajos locales (no publicar ni versionar)
 /LOCAL/
+/.worktrees/
 

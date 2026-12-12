@@ -11,8 +11,8 @@ for (const width of [390, 768, 1440]) test('cifras editoriales a ' + width + 'px
   await page.goto('/__community-stats-qa');
   await expect(page.getByRole('heading', { name: 'Cada vida cuenta.' })).toBeVisible();
   await expect(page.locator('.community-metric')).toHaveCount(5);
-  await expect(page.locator('.community-metric__value').first().locator('[aria-hidden=true]')).toHaveText('13');
-  await expect(page.locator('.community-metric__value').nth(2).locator('[aria-hidden=true]')).toHaveText('0');
+  await expect(page.locator('.community-metric__value').first().locator(':scope > [aria-hidden=true]')).toHaveText('13');
+  await expect(page.locator('.community-metric__value').nth(2).locator(':scope > [aria-hidden=true]')).toHaveText('0');
   await expect(page.locator('.community-stats__metrics')).not.toContainText('+');
   await expect(page.getByRole('link', { name: 'Ven a conocernos' })).toHaveAttribute('href', '/visita');
   await page.keyboard.press('Tab');
@@ -39,7 +39,18 @@ test('carga, ausencia de cifras, valores grandes y movimiento reducido', async (
   await expect(page.locator('.community-metric')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/__community-stats-qa?large&dark');
-  await expect(page.locator('.community-metric__value').first().locator('[aria-hidden=true]')).toHaveText('12.345.678');
+  const largeValue = page.locator('.community-metric__value').first().locator(':scope > [aria-hidden=true]');
+  await expect(largeValue).toBeAttached();
+  const reducedFrames = await largeValue.evaluate(async (element) => {
+    const samples = [element.textContent];
+    for (let frame = 0; frame < 4; frame += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      samples.push(element.textContent);
+    }
+    return samples;
+  });
+  expect(reducedFrames).toEqual(Array(5).fill('12.345.678'));
+  await expect(page.locator('.community-metric__value').first().locator('.sr-only')).toHaveText('12.345.678');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   expect(await page.locator('.community-stats__light').evaluate(el => getComputedStyle(el).display)).toBe('none');
   for (const metric of await page.locator('.community-metric').all()) {

@@ -1,0 +1,23 @@
+.daily-verse-panel{background:linear-gradient(135deg,#fffdf7 0%,#f3efe5 55%,#e9eef7 100%);border:1px solid rgba(156,119,54,.22);box-shadow:0 30px 90px -45px rgba(19,37,67,.35);isolation:isolate}
+.dark .daily-verse-panel{background:linear-gradient(135deg,#111d31 0%,#19263b 58%,#101827 100%);border-color:rgba(222,192,127,.18);box-shadow:0 30px 90px -45px rgba(0,0,0,.7)}
+.daily-verse-panel:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,rgba(222,185,108,.2),transparent 56%)}
+.daily-verse-quote{color:#192d4b;max-width:28ch;text-wrap:balance}.dark .daily-verse-quote{color:#f6eedc}
+.daily-verse-orbit{position:absolute;border:1px solid rgba(178,139,69,.19);border-radius:50%;pointer-events:none;aspect-ratio:1;width:min(70%,32rem);top:50%;left:50%;transform:translate(-50%,-50%);opacity:.55}.daily-verse-orbit-two{width:min(90%,40rem);border-style:dashed;opacity:.45}
+@keyframes verse-breathe{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.4}50%{transform:translate(-50%,-50%) scale(1.03);opacity:.8}}
+@media(prefers-reduced-motion:reduce){.daily-verse-orbit{animation:none}}
+@media (prefers-reduced-motion:no-preference){.daily-verse-quote{animation:verse-arrive .8s cubic-bezier(.22,1,.36,1) both}@keyframes verse-arrive{from{opacity:.25;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}}
+.daily-verse-quote{margin-inline:auto}.daily-verse-panel a:focus-visible{outline:2px solid #b37e27;outline-offset:6px;border-radius:.4rem}
+
+/* Shiny Text: adapted from React Bits; source and license in VerseReactBitsShinyText. */
+.verse-shiny-text{color:#72500d}
+.dark .verse-shiny-text{color:#f3d99d}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  @media (prefers-reduced-motion:no-preference){
+    .verse-shiny-text{background-image:linear-gradient(115deg,#72500d 35%,#a36a08 48%,#72500d 61%);background-size:250% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:verse-shine 3.5s ease-in-out 1 both;animation-play-state:paused}
+    .verse-shiny-text[data-visible=true]{animation-play-state:running}
+    .dark .verse-shiny-text{background-image:linear-gradient(115deg,#f3d99d 35%,#fff8df 48%,#f3d99d 61%)}
+  }
+}
+@keyframes verse-shine{from{background-position:100% 0}to{background-position:0 0}}
+
+.daily-verse-quote{overflow-wrap:anywhere}

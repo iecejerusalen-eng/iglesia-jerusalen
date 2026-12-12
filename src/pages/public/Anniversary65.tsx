@@ -17,7 +17,7 @@ const GALLERY = [
   },
 ] as const;
 
-const ANNIVERSARY_SHARE_TEXT = 'Damos gracias a Dios por los 65 años de Iglesia Jerusalén y por cada persona que forma parte de esta comunidad.';
+const ANNIVERSARY_SHARE_TEXT = 'Recordamos el 65.º aniversario de Iglesia Jerusalén, celebrado el 25 de octubre de 2026. Damos gracias a Dios por cada persona que forma parte de esta comunidad.';
 
 export default function Anniversary65() {
   const [activeImage, setActiveImage] = useState(0);
@@ -47,7 +47,7 @@ export default function Anniversary65() {
                 <ArrowLeft size={16} aria-hidden="true" /> Volver al inicio
               </Link>
               <p className="mt-9 inline-flex items-center gap-2 rounded-full border border-amber-600/20 bg-amber-100/70 px-3.5 py-2 text-[10px] font-black uppercase tracking-[.18em] text-amber-900 dark:border-amber-200/20 dark:bg-amber-200/10 dark:text-amber-200">
-                <Sparkles size={14} aria-hidden="true" /> 65.º aniversario · Milagro, Ecuador
+                <Sparkles size={14} aria-hidden="true" /> Archivo histórico · 65.º aniversario
               </p>
               <h1 id="anniversary-title" className="mt-6 max-w-3xl font-serif text-4xl font-black leading-[1.02] tracking-tight text-[#10274a] dark:text-white sm:text-6xl lg:text-7xl">
                 Testigos fieles <span className="text-blue-800 dark:text-blue-300">en nuestra comunidad</span> y hasta los confines de la tierra.
@@ -57,7 +57,7 @@ export default function Anniversary65() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-800 px-5 text-sm font-black text-white shadow-lg shadow-blue-950/15 transition-colors hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300">
-                  Compartir un agradecimiento <Share2 size={16} aria-hidden="true" />
+                  Compartir este recuerdo <Share2 size={16} aria-hidden="true" />
                 </a>
                 <a href={CHURCH_LOCATION.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-5 text-sm font-bold text-slate-800 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10">
                   Cómo llegar <MapPin size={16} aria-hidden="true" />
@@ -91,8 +91,8 @@ export default function Anniversary65() {
         <section aria-labelledby="anniversary-story-title" className="border-y border-slate-200 bg-white/75 dark:border-white/10 dark:bg-white/[.03]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[.75fr_1.25fr] lg:items-center lg:px-12">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.18em] text-amber-800 dark:text-amber-300">Con gratitud</p>
-              <h2 id="anniversary-story-title" className="mt-2 font-serif text-3xl font-black text-[#10274a] dark:text-white sm:text-4xl">Una historia compartida</h2>
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-amber-800 dark:text-amber-300">Archivo del aniversario · evento finalizado</p>
+              <h2 id="anniversary-story-title" className="mt-2 font-serif text-3xl font-black text-[#10274a] dark:text-white sm:text-4xl">25 de octubre de 2026</h2>
             </div>
             <div className="rounded-2xl bg-slate-50 p-5 dark:bg-slate-900 sm:p-6">
               <p className="text-sm leading-7 text-slate-700 dark:text-slate-200">Damos gracias a Dios por las personas y generaciones que han formado parte de Iglesia Jerusalén. Esta página conserva el motivo de gratitud por sus 65 años y la invitación a seguir compartiendo la fe y la vida en comunidad.</p>
@@ -108,12 +108,12 @@ export default function Anniversary65() {
         <section aria-labelledby="anniversary-share-title" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
           <div className="flex flex-col gap-5 rounded-[1.75rem] bg-[#10274a] px-6 py-8 text-white sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-9">
             <div>
-              <h2 id="anniversary-share-title" className="font-serif text-2xl font-black sm:text-3xl">Una gratitud que se comparte</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100/80">Envía un mensaje de agradecimiento por la historia y la comunidad de Iglesia Jerusalén.</p>
+              <h2 id="anniversary-share-title" className="font-serif text-2xl font-black sm:text-3xl">Nuestra historia continúa</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100/80">Consulta los próximos encuentros de nuestra comunidad.</p>
             </div>
-            <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-black text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#10274a]">
-              Compartir por WhatsApp <Share2 size={16} aria-hidden="true" />
-            </a>
+            <Link to="/eventos" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-black text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#10274a]">
+              Ver próximos eventos <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
           <p className="mt-7 text-center text-xs text-slate-500 dark:text-slate-400">“Testigos fieles en nuestra comunidad y hasta los confines de la tierra.”</p>
         </section>

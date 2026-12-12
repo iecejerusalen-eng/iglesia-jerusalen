@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import './marqueeText.css';
 import { CalendarDays } from 'lucide-react';
 import type { Schedule } from '../../types';
 
@@ -6,6 +8,7 @@ interface MarqueeTextProps {
 }
 
 export default function MarqueeText({ schedules }: MarqueeTextProps) {
+  const [paused, setPaused] = useState(false);
   const announcements = schedules
     .map((schedule) => {
       const day = schedule.day.trim();
@@ -21,6 +24,12 @@ export default function MarqueeText({ schedules }: MarqueeTextProps) {
 
   return (
     <section aria-label="Horarios de reuniones" className="border-y border-white/10 bg-primary py-4 text-white">
+      <div className="home-marquee" aria-hidden="true" data-paused={paused}>
+        <div className="home-marquee-track">
+          {[0, 1].map((copy) => <span key={copy}>FE QUE INSPIRA <i>✦</i> ESPERANZA QUE NOS UNE <i>✦</i> UNA CASA PARA TODOS <i>✦</i></span>)}
+        </div>
+      </div>
+      <button type="button" onClick={() => setPaused(!paused)} className="home-marquee-toggle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{paused ? 'Reanudar animación' : 'Pausar animación'}</button>
       <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-8 gap-y-3 px-5 text-center text-xs font-bold uppercase tracking-[.1em] sm:text-sm">
         {announcements.map(({ id, label }) => (
           <li key={id} className="inline-flex items-center gap-2">

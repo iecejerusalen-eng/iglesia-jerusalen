@@ -51,7 +51,7 @@ test.describe('resiliencia de chunks en el build de producción', () => {
     await replayButton.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' })).toBeVisible();
     await expect.poll(() => stageChunkRequested).toBeTruthy();
-    await expect(page.getByRole('img', { name: 'Fachada de Iglesia Jerusalén' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Fachada de Iglesia Jerusalén', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Acercar modelo' })).toHaveCount(0);
     await expect(page.locator('#home_hero')).toBeVisible();
     expect(mainDocumentRequests).toBe(1);

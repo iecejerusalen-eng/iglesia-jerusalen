@@ -34,7 +34,12 @@ export function NumberTicker({
 
   useEffect(() => {
     if (reduceMotion) {
-      motionValue.set(direction === 'down' ? 0 : value);
+      // Setting the source alone still animates its spring. Jump both values and
+      // render the terminal number directly for motion-sensitive visitors.
+      const finalValue = direction === 'down' ? 0 : value;
+      motionValue.jump(finalValue);
+      springValue.jump(finalValue);
+      if (ref.current) ref.current.textContent = formatNumber(finalValue, decimalPlaces);
       return;
     }
     if (!isInView) return;
@@ -43,15 +48,16 @@ export function NumberTicker({
       motionValue.set(direction === 'down' ? 0 : value);
     }, delay * 1000);
     return () => window.clearTimeout(timer);
-  }, [isInView, delay, value, direction, motionValue, reduceMotion]);
+  }, [isInView, delay, value, direction, motionValue, springValue, reduceMotion, decimalPlaces]);
 
   useEffect(() => {
+    if (reduceMotion) return;
     return springValue.on('change', (latest) => {
       if (ref.current) {
         ref.current.textContent = formatNumber(latest, decimalPlaces);
       }
     });
-  }, [springValue, decimalPlaces]);
+  }, [springValue, decimalPlaces, reduceMotion]);
 
   return (
     <span
@@ -62,7 +68,7 @@ export function NumberTicker({
       role="img"
       aria-label={formatNumber(value, decimalPlaces)}
     >
-      <span aria-hidden="true" ref={ref}>{formatNumber(direction === 'down' ? value : 0, decimalPlaces)}</span>
+      <span aria-hidden="true" ref={ref}>{formatNumber(reduceMotion ? (direction === 'down' ? 0 : value) : (direction === 'down' ? value : 0), decimalPlaces)}</span>
     </span>
   );
 }

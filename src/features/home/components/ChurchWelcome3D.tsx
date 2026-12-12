@@ -39,18 +39,18 @@ export function ChurchWelcome3D() {
 
   const finish = useCallback(() => {
     rememberVisit();
-    setPhase('companion');
+    setPhase('hidden');
+    window.requestAnimationFrame(() => replayRef.current?.focus());
   }, []);
 
   const enter = useCallback(() => {
     if (phase !== 'intro') return;
     if (unavailable || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      rememberVisit();
-      setPhase('hidden');
+      finish();
       return;
     }
     setPhase('entering');
-  }, [phase, unavailable]);
+  }, [finish, phase, unavailable]);
 
   const skip = useCallback(() => {
     rememberVisit();
@@ -95,6 +95,13 @@ export function ChurchWelcome3D() {
 
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' && event.target === dialogRef.current) { event.preventDefault(); enter(); }
+    if (event.key !== 'Tab' || !dialogRef.current) return;
+    const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), canvas[tabindex="0"]'));
+    if (!controls.length) { event.preventDefault(); dialogRef.current.focus(); return; }
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   };
 
   const visible = phase !== 'hidden';
@@ -108,6 +115,7 @@ export function ChurchWelcome3D() {
   return (
     <>
       {visible && (
+        <div ref={dialogRef} className="church-welcome__dialog" onKeyDown={handleKeys} role="dialog" aria-modal="true" aria-label="Bienvenida a Iglesia Jerusalén" tabIndex={-1}>
         <div className={`church-welcome__stage church-welcome__stage--${phase}`}>
           <div className="church-welcome__sky" aria-hidden="true" />
           <div className="church-welcome__cloud church-welcome__cloud--left" aria-hidden="true" />
@@ -124,16 +132,9 @@ export function ChurchWelcome3D() {
             churchFallbackImage
           )}
         </div>
-      )}
       {overlay && (
         <div
-          ref={dialogRef}
           className={`church-welcome__overlay church-welcome__overlay--${phase}`}
-          onKeyDown={handleKeys}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Bienvenida a Iglesia Jerusalén"
-          tabIndex={-1}
         >
           <p className="sr-only">Arrastra o usa las flechas para girar. Acerca con la rueda, pellizca en pantalla táctil o usa los controles. Pulsa Entrar para ir al inicio. Presiona Escape para omitir la bienvenida.</p>
           {phase === 'intro' && !unavailable && (
@@ -151,6 +152,8 @@ export function ChurchWelcome3D() {
           <button type="button" className="church-welcome__enter" onClick={enter} disabled={phase === 'entering'}>
             Entrar <span aria-hidden="true">↗</span>
           </button>
+        </div>
+      )}
         </div>
       )}
       {!overlay && (

@@ -100,6 +100,7 @@ export const AnimeStaggerGrid = ({
 
   useEffect(() => {
     if (!containerRef.current || !isVisible) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const targets = containerRef.current.children;
 
@@ -173,6 +174,7 @@ export const AnimeFadeUp = ({
 
   useEffect(() => {
     if (!ref.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (isVisible && (!once || !hasAnimated.current)) {
       anime({
         targets: ref.current,
@@ -189,7 +191,7 @@ export const AnimeFadeUp = ({
   }, [isVisible, delay, duration, distance, once]);
 
   return (
-    <div ref={ref} className={className} style={{ opacity: 0 }}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

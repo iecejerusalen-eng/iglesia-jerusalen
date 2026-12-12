@@ -21,6 +21,8 @@ description: Meta-skill, Skill Router, Orchestrator & Dependency Resolver. Analy
 ## 2. Catálogo Maestro de Habilidades Mapeadas
 
 ### 2.1 Workspace & Project Skills (Máxima Prioridad)
+Para imágenes de Iglesia Jerusalén, enrutar primero a `iglesia-seleccionar-imagenes`; para crear publicidad o piezas raster, combinar con `iglesia-imagenes-campanas` e `imagegen`. La selección y dirección visual canónicas viven en LOCAL y deben abrirse antes de elegir una fachada. Estas tareas no requieren el pipeline de UI web salvo que también se modifique una interfaz.
+
 | Skill | Dominio / Propósito | Activación Clave |
 | :--- | :--- | :--- |
 | `anti-hallucination-strict-error-handling` | **Guardrail Universal**: Cero alucinaciones, prohibición de `@ts-ignore`, no `try/catch` vacíos, verificación empírica estricta (`tsc`, tests). | **Obligatorio** en cualquier tarea que cree/modifique código, diagnostique bugs o ejecute comandos. |

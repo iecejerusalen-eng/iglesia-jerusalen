@@ -22,7 +22,7 @@ export default defineConfig({
     setupFiles: './src/setupTests.ts',
     // Node 25+ Web Storage shadows jsdom's browser storage in Vitest workers.
     execArgv: Number(process.versions.node.split('.')[0]) >= 25 ? ['--no-experimental-webstorage'] : [],
-    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'scratch/**', 'LOCAL/**'],
+    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'scratch/**', 'LOCAL/**', '.worktrees/**'],
   },
   plugins: [
     react(),

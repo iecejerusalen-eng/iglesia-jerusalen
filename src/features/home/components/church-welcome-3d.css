@@ -1,3 +1,4 @@
+.church-welcome__dialog{position:fixed;inset:0;z-index:2147483000;outline:none}
 .church-welcome__stage{position:fixed;inset:0;z-index:2147483000;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#c8e6fa 0%,#eef8ff 55%,#fff 76%);transition:inset 1.05s cubic-bezier(.22,1,.36,1),width 1.05s cubic-bezier(.22,1,.36,1),height 1.05s cubic-bezier(.22,1,.36,1),border-radius 1.05s ease,box-shadow 1.05s ease;will-change:width,height,transform}
 .church-welcome__stage--entering,.church-welcome__stage--companion{inset:calc(56% - 56px) auto auto 8px;width:112px;height:112px;border-radius:50%;box-shadow:0 14px 40px #173b6330;border:1px solid #ffffffb0}
 .church-welcome__stage--companion{z-index:40}

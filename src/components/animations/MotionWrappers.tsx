@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, useRef, Children, cloneElement, isValidElement } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 // ==========================================
 // 1. SCROLL REVEAL COMPONENT
@@ -206,7 +206,8 @@ export const TextReveal = ({
   stagger = 0.08,
   className = ''
 }: TextRevealProps) => {
-  const parts = mode === 'words' ? text.split(' ') : text.split('');
+  const reduceMotion = useReducedMotion();
+  const parts = mode === 'words' ? text.split(/(\s+)/) : Array.from(text);
   
   const containerVariants = {
     hidden: {},
@@ -236,24 +237,26 @@ export const TextReveal = ({
   };
 
   return (
-    <motion.span
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      {reduceMotion ? <span aria-hidden="true">{text}</span> : <motion.span
+      aria-hidden="true"
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: '-10%' }}
-      className={`inline-block ${className}`}
+      viewport={{ once: true, amount: 0.2 }}
     >
-      {parts.map((part, index) => (
+      {parts.map((part, index) => /^\s+$/.test(part) ? part : (
         <motion.span
           key={index}
           variants={itemVariants}
           className="inline-block"
-          style={{ marginRight: mode === 'words' ? '0.25em' : '0em' }}
         >
-          {part === ' ' ? '\u00A0' : part}
+          {part}
         </motion.span>
       ))}
-    </motion.span>
+    </motion.span>}
+    </span>
   );
 };
 

@@ -1,3 +1,18 @@
+## [1.14.68] - 2026-12-12
+
+### Mejorado
+- Inicio con títulos, tarjetas y movimiento compartidos; nueva presentación de doctrina, viaje de la fe, versículo, reuniones, eventos y prédicas.
+- Smooth Cursor con halo de seguimiento, respuesta al clic y estados sobre enlaces; cursor habitual para edición, teclado, táctil y movimiento reducido.
+- El tema del sistema responde a los cambios del dispositivo y la bienvenida 3D conserva el foco al cerrarse, sin mostrarse en celular.
+
+### Corregido
+- Horarios, eventos y prédicas distinguen errores de datos vacíos y muestran los textos completos.
+- El asistente incluye eventos en curso y consulta los campos vigentes del calendario.
+- El aniversario de octubre se identifica como archivo histórico con acceso a los próximos eventos.
+
+### Contenido
+- Las imágenes ilustrativas del viaje se identifican como tales; los testimonios sin procedencia comprobada quedan pendientes.
+
 ## [1.14.67] - 2026-12-12
 
 ### Corregido

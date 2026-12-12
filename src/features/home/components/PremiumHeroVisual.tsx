@@ -3,8 +3,8 @@ import { ArrowDown, ArrowRight, Church, Compass, MapPin, Sparkles } from 'lucide
 import { Link } from 'react-router-dom';
 import fachadaImage from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.jpg';
 import BlockRenderer from '../../../components/public/BlockRenderer';
-import { AuroraText } from '../../../components/ui/magicui/aurora-text';
 import type { PageSection } from '../types';
+import { HeroReactBitsShinyText } from './HeroReactBitsShinyText';
 
 interface PremiumHeroVisualProps {
   title?: PageSection['title'];
@@ -120,6 +120,23 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
           50% { opacity: .55; }
           75%, 100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
         }
+        @keyframes hero-word-reveal {
+          from { opacity: 0; transform: translate3d(-1.2rem, .45rem, 0); filter: blur(8px); }
+          to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+        }
+        .hero-reactbits-shiny {
+          --hero-shine-position: -40%;
+          color: #1e40af;
+          background-image: linear-gradient(110deg, #1e40af 0%, #4338ca calc(var(--hero-shine-position) - 18%), #60a5fa var(--hero-shine-position), #4338ca calc(var(--hero-shine-position) + 18%), #1e40af 100%);
+          background-clip: text;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .dark .hero-reactbits-shiny {
+          color: #bfdbfe;
+          background-image: linear-gradient(110deg, #bfdbfe 0%, #a5b4fc calc(var(--hero-shine-position) - 18%), #fff var(--hero-shine-position), #a5b4fc calc(var(--hero-shine-position) + 18%), #bfdbfe 100%);
+        }
+        .hero-word-reveal { animation: hero-word-reveal 1.15s cubic-bezier(.16,1,.3,1) 300ms both; }
         .hero-reveal { animation: hero-reveal 850ms cubic-bezier(.16,1,.3,1) both; }
         .hero-reveal-delay-1 { animation-delay: 110ms; }
         .hero-reveal-delay-2 { animation-delay: 210ms; }
@@ -173,11 +190,11 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
             {subtitle || 'Una casa de restauración y bendición'}
           </div>
 
-          <h1 id="hero-title" aria-label={HERO_TITLE} className="hero-reveal hero-reveal-delay-1 mt-8 max-w-3xl font-serif text-[clamp(3.1rem,7.2vw,6.8rem)] font-black leading-[0.95] tracking-[-.05em] text-slate-950 dark:text-white">
+          <h1 id="hero-title" aria-label={HERO_TITLE} className="hero-reveal hero-reveal-delay-1 mt-8 max-w-3xl font-serif text-[clamp(2.7rem,7.2vw,6.8rem)] font-black leading-[1.02] tracking-[-.05em] text-slate-950 dark:text-white">
             <span className="block">Jerusalén,</span>
-            <AuroraText className="mt-2.5 inline-block pb-2.5 pt-1 pr-2 text-blue-800 dark:text-blue-200">
-              Posesión de Paz
-            </AuroraText>
+            <span className="hero-word-reveal relative mt-2.5 inline-block overflow-hidden pb-2.5 pt-1 pr-2">
+              <HeroReactBitsShinyText>Posesión de Paz</HeroReactBitsShinyText>
+            </span>
           </h1>
 
           <div className="hero-reveal hero-reveal-delay-2 mt-8 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
@@ -240,7 +257,7 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
               <div className="relative h-full overflow-hidden rounded-[2rem] bg-slate-950">
                 <img
                   src={imageSource}
-                  alt="Fachada de la Iglesia del Evangelio Cuadrangular Jerusalén"
+                  alt={imageSource === fachadaImage ? "Visualización de la fachada de Iglesia Jerusalén" : "Imagen de portada de Iglesia Jerusalén"}
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"

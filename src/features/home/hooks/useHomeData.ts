@@ -130,9 +130,11 @@ export const useHomeData = () => {
     
     sermons: sermonsQuery.data || [],
     loadingSermons: sermonsQuery.isLoading,
+    sermonsError: sermonsQuery.error,
     
     events: eventsQuery.data || [],
     loadingEvents: eventsQuery.isLoading,
+    eventsError: eventsQuery.error,
 
     announcements: announcementsQuery.data || [],
     loadingAnnouncements: announcementsQuery.isLoading,

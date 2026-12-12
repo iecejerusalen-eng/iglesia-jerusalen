@@ -10,6 +10,7 @@ import MobileBottomNav from '../components/common/MobileBottomNav';
 import StickyGlobalPlayer from '../components/audio/StickyGlobalPlayer';
 import TodayActivityPeek from '../components/public/TodayActivityPeek';
 import ChurchAssistantWidget from '../components/public/ChurchAssistantWidget';
+import { useThemeStore } from '../store/useThemeStore';
 
 const ROUTE_METADATA: Array<{ match: string; title: string; description: string; exact?: boolean }> = [
   { match: '/', title: 'Iglesia Jerusalén en Milagro, Guayas | Iglesia Cuadrangular', description: 'Iglesia del Evangelio Cuadrangular Jerusalén en Milagro, Guayas, Ecuador. Consulta horarios de culto, ubicación, ministerios y transmisiones en vivo; planifica tu visita.' },
@@ -49,6 +50,18 @@ function getRouteMetadata(pathname: string) {
 
 const PublicLayout = () => {
   const location = useLocation();
+  const theme = useThemeStore((state) => state.theme);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'system' && preference.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+    };
+    apply();
+    preference.addEventListener('change', apply);
+    return () => preference.removeEventListener('change', apply);
+  }, [theme]);
   const isHome = location.pathname === '/';
   const metadata = getRouteMetadata(location.pathname);
   const canonicalPath = location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '');

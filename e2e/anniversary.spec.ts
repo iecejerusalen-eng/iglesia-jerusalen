@@ -1,13 +1,14 @@
 import { expect, test } from './fixtures/test';
 
-test('la página del aniversario muestra información confirmada y se adapta a varios anchos', async ({ page }) => {
+test('el archivo del aniversario muestra información histórica y se adapta a varios anchos', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/aniversario-65');
 
   await expect(page.getByRole('heading', { name: /Testigos fieles/ })).toBeVisible();
-  await expect(page.getByText('Preludio · 08:45')).toBeVisible();
-  await expect(page.getByText('Culto · 09:00')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Compartir un agradecimiento/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+  await expect(page.getByRole('heading', { name: '25 de octubre de 2026' })).toBeVisible();
+  await expect(page.getByText('Archivo del aniversario · evento finalizado')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver próximos eventos' })).toHaveAttribute('href', '/eventos');
+  await expect(page.getByRole('link', { name: /Compartir este recuerdo/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//);
   await expect.poll(() => page.locator('main img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   await page.getByRole('button', { name: 'Imagen siguiente' }).click();

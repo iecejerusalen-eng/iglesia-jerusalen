@@ -54,7 +54,7 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await openHome(page);
     const stageResponse = page.waitForResponse((response) => response.url().includes(stageModulePath));
     await openWelcome(page);
-    await expect(page.getByRole('img', { name: fallbackImage })).toBeVisible();
+    await expect(page.getByRole('img', { name: fallbackImage, exact: true })).toBeVisible();
 
     releaseImport?.();
     expect((await stageResponse).ok()).toBeTruthy();
@@ -66,7 +66,7 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await openHome(page);
     await openWelcome(page);
 
-    await expect(page.getByRole('img', { name: fallbackImage })).toBeVisible();
+    await expect(page.getByRole('img', { name: fallbackImage, exact: true })).toBeVisible();
     await expect(page.locator('#home_hero')).toBeVisible();
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' })).toHaveCount(0);
@@ -83,7 +83,7 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await openWelcome(page);
 
     await expect.poll(() => modelRequestAborted).toBeTruthy();
-    await expect(page.getByRole('img', { name: fallbackImage })).toBeVisible();
+    await expect(page.getByRole('img', { name: fallbackImage, exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' })).toHaveCount(0);
     await expect(page.locator('#home_hero')).toBeVisible();
@@ -93,10 +93,50 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await openHome(page, true);
     await openWelcome(page);
 
-    await expect(page.getByRole('img', { name: fallbackImage })).toBeVisible();
+    await expect(page.getByRole('img', { name: fallbackImage, exact: true })).toBeVisible();
     await expect(page.locator('#home_hero')).toBeVisible();
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' })).toHaveCount(0);
+  });
+
+  test('keeps-keyboard-focus-in-fallback-dialog-and-restores-it', async ({ page }) => {
+    await openHome(page, true);
+    await openWelcome(page);
+    const dialog = page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' });
+    const enter = dialog.getByRole('button', { name: 'Entrar' });
+    await expect(dialog.locator('canvas')).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Acercar modelo' })).toHaveCount(0);
+    await enter.focus();
+    await page.keyboard.press('Tab');
+    await expect(enter).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(enter).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Volver a ver la bienvenida 3D' })).toBeFocused();
+  });
+
+  test('includes-interactive-canvas-in-modal-keyboard-cycle', async ({ page }) => {
+    await openHome(page);
+    await openWelcome(page);
+    const dialog = page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' });
+    const canvas = dialog.locator('canvas');
+    // The real stage replaces the import fallback; software WebGL may be unavailable on a host.
+    await expect.poll(async () => await canvas.count() > 0 || await dialog.getByRole('button', { name: 'Acercar modelo' }).count() === 0).toBeTruthy();
+    test.skip(await canvas.count() === 0, 'WebGL unavailable; fallback keyboard cycle is tested separately.');
+    await canvas.focus();
+    await expect(canvas).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Acercar modelo' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(canvas).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.getByRole('button', { name: 'Entrar' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(canvas).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
   });
 
   test('keeps-mobile-home-independent-of-webgl', async ({ page }) => {
