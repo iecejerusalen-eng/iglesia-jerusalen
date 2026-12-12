@@ -70,6 +70,7 @@
 .apo-hub .apo-card-number { top:14px; left:20px; font-size:30px; }
 .apo-hub .apo-card-category { font-size:10px; letter-spacing:.1em; }
 .apo-hub .apo-guide-grid .apo-card-body { padding:22px 22px 15px; }
+.apo-hub .apo-guide-grid>.apo-guide-card:first-child .apo-card-body { padding:22px 22px 15px; }
 .apo-hub .apo-guide-grid .apo-card-body h3 { font-size:26px; margin-top:13px; }
 .apo-hub .apo-card-body .apo-kicker { min-height:22px; display:flex; align-items:center; }
 .apo-hub .apo-start-label { display:inline-flex; border:1px solid #af854c66; background:#f7efdF; border-radius:4px; padding:3px 8px; color:#76501c; }

@@ -23,3 +23,5 @@ Se confirma el commit verificado antes de la revisión final de toda la rama par
 La compilación final, la suite general, la revisión independiente y la publicación se registran con sus resultados reales al finalizar. La comprobación visual se realizó en navegador de escritorio con tamaños emulados; no en teléfonos físicos.
 
 Verificación final previa a revisión: npm run build exit0; suite general90 archivos/361 pruebas correctas. git diff --check sin errores.
+`nRevisión independiente de c937ea9: sin hallazgos críticos, importantes o menores. La comprobación final encontró una regla heredada que alteraba el padding de la primera tarjeta: prueba RED observada y corrección CSS limitada al hub. Navegador1440px confirma ambos padding22px22px15px. No se realizó revisión en dispositivos físicos ni otros navegadores.
+Resultado final después de la corrección:91 archivos,362 pruebas correctas; compilación y ESLint focal exit0. El primer intento de la prueba CSS falló por URL del entorno jsdom; corregida la lectura, se observó RED por selector ausente y GREEN tras restaurar la regla.
