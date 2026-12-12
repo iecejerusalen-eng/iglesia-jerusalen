@@ -32,6 +32,34 @@ function renderHub() {
 }
 
 describe('Apologética: encontrar una lectura', () => {
+  it('ofrece una biblioteca etiquetada y fundamentos fuera de los resultados', () => {
+    renderHub();
+    const library = screen.getByRole('region', { name: 'Biblioteca de apologética' });
+    expect(within(library).getAllByRole('article')).toHaveLength(7);
+    const start = screen.getByRole('link', { name: 'Empezar por los fundamentos' });
+    expect(library.contains(start)).toBe(false);
+    fireEvent.change(within(library).getByRole('searchbox'), {target:{value:'1975'}});
+    expect(start.getAttribute('href')).toBe('/programas/apologetica/fundamentos');
+    expect(within(library).getAllByRole('article')).toHaveLength(1);
+  });
+  it('conserva destinos y acciones editoriales', () => {
+    renderHub();
+    for (const [index, topic] of apologeticsTopics.entries()) {
+      const card = screen.getAllByRole('article')[index];
+      expect(within(card).getByRole('heading', {name:topic.title})).toBeTruthy();
+      expect(within(card).getByRole('link', {name:`Estudiar: ${topic.shortTitle}`}).getAttribute('href')).toBe(`/programas/apologetica/${topic.slug}`);
+      expect(within(card).getByText(/\d+ min/)).toBeTruthy();
+    }
+  });
+  it('recupera búsqueda larga sin coincidencias', () => {
+    renderHub();
+    const input=screen.getByRole('searchbox');
+    fireEvent.change(input,{target:{value:'z'.repeat(300)}});
+    expect(screen.queryAllByRole('article')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button',{name:'Ver todas las guías'}));
+    expect(document.activeElement).toBe(input);
+    expect(screen.getAllByRole('article')).toHaveLength(7);
+  });
   it('presenta siete guías y una ilustración editorial identificada', () => {
     renderHub();
     expect(screen.getAllByRole('article')).toHaveLength(7);
