@@ -1,3 +1,13 @@
+## [1.14.70] - 2026-12-12
+
+### Mejorado
+- Lector bíblico con presentación editorial, controles móviles y selección de versículos accesible por teclado.
+- La lectura se adapta al tema del sitio y respeta la preferencia de movimiento reducido.
+
+### Corregido
+- Si falla una versión bíblica, se ofrece reintento sin atribuir el texto de otra traducción a la versión seleccionada.
+- La búsqueda distingue los errores de conexión de los resultados vacíos y las citas copiadas identifican la versión completa.
+
 ## [1.14.69] - 2026-12-12
 
 ### Mejorado

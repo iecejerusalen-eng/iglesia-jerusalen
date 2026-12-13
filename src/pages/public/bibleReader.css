@@ -1,0 +1,21 @@
+.bible-reader { --bible-accent: #ad751e; }
+.bible-reader button:focus-visible, .bible-reader input:focus-visible, .bible-reader select:focus-visible, .bible-reader textarea:focus-visible { outline: 3px solid #c58b28; outline-offset: 3px; }
+.bible-paper { overflow: hidden; }
+.bible-reading-intro { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 0 1.5rem; border-bottom: 1px solid rgba(174, 124, 43, .25); color: var(--bible-accent); }
+.bible-reading-intro span { font: 700 .67rem/1.2 system-ui, sans-serif; letter-spacing: .2em; }
+.bible-reading-intro h3 { margin: .5rem 0 .25rem; font: 600 clamp(2.1rem, 5vw, 3.7rem)/1.05 Georgia, serif; letter-spacing: -.035em; color: #17243a; }
+.bible-reading-intro h3 em { font-weight: 400; color: var(--bible-accent); }
+.bible-reading-intro p { font: 500 .8rem/1.5 system-ui, sans-serif; color: #64748b; }
+.dark .bible-reading-intro h3, .bible-reader.dark .bible-reading-intro h3 { color: #f8fafc; }
+.bible-verses { max-width: 48rem; margin-inline: auto; }
+.bible-verse { margin-block: .35rem; }
+.bible-verse > div { gap: .8rem; }
+.bible-verse > div > button:first-child { min-width: 2rem; min-height: 2.5rem; color: #9a671b; font-family: system-ui, sans-serif; }
+.bible-guide { font: 500 .75rem/1.5 system-ui, sans-serif; color: #64748b; }
+.bible-state { padding: 3rem 1.5rem; text-align: center; border: 1px solid #e3cba6; border-radius: 1.5rem; }
+.bible-state button { margin-top: 1rem; padding: .65rem 1rem; border-radius: .75rem; background: #a96814; color: white; }
+@media (hover: none) { .bible-verse-actions { opacity: 1; position: static; transform: none; align-self: flex-start; } }
+@media (max-width: 640px) { .bible-reader #bible_selector { position: relative; top: auto; } .bible-paper { padding: 1.3rem 1rem; } .bible-verse { padding-inline: .35rem; } .bible-reader .bible-verses { line-height: 1.8; } }
+@media (prefers-reduced-motion: reduce) { .bible-reader *, .bible-reader *::before, .bible-reader *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.dark .bible-reading-intro p, .dark .bible-guide, .bible-reader.dark .bible-reading-intro p, .bible-reader.dark .bible-guide { color: #aebbd0; }
+@media (max-width: 640px) { .bible-verse-actions { opacity: 1; position: static; transform: none; align-self: flex-start; } }

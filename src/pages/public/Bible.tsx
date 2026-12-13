@@ -12,6 +12,7 @@ import { parseVerseRange, parseBibleReferences } from '../../utils/bibleParser';
 import BibleIndexes from '../../components/public/bible/BibleIndexes';
 import { useBibleStudy } from '../../hooks/useBibleStudy';
 import VerseImageShareModal from '../../components/public/bible/VerseImageShareModal';
+import './bibleReader.css';
 
 interface Verse {
   verse: string;
@@ -108,6 +109,8 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
   // UI / Logic States
   const [chapterData, setChapterData] = useState<ChapterData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fontSize, setFontSize] = useState<number>(18); // Default 18px
   const [fontFamily, setFontFamily] = useState<'sans' | 'serif'>('serif');
@@ -132,6 +135,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
 
   // Modal selector State
   const [isIndexOpen, setIsIndexOpen] = useState(false);
+  const indexDialogRef = useRef<HTMLDivElement>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [indexSearch, setIndexSearch] = useState('');
   const [selectedBookForChapters, setSelectedBookForChapters] = useState<BibleBook | null>(null);
@@ -219,10 +223,12 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
     const cacheKey = `${version}-${bookId}-${chapterNum}`;
     if (chapterCache.current[cacheKey]) {
       setChapterData(chapterCache.current[cacheKey]);
+      setLoading(false);
       setError(null);
       return;
     }
 
+    let cancelled = false;
     const fetchChapter = async () => {
       setLoading(true);
       setError(null);
@@ -240,6 +246,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
           const res = await fetchWithRetry(url, 2, 1000, 5000);
           if (!res.ok) throw new Error('Bolls API Error');
           const rawVerses = await res.json();
+          if (!Array.isArray(rawVerses) || rawVerses.length === 0) throw new Error('Capítulo vacío');
           data = {
             testament: currentBookObj.testament,
             name: currentBookObj.name,
@@ -253,33 +260,14 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
             }))
           };
         } catch (err) {
-          // Fallback to bible-api.com
-          console.warn('Fallback to bible-api.com due to bolls.life error', err);
-          const fallbackTranslation = version === 'nvi' ? 'nvi' : 'valera'; // bible-api supports valera
-          const fallbackUrl = `https://bible-api.com/${encodeURIComponent(currentBookObj.name)}+${chapterNum}?translation=${fallbackTranslation}`;
-          const fallbackRes = await fetchWithRetry(fallbackUrl, 2, 1000, 5000);
-          if (!fallbackRes.ok) throw new Error('No se pudo cargar el capítulo en ninguna de las fuentes. Verifica tu conexión.', { cause: err });
-          const fallbackRaw = await fallbackRes.json();
-          
-          data = {
-            testament: currentBookObj.testament,
-            name: currentBookObj.name,
-            num_chapters: currentBookObj.chapters,
-            chapter: chapterNum,
-            vers: fallbackRaw.verses.map((v: { verse: number; text: string }) => ({
-              id: v.verse,
-              number: v.verse,
-              verse: v.text ? v.text.replace(/<[^>]*>?/gm, '') : '',
-              study: null
-            }))
-          };
+          throw new Error('No se pudo cargar esta versión. Comprueba tu conexión y vuelve a intentarlo.', { cause: err });
         }
-        
+
         if (!data) throw new Error('Data empty');
 
         // Cache the result
         chapterCache.current[cacheKey] = data;
-        setChapterData(data);
+        if (!cancelled) setChapterData(data);
 
         // PREFETCH NEXT CHAPTER (only via bolls.life for speed, silent fail)
         setTimeout(() => {
@@ -310,14 +298,15 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
       } catch (err) {
         console.error(err);
         const errorMsg = err instanceof Error ? err.message : 'Error de conexión con la API de la Biblia.';
-        setError(errorMsg);
+        if (!cancelled) setError(errorMsg);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchChapter();
-  }, [version, bookId, chapterNum, searchQuery]);
+    return () => { cancelled = true; };
+  }, [version, bookId, chapterNum, searchQuery, retryCount]);
 
   // Fetch Search Results
   useEffect(() => {
@@ -329,8 +318,12 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
       return () => clearTimeout(timer);
     }
 
+    let cancelled = false;
     const fetchSearch = async () => {
       setSearchLoading(true);
+      setSearchError(null);
+      setSearchResults([]);
+      setSearchMeta(null);
       try {
         const bollsVersion = version.toUpperCase();
         const url = `https://bolls.life/search/${bollsVersion}/?search=${encodeURIComponent(searchQuery)}&match_case=false`;
@@ -355,6 +348,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
            };
         });
 
+        if (cancelled) return;
         setSearchResults(mappedResults);
         setSearchMeta({
           page: searchPage,
@@ -364,22 +358,40 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
         });
       } catch (err) {
         console.error(err);
-        toast.error('Ocurrió un error al buscar en la Biblia.');
+        if (!cancelled) setSearchError('No se pudo completar la búsqueda. Comprueba tu conexión y vuelve a intentarlo.');
       } finally {
-        setSearchLoading(false);
+        if (!cancelled) setSearchLoading(false);
       }
     };
 
     const timer = setTimeout(fetchSearch, 300);
-    return () => clearTimeout(timer);
-  }, [version, searchQuery, searchPage]);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [version, searchQuery, searchPage, retryCount]);
+
+  useEffect(() => {
+    if (!isIndexOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = indexDialogRef.current;
+    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])') ?? []);
+    focusable()[0]?.focus();
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setIsIndexOpen(false); return; }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items[items.length - 1].focus(); }
+      else if (!event.shiftKey && document.activeElement === items[items.length - 1]) { event.preventDefault(); items[0].focus(); }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => { document.removeEventListener('keydown', handleKey); previousFocus?.focus(); };
+  }, [isIndexOpen]);
 
   // Scroll to Highlighted Verse
   useEffect(() => {
     if (chapterData && highlightedVerses.length > 0 && !loading) {
       const timer = setTimeout(() => {
         if (highlightedVerseRef.current) {
-          highlightedVerseRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          highlightedVerseRef.current.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
           // Highlight flash effect is handled by Tailwind animation classes
         }
       }, 500);
@@ -438,7 +450,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
     }
 
     const versionMeta = BIBLE_VERSIONS.find(v => v.id === version);
-    const verName = versionMeta ? versionMeta.name.split(' ')[0] : version.toUpperCase();
+    const verName = versionMeta ? versionMeta.name : version.toUpperCase();
     return `${currentBook.name} ${chapterNum}:${groups.join(', ')} (${verName})`;
   };
 
@@ -471,7 +483,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
     let text = verse.verse;
     if (withRef) {
       const versionMeta = BIBLE_VERSIONS.find(v => v.id === version);
-      const verName = versionMeta ? versionMeta.name.split(' ')[0] : version.toUpperCase();
+      const verName = versionMeta ? versionMeta.name : version.toUpperCase();
       const bName = customBook || currentBook.name;
       const cNum = customChapter || chapterNum;
       text = `"${text}" (${bName} ${cNum}:${verse.number} ${verName})`;
@@ -612,6 +624,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
   const selectBookForIndex = (book: BibleBook) => {
     if (book.chapters === 1) {
       // Direct load if book has only 1 chapter (e.g. Abdías, Filemón, Judas, etc.)
+      setSelectedVerses([]);
       updateRoute({ libro: book.id, capitulo: 1 });
       setIsIndexOpen(false);
       setIndexSearch('');
@@ -623,6 +636,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
 
   const selectChapterFromIndex = (chap: number) => {
     if (selectedBookForChapters) {
+      setSelectedVerses([]);
       updateRoute({ libro: selectedBookForChapters.id, capitulo: chap });
       setIsIndexOpen(false);
       setIndexSearch('');
@@ -632,11 +646,12 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
 
   const getThemeClasses = () => {
     if (theme === 'sepia') return 'bg-[#f4ecd8] text-[#5b4636] [&_*]:border-amber-900/10';
+    if (theme === 'dark') return 'dark bg-[#070b14] text-white';
     return 'bg-white dark:bg-[#070b14] text-slate-900 dark:text-white';
   };
   const getFontClass = () => fontFamily === 'sans' ? 'font-sans' : 'font-serif';
   return (
-    <div className={`${embedded ? 'w-full' : 'min-h-screen'} transition-colors duration-200 ${getThemeClasses()}`}>
+    <div className={`bible-reader ${embedded ? 'w-full' : 'min-h-screen'} transition-colors duration-200 ${getThemeClasses()}`}>
       <div id="bible_reader" className={`${embedded ? 'mx-auto max-w-6xl px-0 py-2' : 'mx-auto max-w-6xl px-4 py-8'} space-y-6 scroll-mt-28 ${focusMode ? 'pt-24' : ''}`}>
         
         {/* Main Controls Panel - Glassmorphism & Sticky */}
@@ -647,8 +662,9 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
             <div className="flex flex-col gap-1 w-full sm:w-auto">
               <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider pl-1">Versión</span>
               <select
+                aria-label="Versión de la Biblia"
                 value={version}
-                onChange={(e) => updateRoute({ version: e.target.value })}
+                onChange={(e) => { setSelectedVerses([]); updateRoute({ version: e.target.value }); }}
                 className="text-xs bg-slate-50 dark:bg-black border border-gray-200 dark:border-white/5 rounded-2xl px-4 py-2.5 outline-none dark:text-white font-semibold cursor-pointer min-w-[200px]"
               >
                 {BIBLE_VERSIONS.map((v) => (
@@ -697,6 +713,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                 type="text"
                 value={activeSearchInput}
                 onChange={(e) => setActiveSearchInput(e.target.value)}
+                aria-label="Buscar palabras o referencia bíblica"
                 placeholder="Buscar palabras o versículos en la Biblia..."
                 className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-black border border-gray-200 dark:border-white/5 rounded-2xl text-xs focus:ring-2 focus:ring-amber-500/20 focus:outline-none dark:text-white font-medium"
               />
@@ -743,6 +760,8 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                 <RefreshCw className="animate-spin text-amber-700 dark:text-gold" size={28} />
                 <span className="text-xs text-gray-400 font-semibold">Buscando concordancias bíblicas...</span>
               </div>
+            ) : searchError ? (
+              <div role="alert" className="bible-state"><p>{searchError}</p><button onClick={() => setRetryCount(n => n + 1)}>Reintentar búsqueda</button></div>
             ) : searchResults.length === 0 ? (
               <div className="bg-white dark:bg-[#070b14] border border-gray-150 dark:border-white/10 rounded-3xl p-16 text-center space-y-4">
                 <HelpCircle className="mx-auto text-gray-300 dark:text-slate-800 animate-pulse" size={48} />
@@ -840,14 +859,14 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
 
               <h2 className={`text-base md:text-lg font-bold text-center flex-1 mx-2 flex items-center justify-center gap-2 ${getFontClass()}`}>
                 {currentBook.name} {chapterNum}
-                <button onClick={toggleAudio} className={`p-1.5 rounded-full ${isPlayingAudio ? 'bg-amber-100 text-amber-700 animate-pulse' : 'hover:bg-slate-100 text-slate-400'}`}>
+                <button aria-label={isPlayingAudio ? "Detener lectura en voz alta" : "Leer capítulo en voz alta"} onClick={toggleAudio} className={`p-1.5 rounded-full ${isPlayingAudio ? 'bg-amber-100 text-amber-700 animate-pulse' : 'hover:bg-slate-100 text-slate-400'}`}>
                    {isPlayingAudio ? <Square size={14} /> : <Play size={14} />}
                 </button>
               </h2>
 
               <div className="flex items-center gap-2">
                 {/* Font adjustments */}
-                <div className="hidden sm:flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-black rounded-2xl border border-slate-200 dark:border-white/5 mr-2">
+                <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-black rounded-2xl border border-slate-200 dark:border-white/5 mr-2">
                   <button
                     onClick={() => setFontSize(Math.max(14, fontSize - 2))}
                     className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white cursor-pointer"
@@ -868,14 +887,14 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                 </div>
 
                 {/* Settings Menu */}
-                <div className="hidden md:flex items-center gap-1 mr-2">
-                   <button onClick={() => setFontFamily(f => f === 'sans' ? 'serif' : 'sans')} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Cambiar tipografía">
+                <div className="flex items-center gap-1 mr-2">
+                   <button onClick={() => setFontFamily(f => f === 'sans' ? 'serif' : 'sans')} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Cambiar tipografía" aria-label="Cambiar tipografía">
                      <Settings size={14} />
                    </button>
-                   <button onClick={() => setTheme(t => t === 'light' ? 'sepia' : t === 'sepia' ? 'dark' : 'light')} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Cambiar tema">
+                   <button onClick={() => setTheme(t => t === 'light' ? 'sepia' : t === 'sepia' ? 'dark' : 'light')} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Cambiar tema de lectura" aria-label={`Cambiar tema de lectura: ${theme}`}>
                      <Palette size={14} />
                    </button>
-                   <button onClick={() => setFocusMode(!focusMode)} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Modo Enfoque">
+                   <button onClick={() => setFocusMode(!focusMode)} className="p-2 border border-gray-200 dark:border-white/5 rounded-full hover:bg-slate-100 text-slate-400" title="Modo Enfoque" aria-label={focusMode ? "Salir del modo enfoque" : "Activar modo enfoque"}>
                      {focusMode ? <Minimize size={14} /> : <Maximize size={14} />}
                    </button>
                 </div>
@@ -908,16 +927,16 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                   {error}
                 </p>
                 <button
-                  onClick={() => updateRoute({})}
+                  onClick={() => setRetryCount(n => n + 1)}
                   className="flex items-center gap-1 mx-auto px-4 py-2 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 text-amber-800 dark:text-gold border border-amber-200/20 dark:border-gold/30 rounded-xl text-xxs font-bold uppercase transition cursor-pointer"
                 >
-                  <RefreshCw size={12} className="animate-spin" />
+                  <RefreshCw size={12} />
                   <span>Reintentar</span>
                 </button>
               </div>
             ) : chapterData ? (
               <div 
-                className={`backdrop-blur-md border rounded-3xl p-6 md:p-12 shadow-[0_8px_40px_rgb(0,0,0,0.03)] dark:shadow-[0_8px_40px_rgb(0,0,0,0.2)] space-y-8 relative transition-colors duration-300 ${
+                className={`bible-paper backdrop-blur-md border rounded-3xl p-6 md:p-12 shadow-[0_8px_40px_rgb(0,0,0,0.03)] dark:shadow-[0_8px_40px_rgb(0,0,0,0.2)] space-y-8 relative transition-colors duration-300 ${
                   theme === 'sepia'
                     ? 'bg-[#FBF0D9] text-[#2C221E] border-amber-900/10'
                     : 'bg-white/80 dark:bg-[#070b14]/80 border-gray-100 dark:border-white/5'
@@ -927,13 +946,14 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
               >
                 
                 {/* Guide banner for copying instruction */}
-                <div className="text-[10px] text-gray-400 flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-4">
+                <div className="bible-reading-intro"><div><span>LECTURA BÍBLICA</span><h3>{currentBook.name} <em>{chapterNum}</em></h3><p>{BIBLE_VERSIONS.find(v => v.id === version)?.name}</p></div><BookOpen aria-hidden="true" size={30} /></div>
+                <div className="bible-guide text-[10px] text-gray-400 flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-4">
                   <Info size={13} className="text-amber-600 dark:text-gold" />
                   <span>Consejo: Haz clic en los versículos para seleccionarlos. Desliza para cambiar de capítulo.</span>
                 </div>
 
                 <div 
-                  className="space-y-6 font-serif leading-relaxed text-gray-800 dark:text-gray-200 selection:bg-amber-500/30 dark:selection:bg-gold/30 select-none md:select-text"
+                  className={`bible-verses ${getFontClass()} leading-relaxed text-gray-800 dark:text-gray-200 selection:bg-amber-500/30 dark:selection:bg-gold/30`}
                   style={{ fontSize: `${fontSize}px`, lineHeight: '1.75' }}
                 >
                   {chapterData.vers.map((v) => {
@@ -949,16 +969,16 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                       <div 
                         key={v.id} 
                         ref={isFirstHighlighted ? highlightedVerseRef : undefined}
-                        className={`group relative py-2.5 rounded-2xl px-3.5 transition-all duration-300 ease-out ${
+                        className={`bible-verse group relative py-2.5 rounded-2xl px-3.5 transition-all duration-300 ease-out ${
                           isSelected 
                             ? 'bg-amber-500/15 dark:bg-gold/10 border-l-4 border-amber-600 dark:border-gold pl-4 shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]' 
                             : isSearchHighlighted 
                             ? 'bg-gradient-to-r from-amber-500/20 to-gold/10 border-l-4 border-amber-500 dark:border-gold pl-4 shadow-xs ring-1 ring-gold/15'
                             : isDimmed 
-                            ? 'opacity-35 dark:opacity-25 transition-opacity'
+                            ? ''
                             : 'hover:bg-slate-50/80 dark:hover:bg-white/5'
                         }`}
-                        style={userHighlight ? { backgroundColor: userHighlight.color } : {}}
+                        style={userHighlight ? { borderLeft: `4px solid ${userHighlight.color}` } : {}}
                       >
                         {/* Heading study subtitle */}
                         {v.study && (
@@ -969,14 +989,14 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
 
                         <div className="flex items-start gap-1">
                           {/* clickable verse number/trigger selection */}
-                          <span 
+                          <button type="button" aria-label={`Seleccionar versículo ${v.number}`} aria-pressed={isSelected}
                             onClick={() => toggleVerseSelection(v.number)}
                             className={`text-xs md:text-sm font-bold select-none cursor-pointer pr-1 shrink-0 ${
                               isSelected ? 'text-amber-800 dark:text-gold' : 'text-slate-400 dark:text-slate-500'
                             }`}
                           >
                             {v.number}
-                          </span>
+                          </button>
 
                           {/* Verse Text */}
                           <div className="flex-1 flex flex-col gap-2">
@@ -991,7 +1011,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                             {userNote && noteOpenForVerse !== v.number && (
                               <div className="text-xs bg-amber-50 dark:bg-slate-800 p-3 rounded-xl border border-amber-200/30 flex justify-between items-start mt-2">
                                 <p className="italic text-slate-700 dark:text-slate-300 font-sans break-words whitespace-pre-wrap">{userNote.content}</p>
-                                <button onClick={() => setNoteOpenForVerse(v.number)} className="text-amber-600 hover:text-amber-800 px-2 cursor-pointer shrink-0"><PenTool size={14} /></button>
+                                <button aria-label={`Editar nota del versículo ${v.number}`} onClick={() => { setNoteDraft(userNote.content); setNoteOpenForVerse(v.number); }} className="text-amber-600 hover:text-amber-800 px-2 cursor-pointer shrink-0"><PenTool size={14} /></button>
                               </div>
                             )}
 
@@ -1003,7 +1023,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                                   className="w-full bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-sm outline-none resize-none focus:ring-2 focus:ring-amber-500/50 transition-shadow"
                                   rows={3}
                                   placeholder="Escribe tu nota aquí..."
-                                  value={noteDraft !== '' ? noteDraft : (userNote?.content || '')}
+                                  value={noteDraft}
                                   onChange={(e) => setNoteDraft(e.target.value)}
                                 />
                                 <div className="flex justify-end gap-2 mt-2">
@@ -1015,7 +1035,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                                   <button onClick={() => { setNoteOpenForVerse(null); setNoteDraft(''); }} className="text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
                                     Cancelar
                                   </button>
-                                  <button onClick={() => { saveNote(v.number, noteDraft || userNote?.content || ''); setNoteOpenForVerse(null); setNoteDraft(''); }} className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+                                  <button onClick={() => { saveNote(v.number, noteDraft); setNoteOpenForVerse(null); setNoteDraft(''); }} className="bg-amber-600 text-white hover:bg-amber-700 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
                                     Guardar
                                   </button>
                                 </div>
@@ -1024,7 +1044,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                           </div>
 
                           {/* Individual quick copy actions overlay (on hover for desktops) */}
-                          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute right-2 top-1.5 flex flex-col sm:flex-row items-center gap-1 bg-white/95 dark:bg-[#070b14]/95 border border-gray-150 dark:border-white/10 rounded-xl px-1.5 py-1 shadow-md scale-90">
+                          <div className="bible-verse-actions opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 absolute right-2 top-1.5 flex flex-col sm:flex-row items-center gap-1 bg-white/95 dark:bg-[#070b14]/95 border border-gray-150 dark:border-white/10 rounded-xl px-1.5 py-1 shadow-md scale-90">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1117,7 +1137,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                    }}
                    className="w-5 h-5 rounded-full border border-gray-300 dark:border-gray-600 shadow-sm cursor-pointer transition-transform hover:scale-110 flex items-center justify-center"
                    style={{ backgroundColor: color === 'transparent' ? '#ffffff' : color }}
-                   title="Resaltar"
+                   aria-label={color === 'transparent' ? 'Quitar resaltado' : `Resaltar con color ${color}`} title="Resaltar"
                  >
                    {color === 'transparent' && <X size={10} className="text-gray-400" />}
                  </button>
@@ -1148,7 +1168,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
             <button
               onClick={() => setSelectedVerses([])}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-850 rounded-xl text-gray-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
-              title="Cancelar selección"
+              title="Cancelar selección" aria-label="Cancelar selección"
             >
               <X size={14} />
             </button>
@@ -1164,7 +1184,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
           {/* Backdrop */}
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsIndexOpen(false)}></div>
           
-          <div className="relative bg-white dark:bg-[#070b14] rounded-3xl shadow-2xl w-full max-w-2xl border border-gray-150 dark:border-white/10 overflow-hidden z-10 flex flex-col max-h-[85vh]">
+          <div ref={indexDialogRef} role="dialog" aria-modal="true" aria-label="Índice de la Biblia" className="relative bg-white dark:bg-[#070b14] rounded-3xl shadow-2xl w-full max-w-2xl border border-gray-150 dark:border-white/10 overflow-hidden z-10 flex flex-col max-h-[85vh]">
             
             {/* Modal Header */}
             <div className="p-5 border-b border-gray-150 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 flex items-center justify-between shrink-0">
@@ -1176,6 +1196,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
               </div>
               <button
                 onClick={() => setIsIndexOpen(false)}
+                aria-label="Cerrar índice"
                 className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-800 text-gray-500 dark:text-gray-400 cursor-pointer"
               >
                 <X size={20} />
@@ -1225,6 +1246,7 @@ function BibleReaderContent({ embedded = false, onChapterNavigate }: BibleReader
                       type="text"
                       value={indexSearch}
                       onChange={(e) => setIndexSearch(e.target.value)}
+                      aria-label="Filtrar libros de la Biblia"
                       placeholder="Filtrar libro (p. ej. Mateo, Juan, 1 Samuel)..."
                       className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-black border border-gray-250/20 rounded-xl text-xxs outline-none dark:text-white font-medium"
                     />
