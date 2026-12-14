@@ -98,6 +98,7 @@ export default function App() {
   return (
     <I18nProvider>
       <HelmetProvider>
+        <GlobalPointer />
         <GlobalErrorBoundary>
           <SonnerToaster
             position="bottom-center"
