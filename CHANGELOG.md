@@ -1,3 +1,9 @@
+## [1.14.71] - 2026-12-14
+
+### Mejorado
+- El cursor circular refinado funciona en todo el sitio, incluida la tienda y el panel administrativo, y anima sus estados sobre enlaces, imágenes, videos y cargas.
+- Se conserva el puntero del sistema en controles de texto, mapas y zonas de arrastre; también respeta teclado, pantallas táctiles y movimiento reducido.
+
 ## [1.14.70] - 2026-12-12
 
 ### Mejorado

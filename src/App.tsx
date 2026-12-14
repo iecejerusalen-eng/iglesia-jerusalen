@@ -2,6 +2,7 @@ import { useEffect, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { GlobalErrorBoundary, RouteErrorBoundary } from './components/common/ErrorBoundary';
 import { AppLoadingFallback } from './components/common/AppLoadingFallback';
+import { GlobalPointer } from './components/common/GlobalPointer';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import UnsavedNavigationGuard from './components/admin/UnsavedNavigationGuard';
 import { useAuthStore } from './store/useAuthStore';
