@@ -50,10 +50,12 @@ export function useDailyVerse() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(false);
+  const currentReference = useRef<string | null>(null);
   const activeRequest = useRef<AbortController | null>(null);
 
   const fetchVerseData = useCallback(async (verseRef: DailyVerseReference, forceRefresh = false) => {
     if (!mounted.current || activeRequest.current) return;
+    currentReference.current = verseRef.reference;
     const controller = new AbortController();
     activeRequest.current = controller;
     setLoading(true);
@@ -124,9 +126,9 @@ export function useDailyVerse() {
   const fetchRandomVerse = useCallback(() => {
     if (activeRequest.current) return;
     const year = Number(ecuadorDateKey().slice(0, 4));
-    const shuffled = getYearlyShuffledVerses(year);
+    const shuffled = getYearlyShuffledVerses(year).filter(verse => verse.reference !== currentReference.current);
     if (!shuffled.length) return;
-    void fetchVerseData(shuffled[Math.floor(Math.random() * shuffled.length)], true);
+    return fetchVerseData(shuffled[Math.floor(Math.random() * shuffled.length)], true);
   }, [fetchVerseData]);
 
   return { verseData, loading, error, fetchRandomVerse };

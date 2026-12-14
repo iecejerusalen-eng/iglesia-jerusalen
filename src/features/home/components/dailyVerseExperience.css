@@ -44,3 +44,96 @@
 .dark .daily-verse-tool{background:#20324d;color:#d9e8fc;border-color:#3a4e6b}.dark .daily-verse-tool:hover:enabled{background:#2c4363;border-color:#7290b4}.dark .daily-verse-skeleton>span:not(.sr-only){background:#2b3c55}
 @media(max-width:767px){.daily-verse-experience{margin:3.5rem auto}.daily-verse-panel{grid-template-columns:minmax(0,1fr);border-radius:1.25rem}.daily-verse-spine{padding:1.5rem;border-right:0;border-bottom:1px solid #caa96b70}.daily-verse-spine h2{font-size:1.8rem;max-width:80%;margin-top:.7rem}.daily-verse-book{position:absolute;right:.5rem;bottom:-.5rem;width:6rem;margin:0;opacity:.7}.daily-verse-book>svg:first-of-type{width:3.75rem;height:3.75rem}.daily-verse-book .daily-verse-book-spark{width:1rem;height:1rem;right:7%;top:0}.daily-verse-spine-caption{margin-top:.6rem;font-size:.7rem}.daily-verse-spine-caption br{display:none}.daily-verse-page-rule{margin-bottom:1.2rem}.daily-verse-actions{gap:.6rem;margin-top:1.5rem}.daily-verse-reading{min-height:8rem}.daily-verse-tools{width:100%}.daily-verse-tool{flex:1}.daily-verse-reference{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.daily-verse-page:before{display:none}.daily-verse-tool,.daily-verse-quote a{transition:none}.daily-verse-tool:hover:enabled{transform:none}}
+
+/* Full-width landscape behind the existing editorial reader. */
+.daily-verse-experience {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100vw;
+  max-width: none;
+  left: 50%;
+  margin-inline: 0;
+  translate: -50% 0;
+  padding: clamp(3.5rem, 8vw, 7rem) 1rem 1rem;
+  background: #101e31;
+}
+
+.daily-verse-landscape {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+  transform: translate(calc(var(--verse-parallax-x, 0px) * -.55), calc(var(--verse-parallax-y, 0px) * -.55)) scale(1.04);
+}
+
+.daily-verse-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #09152220 15%, #09152238 65%, #091522b0);
+}
+
+.daily-verse-experience .daily-verse-panel {
+  max-width: 72rem;
+  margin-inline: auto;
+  translate: var(--verse-parallax-x, 0px) var(--verse-parallax-y, 0px);
+  background: rgb(244 248 255 / 94%);
+  border-color: rgb(255 255 255 / 55%);
+  box-shadow: 0 25px 75px #050d2580;
+}
+
+.daily-verse-experience .daily-verse-page {
+  background: radial-gradient(ellipse at 0 0, #f5dfaa40, transparent 70%);
+}
+
+.daily-verse-experience .daily-verse-spine {
+  background: linear-gradient(145deg, #0b1e3aee, #183a65ee);
+}
+
+.dark .daily-verse-experience .daily-verse-panel {
+  background: rgb(14 28 46 / 94%);
+  border-color: rgb(220 235 255 / 32%);
+}
+
+@supports (backdrop-filter: blur(16px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .daily-verse-experience .daily-verse-panel {
+      background: rgb(246 250 255 / 82%);
+      backdrop-filter: blur(16px) saturate(1.1);
+    }
+
+    .dark .daily-verse-experience .daily-verse-panel {
+      background: rgb(13 26 44 / 86%);
+    }
+  }
+}
+
+.daily-verse-credit {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  margin: 1rem auto 0;
+  padding-inline: .75rem;
+  border-radius: .5rem;
+  background: #081321e8;
+  color: #fff;
+  font-size: .75rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.daily-verse-credit:focus-visible {
+  outline: 2px solid #ffe3a2;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-verse-experience .daily-verse-panel { translate: none; }
+  .daily-verse-landscape { transform: none; }
+  video.daily-verse-landscape { display: none; }
+}

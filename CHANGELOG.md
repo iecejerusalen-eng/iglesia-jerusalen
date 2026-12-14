@@ -1,3 +1,8 @@
+## [1.14.72] - 2026-12-13
+
+### Mejorado
+- El Versículo del día presenta paisajes tranquilos a todo el ancho y cambia de fondo al leer otro pasaje. Incluye una imagen fija de respaldo y respeta el movimiento reducido.
+
 ## [1.14.71] - 2026-12-14
 
 ### Mejorado
