@@ -91,6 +91,7 @@ export function useDailyVerse() {
       if (!isCurrent()) return;
       setVerseData(nextVerse);
       try { localStorage.setItem(cacheKey, JSON.stringify(nextVerse)); } catch { /* Optional cache. */ }
+      return true;
     } catch (cause) {
       if (!isCurrent()) return;
       console.error('Failed to load verse of the day:', cause);

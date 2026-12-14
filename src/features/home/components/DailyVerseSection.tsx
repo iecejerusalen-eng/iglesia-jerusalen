@@ -1,6 +1,6 @@
 import './dailyVerseExperience.css';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, RefreshCw, Copy, ArrowUpRight, Sparkles } from 'lucide-react';
+import { BookOpen, RefreshCw, Copy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -11,10 +11,16 @@ import { parseBibleReferences } from '../../../utils/bibleParser';
 import { homeMotion } from './homeExperience';
 
 const backgroundVideos = [
-  { src: '/images/verse-misty-valley.mp4', poster: '/images/verse-misty-valley.jpg', credit: 'Magnific', url: 'https://www.magnific.com/free-video/misty-valley_5195' },
-  { src: '/images/verse-misty-hills.mp4', poster: '/images/verse-misty-hills.jpg', credit: 'Magnific', url: 'https://www.magnific.com/free-video/misty-hills-thailand_33278' },
-  { src: '/images/verse-pine-grove.mp4', poster: '/images/verse-pine-grove.jpg', credit: 'pablopixel en Magnific', url: 'https://www.magnific.com/free-video/row-pine-trees-against-overcast-sky_3535559' },
-];
+  'patagonia',
+  'mountain-lake',
+  'tenerife',
+  'woodland-river',
+  'alpine-evening',
+  'mountain-sunset',
+].map((landscape) => ({
+  src: `/images/verse-${landscape}.mp4`,
+  poster: `/images/verse-${landscape}.jpg`,
+}));
 
 export const DailyVerseSection = () => {
   const { verseData, loading, error, fetchRandomVerse } = useDailyVerse();
@@ -27,8 +33,10 @@ export const DailyVerseSection = () => {
   const background = backgroundVideos[backgroundIndex];
 
   const fetchNextVerse = () => {
-    void fetchRandomVerse()?.then(() => {
-      setBackgroundIndex((current) => (current + 1) % backgroundVideos.length);
+    void fetchRandomVerse()?.then((loaded) => {
+      if (!loaded) return;
+      const offset = 1 + Math.floor(Math.random() * (backgroundVideos.length - 1));
+      setBackgroundIndex((current) => (current + offset) % backgroundVideos.length);
       setVideoUnavailable(false);
     });
   };
@@ -107,7 +115,6 @@ export const DailyVerseSection = () => {
     };
   }, [reducedMotion]);
 
-  const [illuminated, setIlluminated] = useState(false);
   const parsed = verseData?.reference ? parseBibleReferences(verseData.reference)[0] : null;
   const bibleHref = parsed?.bookId
     ? `/recursos/biblia?libro=${parsed.bookId}&capitulo=${parsed.chapter}${parsed.verses ? `&versiculo=${parsed.verses.replace(/\s+/g, '')}` : ''}`
@@ -142,61 +149,44 @@ export const DailyVerseSection = () => {
         />
       )}
       <div className="daily-verse-scrim" aria-hidden="true" />
-      <motion.div
-        className="daily-verse-panel"
-        data-illuminated={illuminated}
-        onViewportEnter={() => setIlluminated(true)}
-        viewport={homeMotion.viewport}
-      >
-        <aside className="daily-verse-spine">
-          <span className="daily-verse-chapter"><span aria-hidden="true" /> Una pausa para tu alma</span>
-          <h2 id="daily-verse-heading">Versículo<br className="hidden md:block" /> del día</h2>
-          <div className="daily-verse-book" aria-hidden="true">
-            <span className="daily-verse-book-ray" />
-            <BookOpen strokeWidth={1} />
-            <Sparkles className="daily-verse-book-spark" strokeWidth={1.4} />
-          </div>
-          <span className="daily-verse-spine-caption">La Palabra nos inspira.<br />La fe nos mueve.</span>
-        </aside>
-
-        <div className="daily-verse-page">
-          <span className="daily-verse-page-rule" aria-hidden="true" />
-          <p className="daily-verse-personal">{firstName ? `${firstName}, este versículo es para ti` : 'Una palabra para acompañar tu día'}</p>
-          <div className="daily-verse-reading" aria-live="polite" aria-atomic="true" aria-busy={loading}>
-            {loading ? (
-              <div role="status" aria-label="Cargando versículo" className="daily-verse-skeleton">
-                <span /><span /><span /><span className="sr-only">Cargando versículo…</span>
-              </div>
-            ) : verseData?.text ? (
-              <motion.blockquote
-                key={`${verseData.reference}-${verseData.text}`}
-                initial={reducedMotion ? false : { opacity: 0.5, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: homeMotion.reveal, ease: homeMotion.ease }}
-                className="daily-verse-quote"
-              >
-                <Link to={bibleHref}>{verseData.text}</Link>
-              </motion.blockquote>
-            ) : (
-              <p className="daily-verse-message">{error || 'No hay un versículo disponible en este momento.'}</p>
-            )}
-            {!loading && error && verseData?.text && <p className="daily-verse-message">{error}</p>}
-            {!loading && verseData?.reference && (
-              <div className="daily-verse-reference"><span aria-hidden="true" /> <BibleVerseLink reference={verseData.reference} /></div>
-            )}
-          </div>
-          <div className="daily-verse-actions">
-            <Link to={bibleHref} className="daily-verse-read-link">Abrir en la Biblia <ArrowUpRight size={16} aria-hidden="true" /></Link>
-            <div className="daily-verse-tools">
-              <button onClick={() => void handleCopy()} disabled={loading || !verseData?.text} className="daily-verse-tool" aria-label="Copiar versículo" title="Copiar versículo"><Copy size={16} aria-hidden="true" /><span>Copiar</span></button>
-              <button onClick={fetchNextVerse} disabled={loading} className="daily-verse-tool" aria-label="Leer otro versículo" title="Leer otro versículo"><RefreshCw size={16} aria-hidden="true" /><span>{loading ? 'Cargando…' : 'Leer otro'}</span></button>
+      <div className="daily-verse-panel">
+        <h2 id="daily-verse-heading" className="daily-verse-heading">
+          <BookOpen size={15} aria-hidden="true" /> Versículo del día
+        </h2>
+        <p className="daily-verse-personal">
+          {firstName ? `${firstName}, este versículo es para ti` : 'Hola, este versículo es para ti'}
+        </p>
+        <div className="daily-verse-reading" aria-live="polite" aria-atomic="true" aria-busy={loading}>
+          {loading ? (
+            <div role="status" aria-label="Cargando versículo" className="daily-verse-skeleton">
+              <span /><span /><span /><span className="sr-only">Cargando versículo…</span>
             </div>
-          </div>
+          ) : verseData?.text ? (
+            <motion.blockquote
+              key={`${verseData.reference}-${verseData.text}`}
+              initial={reducedMotion ? false : { opacity: 0.5, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: homeMotion.reveal, ease: homeMotion.ease }}
+              className="daily-verse-quote"
+            >
+              <Link to={bibleHref}>{verseData.text}</Link>
+            </motion.blockquote>
+          ) : (
+            <p className="daily-verse-message">
+              {error || 'No hay un versículo disponible en este momento.'}{' '}
+              <Link to={bibleHref}>Abrir en la Biblia</Link>
+            </p>
+          )}
+          {!loading && error && verseData?.text && <p className="daily-verse-message">{error}</p>}
         </div>
-      </motion.div>
-      <a className="daily-verse-credit" href={background.url} target="_blank" rel="noreferrer">
-        Video de {background.credit}
-      </a>
+        <div className="daily-verse-tools">
+          {!loading && verseData?.reference && (
+            <div className="daily-verse-reference"><BibleVerseLink reference={verseData.reference} /></div>
+          )}
+          <button onClick={() => void handleCopy()} disabled={loading || !verseData?.text} className="daily-verse-tool" aria-label="Copiar versículo" title="Copiar versículo"><Copy size={17} aria-hidden="true" /></button>
+          <button onClick={fetchNextVerse} disabled={loading} className="daily-verse-tool" aria-label="Leer otro versículo" title="Leer otro versículo"><RefreshCw size={17} aria-hidden="true" /></button>
+        </div>
+      </div>
     </section>
   );
 };

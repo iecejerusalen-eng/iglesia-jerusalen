@@ -1,3 +1,8 @@
+## [1.14.73] - 2026-12-13
+
+### Mejorado
+- El Versículo del día muestra una tarjeta de vidrio centrada y elige al azar entre seis paisajes al cargar otro pasaje, sin repetir el fondo inmediato. Con movimiento reducido usa una imagen fija.
+
 ## [1.14.72] - 2026-12-13
 
 ### Mejorado
