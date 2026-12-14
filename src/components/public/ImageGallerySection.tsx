@@ -86,6 +86,7 @@ const CategoryCard = ({
   return (
     <button
       type="button"
+      data-cursor-media="photo"
       onClick={onClick}
       aria-label={`Abrir galería ${categoryName}, ${count ?? images.length} ${(count ?? images.length) === 1 ? 'foto' : 'fotos'}`}
       className="group relative block aspect-[1.12/1] h-full w-full cursor-pointer overflow-hidden rounded-[1.75rem] border border-white/60 bg-slate-950 text-left shadow-[0_16px_38px_rgba(15,23,42,0.12)] transition duration-500 motion-safe:hover:-translate-y-1 hover:shadow-[0_24px_52px_rgba(15,23,42,0.2)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400/70 dark:border-white/10 dark:shadow-none motion-reduce:transition-none sm:aspect-[4/3] lg:aspect-auto"

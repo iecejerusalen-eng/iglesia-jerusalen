@@ -103,6 +103,7 @@ export default function Preloader() {
   return (
     <div
       ref={containerRef}
+      aria-busy={show}
       className={`fixed inset-0 z-[100] bg-surface flex flex-col items-center justify-center select-none transition-all duration-500 ${
         show ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}

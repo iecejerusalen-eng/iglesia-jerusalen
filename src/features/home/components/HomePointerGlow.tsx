@@ -16,30 +16,27 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { motion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ArrowUpRight, Images, LoaderCircle, Play } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import './homePointer.css';
 
 // Adapted from Magic UI Smooth Cursor, original concept by @Code_Parth:
 // https://magicui.design/docs/components/smooth-cursor
-const spring = { damping: 45, stiffness: 400, mass: 1, restDelta: 0.001 };
-const nativeTargets = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), canvas, iframe, [data-native-cursor]';
+const haloSpring = { damping: 30, stiffness: 285, mass: 0.8 };
+const nativeTargets = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), canvas, iframe, video[controls], [draggable="true"], [data-native-cursor]';
 
 export function HomePointerGlow() {
   const cursor = useRef<HTMLDivElement>(null);
   const halo = useRef<HTMLDivElement>(null);
-  const x = useSpring(0, spring);
-  const y = useSpring(0, spring);
-  const haloX = useSpring(0, { damping: 28, stiffness: 220, mass: 0.7 });
-  const haloY = useSpring(0, { damping: 28, stiffness: 220, mass: 0.7 });
-  const rotation = useSpring(0, { ...spring, damping: 60, stiffness: 300 });
-  const scale = useSpring(1, { ...spring, stiffness: 500, damping: 35 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const haloX = useSpring(x, haloSpring);
+  const haloY = useSpring(y, haloSpring);
 
   useEffect(() => {
-    const media = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const media = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
     let initialized = false;
-    let lastX = 0, lastY = 0, lastTime = 0, previousAngle = 0, accumulatedRotation = 0;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
     let latest: PointerEvent | null = null;
     const state = (key: string, value: string) => {
@@ -55,41 +52,31 @@ export function HomePointerGlow() {
       latest = null;
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
-      if (timeout) clearTimeout(timeout);
-      scale.set(1);
     };
     const move = (event: PointerEvent) => {
       if (!media.matches || event.pointerType !== 'mouse') { hide(); return; }
       const target = document.elementFromPoint(event.clientX, event.clientY);
-      if (target?.closest(nativeTargets)) { hide(); return; }
-      const now = performance.now();
+      if (!target || target.closest(nativeTargets)) { hide(); return; }
+      x.set(event.clientX);
+      y.set(event.clientY);
       if (!initialized) {
-        x.jump(event.clientX); y.jump(event.clientY);
-        haloX.jump(event.clientX); haloY.jump(event.clientY);
-        rotation.jump(0); previousAngle = 0; accumulatedRotation = 0;
-        lastX = event.clientX; lastY = event.clientY; lastTime = now;
+        haloX.jump(event.clientX);
+        haloY.jump(event.clientY);
         initialized = true;
-      } else {
-        const dx = event.clientX - lastX, dy = event.clientY - lastY;
-        const elapsed = Math.max(now - lastTime, 1);
-        if (Math.hypot(dx, dy) / elapsed > 0.1) {
-          const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-          let difference = angle - previousAngle;
-          if (difference > 180) difference -= 360;
-          if (difference < -180) difference += 360;
-          accumulatedRotation += difference;
-          rotation.set(accumulatedRotation); previousAngle = angle;
-          scale.set(0.95);
-          if (timeout) clearTimeout(timeout);
-          timeout = setTimeout(() => scale.set(1), 150);
-        }
-        lastX = event.clientX; lastY = event.clientY; lastTime = now;
       }
-      x.set(event.clientX); y.set(event.clientY);
-      haloX.set(event.clientX); haloY.set(event.clientY);
-      const interactive = target?.closest('a[href], button:not(:disabled), summary, [role="button"], [role="link"]');
+      const interactive = target.closest('a[href], button:not(:disabled), summary, [role="button"], [role="link"]');
+      const enabled = interactive && !interactive.matches('[aria-disabled="true"]');
+      const mediaTarget = target.closest('[data-cursor-media], video');
+      const mediaMode = mediaTarget?.getAttribute('data-cursor-media');
+      let mode = 'default';
+      if (target.closest('[aria-busy="true"]')) mode = 'waiting';
+      else if (mediaMode === 'photo' || mediaMode === 'video') mode = mediaMode;
+      else if (mediaTarget?.matches('video')) mode = 'video';
+      else if (enabled) mode = interactive.matches('a[href], [role="link"]') ? 'link' : 'button';
+      else if (target.matches('img[alt]:not([alt=""])')) mode = 'image';
+      state('mode', mode);
       state('visible', 'true');
-      state('interactive', String(Boolean(interactive && interactive.getAttribute('aria-disabled') !== 'true')));
+      state('interactive', String(Boolean(enabled)));
       if (!document.documentElement.classList.contains('home-custom-cursor')) document.documentElement.classList.add('home-custom-cursor');
     };
     const schedule = () => {
@@ -109,10 +96,15 @@ export function HomePointerGlow() {
     const release = () => state('pressed', 'false');
     const key = (event: KeyboardEvent) => { if (event.key === 'Tab') hide(); };
     const visibility = () => { if (document.hidden) hide(); };
+    const contentChanges = new MutationObserver(schedule);
     const sync = () => {
+      contentChanges.disconnect();
       hide();
       window.removeEventListener('pointermove', track);
-      if (media.matches) window.addEventListener('pointermove', track, { passive: true });
+      if (media.matches) {
+        window.addEventListener('pointermove', track, { passive: true });
+        contentChanges.observe(document.body, { subtree: true, childList: true, attributeFilter: ['aria-busy'] });
+      }
     };
     sync();
     media.addEventListener('change', sync);
@@ -127,6 +119,7 @@ export function HomePointerGlow() {
     document.addEventListener('visibilitychange', visibility);
     return () => {
       hide();
+      contentChanges.disconnect();
       media.removeEventListener('change', sync);
       window.removeEventListener('pointermove', track);
       window.removeEventListener('blur', hide);
@@ -139,16 +132,20 @@ export function HomePointerGlow() {
       document.removeEventListener('pointerleave', hide);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [x, y, haloX, haloY, rotation, scale]);
+  }, [x, y, haloX, haloY]);
 
   return <>
-    <motion.div ref={halo} className="home-pointer-halo" data-visible="false" aria-hidden="true" style={{ x: haloX, y: haloY }}><span /></motion.div>
-    <motion.div ref={cursor} className="home-pointer-tip" data-visible="false" aria-hidden="true"
-    style={{ x, y, rotate: rotation, scale }}>
-    <span className="home-pointer-glyph">
-    <svg width="25" height="27" viewBox="0 0 50 54" fill="none" aria-hidden="true">
-      <path d="M42.6817 41.1495 27.5103 6.79925c-.7834-1.77368-3.3017-1.77367-4.1176 0L7.59814 41.1495c-.83981 1.8264.92898 3.7407 2.81436 3.0459l13.9632-5.1458c.5072-.1869 1.0626-.1869 1.5663 0l13.87 5.1458c1.8728.6947 3.6766-1.2199 2.8697-3.0459Z" fill="#111827" stroke="#fff" strokeWidth="2.25825" strokeLinejoin="round" />
-    </svg>
-    </span>
-  </motion.div></>;
+    <motion.div ref={halo} className="home-pointer-halo" data-visible="false" aria-hidden="true" style={{ x: haloX, y: haloY }}>
+      <span className="home-pointer-ring">
+        <Images className="home-pointer-icon home-pointer-icon-photos" size={17} />
+        <Play className="home-pointer-icon home-pointer-icon-play" size={17} fill="currentColor" />
+        <ArrowUpRight className="home-pointer-icon home-pointer-icon-link" size={16} />
+        <LoaderCircle className="home-pointer-icon home-pointer-icon-waiting" size={19} />
+      </span>
+    </motion.div>
+    <motion.div ref={cursor} className="home-pointer-tip" data-visible="false" aria-hidden="true" style={{ x, y }}>
+      <span />
+    </motion.div>
+  </>;
 }
+

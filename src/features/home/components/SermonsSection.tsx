@@ -110,7 +110,7 @@ export const SermonsSection = ({ sectionData, sermons, loading, error }: Sermons
         </div>
 
         {loading ? (
-          <div role="status" className="py-10 text-center text-sm text-slate-600 dark:text-slate-300">Cargando mensajes…</div>
+          <div role="status" aria-busy="true" className="py-10 text-center text-sm text-slate-600 dark:text-slate-300">Cargando mensajes…</div>
         ) : error ? (
           <p role="status" className="py-8 text-center text-sm text-slate-600 dark:text-slate-300">No se pudieron cargar los mensajes. Inténtalo más tarde.</p>
         ) : visibleSermons.length === 0 ? (
@@ -124,6 +124,7 @@ export const SermonsSection = ({ sectionData, sermons, loading, error }: Sermons
                 <Link
                   key={sermon.id}
                   to={`/predicas/${sermon.id}`}
+                  data-cursor-media={youtubeId ? "video" : undefined}
                   aria-label={`Ver prédica: ${sermon.title}`}
                   className={`${contentCardLinkClass} ${hasImage ? '' : 'min-h-[150px] sm:min-h-[170px]'}`}
                 >
