@@ -16,7 +16,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, Images, LoaderCircle, Play } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import './homePointer.css';
@@ -33,11 +33,25 @@ export function HomePointerGlow() {
   const y = useMotionValue(0);
   const haloX = useSpring(x, haloSpring);
   const haloY = useSpring(y, haloSpring);
+  const scrollStretch = useSpring(0, { damping: 24, stiffness: 260 });
+  const haloShape = useTransform(() => {
+    const deltaX = x.get() - haloX.get();
+    const deltaY = y.get() - haloY.get();
+    const pointerStretch = Math.min(Math.hypot(deltaX, deltaY) / 160, .55);
+    const verticalStretch = scrollStretch.get();
+    const stretch = Math.max(pointerStretch, verticalStretch);
+    const angle = verticalStretch >= pointerStretch ? Math.PI / 2 : Math.atan2(deltaY, deltaX);
+
+    return `rotate(${angle}rad) scale(${1 + stretch}, ${1 - stretch * .38}) rotate(${-angle}rad)`;
+  });
 
   useEffect(() => {
     const media = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
     let initialized = false;
     let frame = 0;
+    let scrollTimeout: number | undefined;
+    const scrollPositions = new WeakMap<Element, number>();
+    let pageScrollTop = window.scrollY;
     let latest: PointerEvent | null = null;
     const state = (key: string, value: string) => {
       for (const element of [cursor.current, halo.current]) {
@@ -48,6 +62,8 @@ export function HomePointerGlow() {
       document.documentElement.classList.remove('home-custom-cursor');
       state('visible', 'false');
       state('pressed', 'false');
+      window.clearTimeout(scrollTimeout);
+      scrollStretch.jump(0);
       initialized = false;
       latest = null;
       if (frame) cancelAnimationFrame(frame);
@@ -85,6 +101,21 @@ export function HomePointerGlow() {
         if (latest) move(latest);
       });
     };
+    const scroll = (event: Event) => {
+      const scroller = event.target instanceof Element ? event.target : null;
+      const currentTop = scroller ? scroller.scrollTop : window.scrollY;
+      const previousTop = scroller ? scrollPositions.get(scroller) : pageScrollTop;
+      if (scroller) scrollPositions.set(scroller, currentTop);
+      else pageScrollTop = currentTop;
+
+      if (initialized && currentTop !== previousTop) {
+        const distance = previousTop === undefined ? 18 : Math.abs(currentTop - previousTop);
+        scrollStretch.set(Math.max(scrollStretch.get(), Math.min(.65, .26 + distance / 120)));
+        window.clearTimeout(scrollTimeout);
+        scrollTimeout = window.setTimeout(() => scrollStretch.set(0), 85);
+      }
+      schedule();
+    };
     const track = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') { hide(); return; }
       latest = event;
@@ -113,7 +144,7 @@ export function HomePointerGlow() {
     window.addEventListener('pointerdown', press, { passive: true });
     window.addEventListener('pointerup', release, { passive: true });
     window.addEventListener('pointercancel', hide, { passive: true });
-    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('scroll', scroll, { passive: true, capture: true });
     window.addEventListener('keydown', key);
     document.addEventListener('pointerleave', hide);
     document.addEventListener('visibilitychange', visibility);
@@ -127,16 +158,17 @@ export function HomePointerGlow() {
       window.removeEventListener('pointerdown', press);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', hide);
-      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('scroll', scroll, true);
       window.removeEventListener('keydown', key);
       document.removeEventListener('pointerleave', hide);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [x, y, haloX, haloY]);
+  }, [x, y, haloX, haloY, scrollStretch]);
 
   return <>
     <motion.div ref={halo} className="home-pointer-halo" data-visible="false" aria-hidden="true" style={{ x: haloX, y: haloY }}>
       <span className="home-pointer-ring">
+        <motion.span className="home-pointer-shape" style={{ transform: haloShape }} />
         <Images className="home-pointer-icon home-pointer-icon-photos" size={17} />
         <Play className="home-pointer-icon home-pointer-icon-play" size={17} fill="currentColor" />
         <ArrowUpRight className="home-pointer-icon home-pointer-icon-link" size={16} />

@@ -27,7 +27,8 @@
 }
 
 .home-pointer-tip span,
-.home-pointer-halo span {
+.home-pointer-ring,
+.home-pointer-shape {
   display: block;
   width: 100%;
   height: 100%;
@@ -40,19 +41,25 @@
   transition: transform 140ms ease, background-color 180ms ease, opacity 120ms ease;
 }
 
-.home-pointer-halo span {
+.home-pointer-shape {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   border: 1px solid #a47530;
   background: radial-gradient(circle, #e6bc631c, transparent 75%);
   box-shadow: 0 0 0 1px #ffe8aa69;
-  transition: transform 240ms cubic-bezier(.2, .75, .2, 1), border-radius 240ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.dark .home-pointer-halo span {
+.dark .home-pointer-shape {
   border-color: #e5c27a;
 }
 
-.home-pointer-halo[data-interactive="true"] span {
+.home-pointer-halo[data-interactive="true"] .home-pointer-ring {
   transform: scale(1.4);
+}
+
+.home-pointer-halo[data-interactive="true"] .home-pointer-shape {
   border-color: #dfb461;
   box-shadow: 0 0 0 1px #6e4c2766, 0 0 14px #d6a45366;
 }
@@ -65,13 +72,9 @@
   transform: scale(.75);
 }
 
-.home-pointer-halo[data-pressed="true"] span {
-  transform: scale(.7);
-}
-
-
 .home-pointer-ring {
   position: relative;
+  transition: transform 240ms cubic-bezier(.2, .75, .2, 1), border-radius 240ms ease;
 }
 
 .home-pointer-icon {
@@ -84,7 +87,7 @@
   transition: transform 200ms cubic-bezier(.2, .8, .25, 1.25), opacity 140ms ease;
 }
 
-.home-pointer-halo:is([data-mode="photo"], [data-mode="video"], [data-mode="link"], [data-mode="waiting"]) .home-pointer-ring {
+.home-pointer-halo:is([data-mode="photo"], [data-mode="video"], [data-mode="link"], [data-mode="waiting"]) .home-pointer-shape {
   border-color: #e4bf74;
   background: #22190fee;
   box-shadow: 0 0 0 1px #22190fb0, 0 4px 16px #21180955;
@@ -121,6 +124,9 @@
 .home-pointer-halo[data-mode="image"] .home-pointer-ring {
   transform: scale(1.28);
   border-radius: 34%;
+}
+
+.home-pointer-halo[data-mode="image"] .home-pointer-shape {
   border-color: #e4bf74;
 }
 
