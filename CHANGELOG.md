@@ -1,3 +1,8 @@
+## [1.14.74] - 2026-12-14
+
+### Añadido
+- Galería de la Graduación de Cadetes de marzo de 2025 en la página de Cadetes.
+
 ## [1.14.73] - 2026-12-13
 
 ### Mejorado

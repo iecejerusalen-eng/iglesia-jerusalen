@@ -34,6 +34,14 @@ interface MinistryLeadership {
 
 type MinistryDetailData = Ministry & { content_blocks?: LessonBlock[] };
 
+const cadetesGraduacion2025: GalleryImage[] = Array.from({ length: 7 }, (_, index) => ({
+  id: `cadetes-graduacion-2025-${index + 1}`,
+  url: `/images/cadetes/graduacion-2025-03/graduacion-${String(index + 1).padStart(2, '0')}.jpg`,
+  alt: `Graduación de Cadetes, marzo de 2025: fotografía ${index + 1} de 7`,
+  caption: 'Graduación de Cadetes · Marzo 2025',
+  category: 'Graduación de Cadetes · Marzo 2025',
+}));
+
 const MinistryDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const [ministry, setMinistry] = useState<MinistryDetailData | null>(null);
@@ -335,6 +343,13 @@ const MinistryDetail = () => {
           showMinistryCollections={false}
         />
       </AnimeFadeUp>}
+
+      {ministry.slug === 'dep-cadetes' && <ImageGallerySection
+        title="Graduación de Cadetes"
+        subtitle="Marzo 2025"
+        slides={cadetesGraduacion2025}
+        showMinistryCollections={false}
+      />}
 
       {ministryPages.length > 0 && (
         <AnimeFadeUp delay={80}>
