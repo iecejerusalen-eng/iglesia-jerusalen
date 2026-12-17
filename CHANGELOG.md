@@ -1,3 +1,9 @@
+## [1.14.75] - 2026-12-17
+
+### Mejorado
+- Inicio renovado con portada editorial, accesos de visita, horarios por día en móvil y navegación más clara entre actividades, prédicas y comunidad.
+- Galería con colecciones que contienen fotos, fechas más legibles y movimiento adaptado a las preferencias del dispositivo.
+
 ## [1.14.74] - 2026-12-14
 
 ### Añadido

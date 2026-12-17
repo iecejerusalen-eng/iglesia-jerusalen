@@ -241,7 +241,7 @@ export const ImageGallerySection = ({
       collectionType: 'moment' as const,
       coverUrl: null,
     })),
-    ...ministryCollections.map((collection) => ({
+    ...ministryCollections.filter(collection => collection.images.length > 0).map((collection) => ({
       key: `ministry:${collection.id}`,
       selectionKey: `ministry:${collection.id}`,
       categoryName: collection.name,
@@ -365,7 +365,7 @@ export const ImageGallerySection = ({
     }
   }, [lightboxIndex, prefersReducedMotion]);
 
-  if ((!slides || slides.length === 0) && ministryCollections.length === 0 && !collectionsLoading) return null;
+  if (!galleryCards.length && !collectionsLoading) return null;
 
   // Variants for slide animation (left/right sliding)
   const slideVariants = {

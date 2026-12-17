@@ -116,7 +116,7 @@ export const SermonsSection = ({ sectionData, sermons, loading, error }: Sermons
         ) : visibleSermons.length === 0 ? (
           <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center text-sm font-semibold text-slate-600 dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-300">No hay mensajes disponibles por el momento.</div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 items-start gap-3 sm:gap-5 lg:gap-6">
+          <div className="ij-messages grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-3 sm:gap-5 lg:gap-6">
             {visibleSermons.map(({ sermon, imageUrl, youtubeId }) => {
               const hasImage = !!imageUrl;
               const sermonDate = sermon.date || sermon.created_at;

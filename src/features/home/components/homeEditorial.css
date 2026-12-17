@@ -1,0 +1,80 @@
+.ij-home {
+  --ij-ink:#102641;
+  --ij-gold:#805413;
+  --ij-rule:#b497603d;
+  --ij-paper:#fbfaf6;
+  background:var(--ij-paper);
+}
+.dark .ij-home {--ij-ink:#f5f3eb;--ij-gold:#ffdb92;--ij-paper:#060e1e}
+.ij-home .home-atmosphere-grid {opacity:.23}
+.ij-home :is(section,[id^="home_"],h2) {scroll-margin-top:9rem}
+.ij-home :is(a,button,select):focus-visible {outline:3px solid #2874ce;outline-offset:3px;box-shadow:0 0 0 3px white}
+.ij-home :is(#about,#events,#sermons,#schedules,#home_gallery,.birthday-celebration,.home-donations,.community-stats,#testimonials_section) h2 {
+  text-wrap:balance; letter-spacing:-.038em; line-height:1.09;
+  font-size:clamp(2.05rem,4vw,3.75rem);
+}
+.ij-home :is(#about,#events,#sermons,#schedules,#home_gallery) h2 {color:var(--ij-ink)}
+.ij-home #about article>div:first-child {box-shadow:0 18px 36px -28px #081c3859}
+.ij-home [aria-labelledby="church-journey-title"] {
+  background:radial-gradient(ellipse at top,#cead6621,transparent 50%),var(--ij-paper);
+  border-block:1px solid var(--ij-rule);
+}
+.ij-home [aria-labelledby="church-journey-title"] article h3 {letter-spacing:-.035em;text-wrap:balance}
+.ij-home .home-marquee {border-block:1px solid var(--ij-rule)}
+.ij-home .daily-verse-panel {border:1px solid #ffe6b36b;box-shadow:0 28px 80px -25px #04112799}
+.ij-home .daily-verse-tool {min-width:44px;min-height:44px}
+.ij-home #schedules {background:linear-gradient(145deg,#bd995514,transparent),var(--ij-paper)}
+.ij-day {display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-radius:1rem;background:#102641;color:white;font-weight:600;font-size:.84rem;flex-wrap:wrap}
+.ij-day select {margin-left:auto;padding:.6rem .4rem;min-height:44px;border-radius:.65rem;background:#ffe1a9;color:#102641}
+.ij-home #schedules article {border-inline-start:3px solid #c29b51}
+.ij-home #schedules article h3 {letter-spacing:.14em}
+.ij-home #schedules :is(li,article) {font-variant-numeric:tabular-nums}
+.ij-home :is(#events,#sermons) a[href="/eventos"]:not(.group):hover {color:var(--ij-gold)}
+.ij-home :is(.events-spotlight,.ij-messages>a) {border-radius:1.5rem;box-shadow:0 16px 38px -26px #081a3659}
+.ij-home .events-spotlight:nth-child(3n+2) a>div:first-child {background:linear-gradient(135deg,#164544,#112536)}
+.ij-home .events-spotlight:nth-child(3n) a>div:first-child {background:linear-gradient(135deg,#633643,#211f39)}
+.ij-home #sermons {background:linear-gradient(125deg,#456da614,transparent 65%),var(--ij-paper)}
+.ij-home .ij-messages h3 {font-size:1.15rem;line-height:1.3}
+.ij-home .ij-messages>a {height:100%}
+.ij-home #home_gallery {background:linear-gradient(0deg,transparent,#b89a5812,transparent)}
+.ij-home #home_gallery button[aria-pressed=true] {background:#102641;color:#ffdfa2;border-color:#c9a35f}
+.ij-home #home_gallery button[aria-pressed] {min-height:44px}
+.ij-home .birthday-celebration__state {border:1px solid var(--ij-rule);border-radius:1.25rem}
+.ij-home .birthday-pass {box-shadow:0 22px 54px -32px #10264177}
+.ij-home .home-donations__panel,.ij-home .community-stats__panel {border:1px solid #ba914961;box-shadow:0 26px 64px -38px #0c224d66}
+.ij-home .community-stats__metrics {font-variant-numeric:tabular-nums}
+.ij-home #testimonials_section section {max-width:78rem;padding-block:0}
+.dark .ij-home #testimonials_section section>div {
+  background:radial-gradient(ellipse at 50% 150%,#395674,transparent 65%),linear-gradient(115deg,#06162c,#102d4c);
+  padding-block:clamp(3rem,7vw,7rem);border-radius:2rem;
+}
+.ij-home #testimonials-title {color:var(--ij-ink);font-style:italic}
+.ij-home #testimonials_section section>div {
+  background:radial-gradient(ellipse at center,#fffefa,#f5ebd6);
+  padding-block:clamp(3rem,6vw,6rem);
+}
+.ij-home #testimonials_section p:first-child {color:var(--ij-gold)}
+.ij-home #testimonials_section h2+p {color:var(--ij-ink)}
+.ij-home #testimonials_section a {color:#102641;background:#ffda93;border:0}
+.ij-home #testimonials_section .ij-return {display:block;width:fit-content;margin:1rem auto 0;padding:.8rem;color:var(--ij-ink);background:transparent;font-size:.88rem}
+.ij-home #testimonials_section a:hover {text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1024px) and (max-width:1439px){
+  .ij-home>div[id]:not(#home_hero),.ij-home #home_hero>section[aria-label="Vida de la iglesia"] {padding-inline:4.5rem}
+}
+@media(max-width:767px){
+  .ij-home>div[id]:not(#home_hero) {margin-block:0;padding-block:1.65rem}
+  .ij-home #home_gallery>section,.ij-home #sermons,.ij-home #schedules {padding-block:2.5rem}
+  .ij-home [aria-labelledby="doctrine-title"] article,.ij-home [aria-labelledby="doctrine-title"] article>div {min-height:0}
+  .ij-home [aria-labelledby="doctrine-title"] article h3 {margin-top:1rem}
+  .ij-home [aria-labelledby="church-journey-title"] article {gap:1rem;padding-left:1.65rem}
+  .ij-home [aria-labelledby="church-journey-title"] article p {margin-top:.65rem;font-size:.95rem;line-height:1.65}
+  .ij-home .events-spotlight a>div:first-child {height:9rem}
+  .ij-home .events-spotlight a>div:last-child {padding:1.2rem}
+  .ij-home .ij-messages {gap:1.25rem}
+  .ij-home #home_gallery button[aria-pressed] {padding-inline:.75rem}
+  .ij-home .home-donations__button {white-space:normal}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .ij-home :is(.birthday-pass,.community-stats__link,.daily-verse-tool,.ij-messages>a) {transition:translate .28s ease,box-shadow .28s ease}
+  .ij-home :is(.birthday-pass,.community-stats__link,.daily-verse-tool,.ij-messages>a):hover {translate:0 -3px}
+}

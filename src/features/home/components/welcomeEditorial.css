@@ -1,0 +1,72 @@
+.ij-welcome {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:#07172d; color:white;
+  display:grid; align-items:center; min-height:clamp(34rem,72svh,53rem);
+}
+.ij-welcome .ij-cover {
+  position:absolute; inset:0 0 0 auto; width:76%; height:100%;
+  object-fit:cover; object-position:50% 46%; z-index:-2;
+}
+.ij-welcome::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,#07172d 24%,rgba(7,23,45,.87) 39%,transparent 79%),
+    linear-gradient(0deg,#07172d 0%,transparent 35%,#06132833);
+}
+.ij-intro {width:min(90%,76rem); margin:auto; padding:5rem 0 7rem}
+.ij-place,.ij-actions,.ij-actions a {display:flex; align-items:center; gap:.75rem}
+.ij-place {font-size:.74rem; text-transform:uppercase; letter-spacing:.2em; font-weight:700; color:#ffe0a5}
+.ij-place::before {content:""; width:3rem; height:1px; background:currentColor}
+.ij-welcome #hero-title {font-size:clamp(4rem,8vw,8rem); line-height:.96; letter-spacing:-.055em; margin:1.8rem 0; color:white; font-weight:600}
+.ij-welcome #hero-title em {font-size:.69em; color:#ffdea0; font-weight:400; letter-spacing:-.04em}
+.ij-description {max-width:min(40vw,29rem); font-size:clamp(1rem,1.35vw,1.2rem); line-height:1.65; color:#f1f5fc; text-wrap:pretty}
+.ij-description :is(p,span,strong) {color:inherit}
+.ij-actions {margin-top:2rem; flex-wrap:wrap}
+.ij-actions a {justify-content:center; min-height:3.4rem; padding:.8rem 1.4rem; border-radius:3rem; background:#081b34aa; border:1px solid #ffffff80; color:white; font-size:.92rem; font-weight:700}
+.ij-actions a:first-child {background:#ffda93; color:#091b30; border-color:transparent}
+.ij-actions a:hover {background:white; color:#08182e}
+.ij-actions a:focus-visible {outline:3px solid white; outline-offset:5px}
+.ij-welcome small {position:absolute; bottom:5rem; right:5%; font-size:.72rem; color:white; background:#07172dc9; padding:.3rem .7rem; border-radius:1rem}
+.ij-visit {position:relative; z-index:2; margin:1rem auto 0; width:min(92%,76rem)}
+.ij-welcome + .ij-visit {margin-top:-3rem}
+.ij-visit>div {box-shadow:0 16px 42px -23px #07172d66; backdrop-filter:blur(18px)}
+.ij-visit a {padding:1.3rem}
+.ij-visit a>span:first-child {background:#fcebc9; color:#71430e; border-radius:50%}
+.ij-visit a>span:nth-child(2)>span:first-child {color:#785014}
+.dark .ij-visit a>span:nth-child(2)>span:first-child {color:#ffd98c}
+@media(max-width: 760px){
+  .ij-welcome {min-height:0}
+  .ij-welcome .ij-cover {width:100%; height:clamp(17rem,72vw,24rem); object-position:center}
+  .ij-welcome::before {background:linear-gradient(180deg,transparent 5rem,#07172d clamp(17rem,72vw,24rem))}
+  .ij-intro {padding:clamp(13rem,55vw,19rem) 0 4.5rem}
+  .ij-welcome #hero-title {font-size:clamp(3.2rem,14vw,5rem); margin:1.2rem 0}
+  .ij-description {max-width:32rem}
+  .ij-actions {gap:.6rem; margin-top:1.5rem}
+  .ij-actions a {font-size:.83rem; padding:.7rem .85rem; gap:.4rem; min-height:3rem; flex:auto}
+  .ij-welcome small {top:1rem; bottom:auto}
+  .ij-welcome + .ij-visit {margin-top:-1.8rem}
+  .ij-visit a {padding:.85rem; min-height:4.6rem}
+  .ij-visit>div {grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ij-cover {animation:ij-settle 4s ease-out both}
+  .ij-intro>* {animation:ij-rise .65s ease-out backwards}
+  .ij-intro h1 {animation-delay:80ms}
+  .ij-description {animation-delay:150ms}
+  .ij-actions {animation-delay:220ms}
+  .ij-actions a,.ij-visit a>svg {transition:transform .25s,background-color .25s,color .25s}
+  .ij-actions a:hover {transform:translateY(-3px)}
+  .ij-visit a:hover>svg {transform:translate(3px,-3px)}
+}
+@keyframes ij-settle {from{transform:scale(1.055)}to{transform:scale(1)}}
+@keyframes ij-rise {from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* Reserve the two fixed navigation rows and the desktop section rail. */
+#home_hero:has(> .ij-welcome) {margin-top:7.75rem}
+@media(min-width:1024px){
+  .ij-welcome small {right:max(6rem,7%)}
+  .ij-visit {width:min(calc(100% - 12rem),76rem)}
+  .ij-welcome .ij-cover {object-position:center 30%}
+}
+@media(max-width:760px){
+  .ij-welcome small {top:.75rem}
+  .ij-welcome .ij-cover {object-position:center 30%}
+}

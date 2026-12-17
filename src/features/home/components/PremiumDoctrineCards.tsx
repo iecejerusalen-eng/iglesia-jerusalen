@@ -147,7 +147,7 @@ export default function PremiumDoctrineCards() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/90 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.18em] text-amber-700 shadow-sm dark:border-amber-300/15 dark:bg-amber-400/10 dark:text-amber-200 sm:gap-2 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[.22em]"><Compass size={13} /> Verdades centrales</span>
           <h2 id="doctrine-title" className="mt-3 font-serif text-3xl font-black tracking-[-.04em] text-slate-950 dark:text-white sm:mt-5 sm:text-5xl"><TextReveal text="Nuestra" />{' '}<TextReveal text="Doctrina" delay={0.16} className="text-church-gold-gradient" /></h2>
           <p className="mx-auto mt-2 max-w-xl text-[13px] leading-6 text-slate-600 dark:text-slate-300 sm:mt-4 sm:text-base sm:leading-7">Cuatro verdades que nos orientan hacia un mismo centro: Jesucristo, nuestra esperanza presente y futura.</p>
-          <div className="mt-3 inline-flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-slate-400 dark:text-slate-500 sm:mt-5 sm:text-[10px] sm:tracking-[.18em]"><Sparkles size={12} className="text-amber-500" /> Una misma fe · cuatro expresiones</div>
+          <div className="mt-3 inline-flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-[10px] sm:tracking-[.18em]"><Sparkles size={12} className="text-amber-500" /> Una misma fe · cuatro expresiones</div>
         </motion.div>
 
         <div className="mt-7 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">

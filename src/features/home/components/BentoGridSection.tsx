@@ -37,8 +37,12 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
   const sermonThumbnail = latestSermon ? getSermonThumbnail(latestSermon) : null;
 
   return (
-    <section aria-labelledby="home-highlights-title" className="relative z-10 -mt-3 px-4 md:-mt-5 md:px-8">
+    <section aria-label="Vida de la iglesia" className="relative z-10 mt-10 px-4 md:mt-16 md:px-8">
       <div className="mx-auto max-w-7xl">
+        <div className="mb-6 flex items-center gap-5">
+          <h2 className="font-serif text-3xl font-bold tracking-tight text-slate-950 dark:text-white md:text-5xl">Vida de la iglesia</h2>
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-amber-600 to-transparent" />
+        </div>
         <div>
           <div className="rounded-[2rem] border border-white/80 bg-white/78 p-2.5 shadow-[0_28px_90px_-36px_rgba(15,23,42,0.42)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/78 md:p-3.5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[minmax(11.5rem,auto)]">
@@ -82,9 +86,9 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                       <p className="text-xs font-semibold text-amber-300">
                         {latestSermon?.pastor_name || 'Recursos para crecer en la fe'}
                       </p>
-                      <h2 id="home-highlights-title" className="font-serif text-3xl font-black leading-tight md:text-4xl">
+                      <h3 id="home-highlights-title" className="font-serif text-3xl font-black leading-tight md:text-4xl">
                         {latestSermon?.title || 'Explora nuestros últimos mensajes'}
-                      </h2>
+                      </h3>
                       <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-bold text-white/90 backdrop-blur-md transition group-hover:border-amber-300/40 group-hover:bg-amber-400 group-hover:text-slate-950">
                         Escuchar ahora <ArrowUpRight size={16} />
                       </span>
@@ -98,7 +102,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                   <div className="absolute -right-12 -top-10 h-36 w-36 rounded-full bg-amber-300/30 blur-3xl" />
                   <div className="relative flex items-start justify-between">
                     {nextEvent ? (
-                      <span className="grid min-h-14 min-w-14 place-items-center rounded-2xl bg-amber-500 px-2 py-1 text-white shadow-lg shadow-amber-500/20 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:rotate-3 motion-safe:group-hover:scale-105">
+                      <span className="grid min-h-14 min-w-14 place-items-center rounded-2xl bg-amber-300 px-2 py-1 text-slate-950 shadow-lg shadow-amber-500/20 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:rotate-3 motion-safe:group-hover:scale-105">
                         <span className="text-xl font-black leading-none">{getEventDateParts(nextEvent.start_date).day}</span>
                         <span className="mt-1 text-[9px] font-extrabold uppercase tracking-[0.14em]">{getEventDateParts(nextEvent.start_date).month}</span>
                       </span>
@@ -128,7 +132,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                 </div>
               </Link>
 
-              <Link to="/ministerios" aria-label="Explorar los ministerios de la iglesia" className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 min-h-[11.5rem] rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-300 dark:focus-visible:ring-offset-slate-900 sm:col-span-1 lg:col-span-3">
+              <Link to="/ministerios" className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 min-h-[11.5rem] rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-300 dark:focus-visible:ring-offset-slate-900 sm:col-span-1 lg:col-span-3">
                 <div className="relative flex h-full items-end justify-between overflow-hidden rounded-[1.5rem] border border-indigo-200/60 bg-indigo-50/90 p-6 dark:border-indigo-400/15 dark:bg-indigo-950/30">
                   <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-indigo-300/25 blur-3xl" />
                   <div className="space-y-3">
@@ -142,7 +146,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                 </div>
               </Link>
 
-              <Link to="/peticiones" aria-label="Enviar una petición de oración" className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 min-h-[11.5rem] rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-rose-300 dark:focus-visible:ring-offset-slate-900 sm:col-span-1 lg:col-span-3">
+              <Link to="/peticiones" className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 min-h-[11.5rem] rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-rose-300 dark:focus-visible:ring-offset-slate-900 sm:col-span-1 lg:col-span-3">
                 <div className="relative flex h-full items-end justify-between overflow-hidden rounded-[1.5rem] border border-rose-200/60 bg-rose-50/90 p-6 dark:border-rose-400/15 dark:bg-rose-950/25">
                   <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-rose-300/25 blur-3xl" />
                   <div className="space-y-3">

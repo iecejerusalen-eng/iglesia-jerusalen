@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Clock } from 'lucide-react';
 import type { Schedule } from '../../../types';
 import type { PageSection } from '../types';
@@ -10,6 +11,7 @@ interface SchedulesSectionProps {
 }
 
 export const SchedulesSection = ({ sectionData, schedules, loading, error }: SchedulesSectionProps) => {
+  const [selectedDay, setSelectedDay] = useState('');
   const { title, subtitle } = sectionData;
   const DAYS_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const schedulesByDay: Record<string, Schedule[]> = {};
@@ -58,7 +60,17 @@ export const SchedulesSection = ({ sectionData, schedules, loading, error }: Sch
             <p className="text-center text-slate-600 dark:text-slate-300" role="status">No hay horarios disponibles en este momento.</p>
           )}
           <div className="md:hidden grid gap-3">
-            {sortedDays.map((day) => (
+            {sortedDays.length > 1 && (
+              <label className="ij-day">
+                <Clock size={18} aria-hidden="true" /> Ver reuniones
+                <select value={sortedDays.includes(selectedDay) ? selectedDay : ''}
+                  onChange={event => setSelectedDay(event.target.value)}>
+                  <option value="">Toda la semana</option>
+                  {sortedDays.map(day => <option key={day}>{day}</option>)}
+                </select>
+              </label>
+            )}
+            {sortedDays.filter(day => !sortedDays.includes(selectedDay) || day === selectedDay).map((day) => (
               <article key={day} className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm dark:border-white/10 dark:bg-slate-900/90">
                 <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-church-gold-emphasis dark:text-church-gold-light">{day}</h3>
                 <ul className="divide-y divide-slate-100 dark:divide-white/10">
@@ -103,7 +115,7 @@ export const SchedulesSection = ({ sectionData, schedules, loading, error }: Sch
                           <div className="space-y-4 text-left">
                             {daySchedules.map((schedule, index) => (
                               <div key={schedule.id} className={index ? 'border-t border-slate-100 pt-3 dark:border-white/10' : ''}>
-                                <h4 className="break-words font-serif font-bold text-lg text-slate-800 dark:text-slate-100">{schedule.title}</h4>
+                                <h3 className="break-words font-serif font-bold text-lg text-slate-800 dark:text-slate-100">{schedule.title}</h3>
                                 {index > 0 && <p className="mt-1 text-xs font-bold text-church-gold-emphasis dark:text-church-gold-light">{schedule.time_range}</p>}
                                 {schedule.description && <p className="mt-1 break-words text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{schedule.description}</p>}
                               </div>
