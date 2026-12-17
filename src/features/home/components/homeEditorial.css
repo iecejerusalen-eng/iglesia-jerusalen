@@ -15,11 +15,6 @@
 }
 .ij-home :is(#about,#events,#sermons,#schedules,#home_gallery) h2 {color:var(--ij-ink)}
 .ij-home #about article>div:first-child {box-shadow:0 18px 36px -28px #081c3859}
-.ij-home [aria-labelledby="church-journey-title"] {
-  background:radial-gradient(ellipse at top,#cead6621,transparent 50%),var(--ij-paper);
-  border-block:1px solid var(--ij-rule);
-}
-.ij-home [aria-labelledby="church-journey-title"] article h3 {letter-spacing:-.035em;text-wrap:balance}
 .ij-home .home-marquee {border-block:1px solid var(--ij-rule)}
 .ij-home .daily-verse-panel {border:1px solid #ffe6b36b;box-shadow:0 28px 80px -25px #04112799}
 .ij-home .daily-verse-tool {min-width:44px;min-height:44px}
@@ -66,8 +61,6 @@
   .ij-home #home_gallery>section,.ij-home #sermons,.ij-home #schedules {padding-block:2.5rem}
   .ij-home [aria-labelledby="doctrine-title"] article,.ij-home [aria-labelledby="doctrine-title"] article>div {min-height:0}
   .ij-home [aria-labelledby="doctrine-title"] article h3 {margin-top:1rem}
-  .ij-home [aria-labelledby="church-journey-title"] article {gap:1rem;padding-left:1.65rem}
-  .ij-home [aria-labelledby="church-journey-title"] article p {margin-top:.65rem;font-size:.95rem;line-height:1.65}
   .ij-home .events-spotlight a>div:first-child {height:9rem}
   .ij-home .events-spotlight a>div:last-child {padding:1.2rem}
   .ij-home .ij-messages {gap:1.25rem}

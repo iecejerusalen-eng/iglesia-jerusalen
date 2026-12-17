@@ -1,3 +1,8 @@
+## [1.14.76] - 2026-12-17
+
+### Mejorado
+- El Viaje de la Fe presenta cuatro etapas ilustradas. Puedes elegirlas, deslizar sobre la imagen o usar las flechas del teclado.
+
 ## [1.14.75] - 2026-12-17
 
 ### Mejorado

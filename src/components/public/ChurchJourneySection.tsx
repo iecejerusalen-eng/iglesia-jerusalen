@@ -1,10 +1,6 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, BookOpen, Heart, Users, Globe } from 'lucide-react';
-import OptimizedMedia from '../common/OptimizedMedia';
-import { JourneyFocusText } from '../../features/home/components/JourneyFocusText';
-import { JourneyFadeContent } from '../../features/home/components/JourneyFadeContent';
-import { homeEyebrow, homeMotion } from '../../features/home/components/homeExperience';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Heart, Users, Globe } from 'lucide-react';
+import './churchJourney.css';
 
 interface Step {
   id: string;
@@ -39,43 +35,69 @@ const journeySteps: Step[] = [
 ];
 
 export default function ChurchJourneySection() {
-  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const start = useRef<{x:number; y:number} | null>(null);
+  const step = journeySteps[index];
+  const count = journeySteps.length;
+  const move = (delta: number) => setIndex(i => (i + delta + count) % count);
 
   return (
-    <section aria-labelledby="church-journey-title" className="relative overflow-hidden bg-[#f6f5f0] py-20 text-slate-900 dark:bg-[#08142c] dark:text-white sm:py-24 lg:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_5%,rgba(199,157,63,0.14),transparent_36%),radial-gradient(ellipse_at_0%_70%,rgba(30,58,138,0.08),transparent_40%)] dark:bg-[radial-gradient(ellipse_at_85%_5%,rgba(199,157,63,0.1),transparent_36%),radial-gradient(ellipse_at_0%_70%,rgba(59,130,246,0.1),transparent_40%)]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="mb-12 grid gap-7 border-b border-slate-900/10 pb-10 dark:border-white/15 md:mb-20 md:grid-cols-[1fr_auto] md:items-end">
-          <div className="max-w-3xl">
-            <p className="mb-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-church-gold-emphasis"><span aria-hidden="true" className="h-px w-9 bg-current" /> Nuestro propósito</p>
-            <h2 id="church-journey-title" className="font-serif text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-7xl">El Viaje <span className="text-church-gold-gradient">de la Fe</span></h2>
-            <p className="mt-6 max-w-xl text-base leading-7 text-slate-700 dark:text-slate-300 sm:text-lg sm:leading-8">Acompáñanos en nuestro compromiso de glorificar a Dios, edificar Su iglesia y alcanzar al mundo.</p>
-          </div>
-          <div aria-hidden="true" className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 md:flex"><span>Un camino compartido</span><span className="flex size-11 items-center justify-center rounded-full border border-current/25"><ArrowDown size={17} /></span></div>
+    <section id="viaje" aria-labelledby="church-journey-title" aria-roledescription="carrusel"
+      onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          move(event.key === 'ArrowRight' ? 1 : -1);
+        }
+      }}>
+      <div className="voyage">
+        <header>
+          <span className="voyage-label">Nuestro propósito</span>
+          <h2 id="church-journey-title">El Viaje <em>de la Fe</em></h2>
         </header>
-
-        <div className="relative space-y-10 sm:space-y-14 lg:space-y-20">
-          <div aria-hidden="true" className="pointer-events-none absolute bottom-12 left-4 top-12 w-px bg-gradient-to-b from-transparent via-amber-600/35 to-transparent dark:via-amber-300/30 lg:left-1/2" />
-          {journeySteps.map((step, index) => (
-            <article key={step.id} className="group relative grid items-center gap-5 pl-8 sm:gap-7 lg:grid-cols-2 lg:gap-16 lg:pl-0">
-              <span aria-hidden="true" className="absolute left-4 top-8 z-10 size-2.5 -translate-x-1/2 rounded-full border-2 border-[#f6f5f0] bg-amber-600 ring-4 ring-amber-500/15 dark:border-[#08142c] dark:bg-amber-300 lg:left-1/2" />
-              <div className={`relative overflow-hidden rounded-[1.5rem] bg-slate-200 shadow-xl shadow-slate-900/10 dark:bg-slate-800 dark:shadow-black/20 sm:rounded-[2rem] ${index % 2 ? 'lg:order-2' : ''}`}>
-                <JourneyFadeContent>
-                  <OptimizedMedia src={step.image} alt="" sizes="(max-width: 1023px) 100vw, 50vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none" />
-                </JourneyFadeContent>
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/5 to-transparent" />
-                <div aria-hidden="true" className="absolute bottom-5 left-5 flex items-center gap-3 text-white sm:bottom-7 sm:left-7"><span className="flex size-11 items-center justify-center rounded-full border border-white/40 bg-slate-950/30 backdrop-blur-sm">{step.icon}</span><span className="text-xs font-bold uppercase tracking-[0.22em]">{step.year}</span></div>
-                <span className="absolute left-5 top-5 rounded-full bg-slate-950/65 px-3 py-1 text-[10px] font-semibold text-white sm:left-7 sm:top-7">Imagen ilustrativa</span>
-                <span aria-hidden="true" className="absolute right-5 top-4 font-serif text-5xl text-white/75 sm:right-7 sm:top-5 sm:text-6xl">{String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <motion.div initial={false} whileInView={reduceMotion ? undefined : { y: [18, 0], opacity: [0.65, 1] }} viewport={homeMotion.viewport} transition={{ duration: homeMotion.reveal, ease: homeMotion.ease }} className={`relative py-2 sm:py-4 ${index % 2 ? 'lg:order-1 lg:pl-8' : 'lg:pr-8'}`}>
-                <div className={`mb-5 flex items-center gap-3 ${homeEyebrow}`}><span>{String(index + 1).padStart(2, '0')}</span><span aria-hidden="true" className="h-px w-10 bg-current opacity-60" />{step.year}</div>
-                <h3 className="max-w-lg font-serif text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"><JourneyFocusText text={step.title} /></h3>
-                <p className="mt-4 max-w-lg text-base leading-7 text-slate-700 dark:text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">{step.description}</p>
-                <motion.div aria-hidden="true" initial={false} whileInView={reduceMotion ? undefined : { scaleX: [0.3, 1] }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.15 }} className="mt-7 h-px w-full max-w-[8rem] origin-left bg-gradient-to-r from-amber-600/70 to-transparent" />
-              </motion.div>
-            </article>
-          ))}
+        <div className="voyage-window" aria-hidden="true"
+          onTouchStart={e => {
+            const t = e.touches[0];
+            start.current = e.touches.length === 1 ? { x:t.clientX, y:t.clientY } : null;
+          }}
+          onTouchCancel={() => { start.current = null; }}
+          onTouchEnd={e => {
+            if (!start.current) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - start.current.x;
+            const dy = t.clientY - start.current.y;
+            start.current = null;
+            if (Math.abs(dx) > Math.max(45, Math.abs(dy)*1.5)) move(dx < 0 ? 1 : -1);
+          }}>
+          <svg viewBox="0 0 500 500" fill="none" className="voyage-sky">
+            {[209,227,245].map(r => <circle key={r} cx="250" cy="250" r={r} stroke="currentColor" opacity=".32" strokeDasharray={r===227 ? '1 6' : undefined} />)}
+            {Array.from({length:48},(_,i)=><path key={i} transform={`rotate(${i*7.5} 250 250)`} d={i%6 ? 'M250 12v6':'M250 5v25'} stroke="currentColor" opacity=".6"/>)}
+            {[0,60,120,180,240,300].map(a=><path key={a} transform={`rotate(${a} 250 250)`} fill="currentColor" d="M250 7 Q251 23 262 24 Q251 25 250 41 Q249 25 238 24 Q249 23 250 7"/>)}
+          </svg>
+          <div className="voyage-view">
+            <img key={step.id} src={step.image} alt="" loading="lazy" decoding="async"
+              onError={e=>{e.currentTarget.hidden=true;}} />
+            <small>Imagen ilustrativa</small>
+          </div>
+        </div>
+        <div className="voyage-story">
+          <div aria-live="polite" aria-atomic="true">
+            <div key={step.id} className="voyage-page">
+              <span className="voyage-label"><span aria-hidden="true">{step.icon}</span> 0{index+1} / 0{count} · {step.year}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </div>
+          </div>
+          <div className="voyage-controls">
+            <button type="button" aria-label="Etapa anterior" onClick={()=>move(-1)}><ArrowLeft /></button>
+            <button type="button" onClick={()=>move(1)}>{index===count-1 ? 'Volver al inicio del viaje' : 'Siguiente etapa'} <ArrowRight size={18}/></button>
+          </div>
+        </div>
+        <div className="voyage-path" role="group" aria-label="Elegir etapa">
+          {journeySteps.map((item,i)=><button type="button" key={item.id}
+            aria-current={index===i ? 'step' : undefined} onClick={()=>setIndex(i)}>
+            <span aria-hidden="true">{item.icon}</span>{item.year}
+          </button>)}
         </div>
       </div>
     </section>
