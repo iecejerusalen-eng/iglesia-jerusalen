@@ -1,3 +1,8 @@
+## [1.14.82] - 2026-12-17
+
+### Mejorado
+- «Cada vida cuenta» recibe una escena de comunidad creada con ImageGen, una invitación animada y una presentación adaptada al movimiento reducido.
+
 ## [1.14.81] - 2026-12-17
 
 ### Mejorado
