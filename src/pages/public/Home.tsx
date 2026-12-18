@@ -159,17 +159,17 @@ const Home = () => {
         <StatsSection stats={stats} isLoading={isStatsLoading} />
       </div>
       
-      <div id="testimonials_section">
-        <section aria-labelledby="testimonials-title" className="mx-auto max-w-5xl px-4 py-12 text-center sm:px-8 sm:py-20">
-          <div className="rounded-[2rem] border border-amber-700/15 bg-white/75 px-6 py-10 shadow-sm dark:border-amber-200/15 dark:bg-slate-900/70 sm:px-12 sm:py-14">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-church-gold-emphasis">Historias de comunidad</p>
-            <h2 id="testimonials-title" className="mt-4 font-serif text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">Cada historia importa</h2>
-            <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-600 dark:text-slate-300">¿Quieres compartir tu testimonio o conversar con alguien de la iglesia? Escríbenos para que podamos escucharte.</p>
-            <Link to="/contacto" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 px-5 font-semibold text-slate-800 transition-colors hover:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:border-white/20 dark:text-white">Habla con nosotros</Link>
-            <a href="#inicio" className="ij-return">Volver al inicio ↑</a>
-          </div>
-        </section>
-      </div>
+      <section id="testimonials_section" aria-labelledby="testimonials-title">
+        <img src="/images/cuadrangular/historias-conversacion.webp" width="1774" height="887"
+          loading="lazy" decoding="async" alt="Dos mujeres sonríen mientras conversan" />
+        <div className="story-glass">
+          <p>Historias de comunidad</p>
+          <h2 id="testimonials-title">Cada historia <span>importa</span></h2>
+          <p>¿Quieres compartir tu testimonio o conversar con alguien de la iglesia? Queremos escucharte.</p>
+          <Link to="/contacto">Habla con nosotros <span aria-hidden="true">↗</span></Link>
+          <a href="#inicio" className="ij-return" aria-label="Volver al inicio" title="Volver al inicio">↑</a>
+        </div>
+      </section>
 
       <CtaBanner />
       </div>

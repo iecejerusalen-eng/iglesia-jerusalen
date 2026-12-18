@@ -1,3 +1,8 @@
+## [1.14.80] - 2026-12-17
+
+### Mejorado
+- «Cada historia importa» estrena una escena editorial creada con ImageGen y una invitación compacta para conversar con la iglesia.
+
 ## [1.14.79] - 2026-12-17
 
 ### Mejorado

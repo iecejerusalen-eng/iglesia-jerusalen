@@ -9,7 +9,7 @@
 .ij-home .home-atmosphere-grid {opacity:.23}
 .ij-home :is(section,[id^="home_"],h2) {scroll-margin-top:9rem}
 .ij-home :is(a,button,select):focus-visible {outline:3px solid #2874ce;outline-offset:3px;box-shadow:0 0 0 3px white}
-.ij-home :is(#about,#events,#sermons,#schedules,#home_gallery,.birthday-celebration,.home-donations,.community-stats,#testimonials_section) h2 {
+.ij-home :is(#about,#events,#sermons,#schedules,#home_gallery,.birthday-celebration,.home-donations,.community-stats) h2 {
   text-wrap:balance; letter-spacing:-.038em; line-height:1.09;
   font-size:clamp(2.05rem,4vw,3.75rem);
 }
@@ -38,21 +38,99 @@
 .ij-home .birthday-pass {box-shadow:0 22px 54px -32px #10264177}
 .ij-home .home-donations__panel,.ij-home .community-stats__panel {border:1px solid #ba914961;box-shadow:0 26px 64px -38px #0c224d66}
 .ij-home .community-stats__metrics {font-variant-numeric:tabular-nums}
-.ij-home #testimonials_section section {max-width:78rem;padding-block:0}
-.dark .ij-home #testimonials_section section>div {
-  background:radial-gradient(ellipse at 50% 150%,#395674,transparent 65%),linear-gradient(115deg,#06162c,#102d4c);
-  padding-block:clamp(3rem,7vw,7rem);border-radius:2rem;
+.ij-home #testimonials_section {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center end;
+  width:min(87%,77.5rem);
+  min-height:clamp(26rem,38vw,34rem);
+  margin-inline:auto;
+  padding:clamp(1rem,3.5vw,3.5rem);
+  overflow:hidden;
+  border-radius:2rem;
+  background:#09152c;
+  color:white;
 }
-.ij-home #testimonials-title {color:var(--ij-ink);font-style:italic}
-.ij-home #testimonials_section section>div {
-  background:radial-gradient(ellipse at center,#fffefa,#f5ebd6);
-  padding-block:clamp(3rem,6vw,6rem);
+#testimonials_section img {
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:35% 25%;
 }
-.ij-home #testimonials_section p:first-child {color:var(--ij-gold)}
-.ij-home #testimonials_section h2+p {color:var(--ij-ink)}
-.ij-home #testimonials_section a {color:#102641;background:#ffda93;border:0}
-.ij-home #testimonials_section .ij-return {display:block;width:fit-content;margin:1rem auto 0;padding:.8rem;color:var(--ij-ink);background:transparent;font-size:.88rem}
-.ij-home #testimonials_section a:hover {text-decoration:underline;text-underline-offset:4px}
+#testimonials_section::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(20deg,#003a8859,transparent 40%),radial-gradient(ellipse at right top,#c7369f47,transparent 42%);
+}
+.story-glass {
+  width:min(46%,26rem);
+  padding:clamp(1.25rem,2.4vw,2.25rem);
+  border:1px solid #c6eaff75;
+  border-radius:1.6rem;
+  background:linear-gradient(135deg,#135492ba,#061637cc 55%,#542054bc);
+  backdrop-filter:blur(24px) saturate(145%);
+  box-shadow:inset 0 1px 1px #ffffff30,0 18px 46px #020d2429;
+}
+.story-glass p:first-child {
+  font-size:.68rem;
+  font-weight:750;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+.story-glass h2 {
+  margin:.9rem 0;
+  font-size:clamp(2rem,3.65vw,3.25rem);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.05em;
+  color:white;
+}
+.story-glass h2 span {display:block;color:#9beeff}
+.story-glass h2+p {font-size:.98rem;line-height:1.55;text-wrap:pretty}
+.story-glass a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.8rem;
+  min-height:46px;
+  margin-top:1.25rem;
+  border-radius:1rem;
+  background:white;
+  padding:.6rem 1rem;
+  font-size:.9rem;
+  font-weight:700;
+  color:#081a34;
+}
+.story-glass .ij-return {
+  float:right;
+  width:46px;
+  background:#ffffff17;
+  border:1px solid #ffffff66;
+  color:white;
+  font-size:1.2rem;
+}
+.story-glass a:hover {background:#a9efff;color:#081a34}
+.story-glass a:focus-visible {outline:3px solid #adf5ff;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference) {
+  .story-glass a span {transition:transform .25s ease}
+  .story-glass a:hover span {transform:translate(2px,-2px)}
+}
+@media(max-width:800px) {
+  .ij-home #testimonials_section {width:92%;padding:clamp(13rem,56vw,22rem) .6rem .6rem;place-items:end center;border-radius:1.5rem}
+  #testimonials_section img {height:clamp(19rem,78vw,31rem);object-position:10% top}
+  #testimonials_section::before {background:linear-gradient(transparent 34%,#09152c 59%)}
+  .story-glass {width:min(100%,29rem);padding:1.1rem;border-radius:1.2rem}
+  .story-glass h2 span {display:inline}
+  .story-glass h2 {text-wrap:balance;margin:.65rem 0}
+  .story-glass h2+p {font-size:.9rem}
+  .story-glass a {font-size:.82rem;padding:.55rem .8rem;margin-top:.9rem}
+}
 @media(min-width:1024px) and (max-width:1439px){
   .ij-home>div[id]:not(#home_hero),.ij-home #home_hero>section[aria-label="Vida de la iglesia"] {padding-inline:4.5rem}
 }
