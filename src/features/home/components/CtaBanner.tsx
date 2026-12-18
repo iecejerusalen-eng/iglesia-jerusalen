@@ -10,7 +10,6 @@ export const CtaBanner = () => (
       width="1923" height="818" loading="lazy" decoding="async"
       alt="Congregación de pie durante la alabanza en el auditorio"
     />
-    <small>Recreación con IA</small>
     <div className="visit-invitation__glass">
       <div>
         <p className="visit-invitation__place"><MapPin size={15} aria-hidden="true" />{CHURCH_LOCATION.city}</p>

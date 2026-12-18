@@ -84,19 +84,9 @@
 .visit-invitation__actions a:last-child {text-decoration:underline;text-underline-offset:.32em;text-decoration-color:#ffffff77}
 .visit-invitation__actions a:last-child:hover {text-decoration-color:white}
 
-.visit-invitation small {
-  position:absolute;
-  bottom:1rem;
-  right:1rem;
-  padding:.2rem .55rem;
-  background:#081329ad;
-  font-size:.7rem;
-  border-radius:.6rem;
-}
 @media(max-width:800px) {
   .visit-invitation {width:92%;min-height:25rem;padding:1rem;border-radius:1.5rem}
   .visit-invitation>img {object-position:72% top}
-  .visit-invitation small {bottom:auto;top:.6rem;right:.6rem}
   .visit-invitation__glass {padding:1rem;gap:.65rem;border-radius:1.1rem}
   .visit-invitation h2 {font-size:clamp(1.8rem,8vw,2.25rem)}
   .visit-invitation__actions a {font-size:.82rem}
@@ -106,7 +96,6 @@
   .visit-invitation {padding:.6rem;min-height:26rem}
   .visit-invitation>img {top:-16%;height:82%;object-position:84% top}
   .visit-invitation::before {background:linear-gradient(transparent 48%,#09285a 68%,#15102d)}
-  .visit-invitation small {left:.6rem;right:auto}
   .visit-invitation__glass {justify-self:center}
 }
 @media(max-width:365px) {
