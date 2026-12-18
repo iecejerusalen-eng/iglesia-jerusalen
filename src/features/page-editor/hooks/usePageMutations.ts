@@ -38,6 +38,7 @@ export const usePageMutations = () => {
     },
     onSuccess: (data) => {
       toast.success('Sección guardada correctamente.');
+      if (data.page === 'home') void queryClient.invalidateQueries({queryKey:['homeSections']});
       queryClient.invalidateQueries({ queryKey: ['page_contents', data.page] });
     },
     onError: (err: unknown) => {

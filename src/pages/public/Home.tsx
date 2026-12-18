@@ -19,8 +19,7 @@ import { HomeAtmosphere } from '../../features/home/components/HomeAtmosphere';
 import { ChurchWelcome3D } from '../../features/home/components/ChurchWelcome3D';
 import { HomeVisitQuickAccess } from '../../features/home/components/HomeVisitQuickAccess';
 import AnniversaryHomeBanner from '../../features/anniversary/components/AnniversaryHomeBanner';
-import { ImageGallerySection, type GalleryImage } from '../../components/public/ImageGallerySection';
-import { DEFAULT_SECTIONS } from '../../features/home/constants';
+import { CommunityGallery } from '../../features/home/gallery/CommunityGallery';
 import type { PageSection } from '../../features/home/types';
 
 const Home = () => {
@@ -142,10 +141,10 @@ const Home = () => {
           case 'system_gallery':
             return (
               <div key={id} id={id}>
-                <ImageGallerySection
+                <CommunityGallery
                   title={title || ''}
                   subtitle={subtitle || ''}
-                  slides={((content_blocks && content_blocks.length > 0) ? content_blocks : (DEFAULT_SECTIONS.find(s => s.id === 'home_gallery')?.content_blocks || [])) as GalleryImage[]}
+                  blocks={content_blocks || []}
                 />
               </div>
             );

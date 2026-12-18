@@ -1,3 +1,8 @@
+## [1.14.83] - 2026-12-18
+
+### Mejorado
+- Galería de Inicio con pestañas, álbumes de departamentos, eventos públicos, momentos y servicio, búsqueda, visor táctil y edición desde Páginas.
+
 ## [1.14.82] - 2026-12-17
 
 ### Mejorado

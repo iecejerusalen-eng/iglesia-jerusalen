@@ -3,6 +3,7 @@ import BlockBuilder from '../../../components/admin/BlockBuilder';
 import type { ContentBlock } from '../../../components/admin/BlockBuilder';
 import type { DBPageSection, GallerySlide } from '../types';
 import { HeroCoverEditor } from './HeroCoverEditor';
+import { GalleryStudio } from './GalleryStudio';
 import { GalleryEditor } from './GalleryEditor';
 
 interface SectionEditorProps {
@@ -104,6 +105,8 @@ export const SectionEditor = ({
             }} 
           />
         </div>
+      ) : section.section_type === 'system_gallery' && selectedPage === 'home' ? (
+        <GalleryStudio key={section.id} blocks={section.content_blocks} update={fn=>onUpdateField('content_blocks',fn)} />
       ) : section.section_type === 'system_gallery' ? (
         <GalleryEditor
           slides={(section.content_blocks || []) as unknown as GallerySlide[]}
