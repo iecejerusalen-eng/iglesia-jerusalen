@@ -1,0 +1,380 @@
+#sermons {
+  scroll-margin-top: 6rem;
+}
+.sl-library {
+  width: min(94%, 78rem);
+  margin: auto;
+  border-radius: 2rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background:
+    radial-gradient(ellipse at 28% -20%, #124779, transparent 56%),
+    radial-gradient(ellipse at 100% 110%, #43183f, transparent 48%), #06142c;
+  color: white;
+  box-shadow: 0 22px 48px -30px #001133aa;
+}
+.sl-library header,
+.sl-controls,
+.sl-actions,
+.sl-label,
+.sl-filters,
+.sl-library button,
+.sl-library a,
+.sl-filters label,
+.sl-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sl-library header {
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.sl-label {
+  color: #98eeff;
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+.ij-home #sermons #home-sermons-title {
+  color: white;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  letter-spacing: -0.05em;
+  font-weight: 800;
+  margin: 0.55rem 0;
+}
+.sl-library header p {
+  font-size: 0.94rem;
+  color: #d5e4fa;
+  max-width: 60ch;
+}
+.sl-library header a {
+  font-size: 0.9rem;
+  color: #a4f1ff;
+  font-weight: 700;
+  min-height: 44px;
+}
+.sl-library button,
+.sl-filters select,
+.sl-filters label {
+  color: white;
+  background: #ffffff0c;
+  border: 1px solid #c0eaff42;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  min-height: 46px;
+  min-width: 46px;
+  justify-content: center;
+}
+.sl-library button,
+.sl-filters select {
+  cursor: pointer;
+}
+.sl-library button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sl-library button:is(:hover, [aria-pressed='true']),
+.sl-open:hover {
+  color: #071b35;
+  background: #a7f4ff;
+}
+.sl-filters {
+  margin-bottom: 1.3rem;
+  flex-wrap: wrap;
+}
+.sl-filters label {
+  flex: 1 1 16rem;
+  justify-content: start;
+  padding: 0 0.9rem;
+  color: #b4defe;
+}
+.sl-filters input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  color: white;
+  outline: none;
+  font-size: 1rem;
+}
+.sl-filters input::placeholder {
+  color: #cad9ef;
+}
+.sl-filters select,
+.sl-filters button[aria-pressed] {
+  padding: 0 0.85rem;
+}
+.sl-filters option {
+  background: #102444;
+  color: white;
+}
+.sl-library :is(button, a, select):focus-visible,
+.sl-filters label:focus-within {
+  outline: 3px solid #91edff;
+  outline-offset: 2px;
+}
+.sl-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 1.25rem;
+}
+.sl-feature {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.6rem;
+  background: #03162c;
+  perspective: 900px;
+  min-width: 0;
+}
+.sl-frame {
+  position: relative;
+  min-height: clamp(24rem, 34vw, 29rem);
+  padding: 10rem 1.15rem 1.15rem;
+  display: flex;
+  align-items: end;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+  cursor: grab;
+}
+.sl-frame img,
+.sl-frame:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+}
+.sl-frame:before {
+  content: '';
+  background: linear-gradient(transparent 28%, #031735b5);
+  z-index: -1;
+}
+.sl-glass {
+  width: min(100%, 31rem);
+  padding: 1.3rem;
+  background: linear-gradient(116deg, #053869cf, #071733ca 58%, #56204bac);
+  border: 1px solid #d8f6ff80;
+  backdrop-filter: blur(20px) saturate(145%);
+  border-radius: 1.25rem;
+  box-shadow: inset 0 1px #ffffff26;
+}
+.sl-glass p {
+  font-size: 0.83rem;
+  color: #c7f5ff;
+  font-weight: 650;
+}
+.sl-glass h3 {
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.11;
+  margin: 0.65rem 0 1rem;
+  overflow-wrap: anywhere;
+}
+.sl-open {
+  background: white;
+  color: #071b35;
+  border-radius: 0.9rem;
+  width: fit-content;
+  font-size: 0.88rem;
+  font-weight: 750;
+  padding: 0.75rem 1rem;
+  min-height: 45px;
+}
+.sl-actions {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.sl-actions button {
+  background: #06152aca;
+  backdrop-filter: blur(16px);
+  border-radius: 50%;
+}
+.sl-browser {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.sl-controls > span {
+  margin-right: auto;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #b2eaff;
+}
+.sl-controls .sl-toggle {
+  display: none;
+}
+.sl-list {
+  height: 0;
+  min-height: 100%;
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #78dcff70 transparent;
+  padding-right: 0.35rem;
+}
+.sl-list button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 1rem;
+  padding: 0.88rem;
+  margin-bottom: 0.55rem;
+}
+.sl-list button[aria-current='true'] {
+  background: linear-gradient(115deg, #11669d99, #38438080);
+  border-color: #83eaffb0;
+  color: white;
+}
+.sl-list button > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  background: #ffffff16;
+  font-weight: 700;
+  font-size: 0.75rem;
+  border-radius: 0.8rem;
+}
+.sl-list strong {
+  display: block;
+  font-size: 0.91rem;
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+}
+.sl-list small {
+  display: block;
+  opacity: 0.85;
+  margin-top: 0.25rem;
+}
+.sl-list button:focus-visible {
+  outline-offset: -3px;
+}
+.sl-empty {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 2rem 0;
+}
+.sl-empty button,
+.sl-controls .sl-toggle {
+  padding: 0 0.8rem;
+}
+@media (max-width: 920px) {
+  .sl-layout {
+    grid-template-columns: 100%;
+    gap: 0.75rem;
+  }
+  .sl-controls .sl-toggle {
+    display: flex;
+  }
+  .sl-list {
+    display: none;
+    min-height: 0;
+    height: auto;
+    max-height: 17rem;
+  }
+  .sl-list[data-open='true'] {
+    display: block;
+  }
+  .sl-library header {
+    margin-bottom: 0.65rem;
+  }
+  .sl-library header p {
+    font-size: 0.84rem;
+  }
+  .sl-library header a {
+    font-size: 0.82rem;
+  }
+  .sl-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+  }
+  .sl-filters label {
+    grid-column: 1/-1;
+  }
+  .sl-filters select {
+    min-width: 0;
+    padding: 0 0.3rem;
+    font-size: 0.8rem;
+  }
+  .sl-filters button span {
+    display: none;
+  }
+  .sl-filters button[aria-pressed] {
+    padding: 0;
+  }
+  .sl-frame {
+    min-height: 20rem;
+    padding: 8rem 0.6rem 0.6rem;
+  }
+  .sl-glass {
+    padding: 1rem;
+  }
+  .sl-library {
+    border-radius: 1.45rem;
+  }
+}
+@media (max-width: 460px) {
+  .sl-filters:has(button[aria-label='Limpiar filtros']) {
+    grid-template-columns: 1fr 1fr 44px;
+  }
+  .sl-filters button[aria-label='Limpiar filtros'] {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .sl-filters:has(button[aria-label='Limpiar filtros']) label {
+    grid-column: 1/3;
+  }
+  .sl-filters input::placeholder {
+    font-size: 0.79rem;
+  }
+  .sl-controls {
+    gap: 0.35rem;
+  }
+  .sl-controls .sl-toggle {
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+  }
+  .sl-glass h3 {
+    font-size: 1.18rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sl-library button,
+  .sl-open {
+    transition:
+      background-color 0.22s,
+      color 0.22s,
+      transform 0.22s;
+  }
+  .sl-library button:active {
+    transform: scale(0.96);
+  }
+  .sl-frame img {
+    animation: sermon-focus 1s ease-out;
+  }
+  .sl-glass {
+    animation: sermon-in 0.48s ease-out;
+  }
+}
+@keyframes sermon-focus {
+  from {
+    transform: scale(1.055);
+  }
+}
+@keyframes sermon-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0.6;
+  }
+}

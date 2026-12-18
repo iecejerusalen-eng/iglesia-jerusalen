@@ -1,3 +1,8 @@
+## [1.14.84] - 2026-12-18
+
+### Mejorado
+- Últimas Prédicas incorpora búsqueda, filtros por predicador y formato, guardados locales, navegación táctil y una portada editorial creada con ImageGen.
+
 ## [1.14.83] - 2026-12-18
 
 ### Mejorado
