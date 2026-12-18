@@ -1,3 +1,8 @@
+## [1.14.78] - 2026-12-17
+
+### Mejorado
+- La invitación de Inicio muestra el interior del templo y ofrece accesos para preparar la visita y abrir la ubicación en Google Maps.
+
 ## [1.14.77] - 2026-12-17
 
 ### Mejorado
