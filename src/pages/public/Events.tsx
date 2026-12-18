@@ -1,3 +1,7 @@
+import {MiniMonth} from '../../features/events/components/MiniMonth';
+import {eventInfo,matchesEvent} from '../../features/events/utils/eventInfo';
+import {ecuadorDateKey} from '../../utils/dateInEcuador';
+import {parseLocalDate} from '../../features/events/utils/eventPresentation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays,
@@ -53,7 +57,10 @@ const Events = () => {
   const [events, setEvents] = useState<DbEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(()=>parseLocalDate(ecuadorDateKey()));
+  const [tag,setTag]=useState('');
+  const [dayKey,setDayKey]=useState('');
+  const tags=useMemo(()=>[...new Set(events.flatMap(e=>eventInfo(e).tags))].sort((a,b)=>a.localeCompare(b,'es')),[events]);
   const [view, setView] = useState<PublicView>('calendar');
   const [selectedEvent, setSelectedEvent] = useState<DbEvent | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -98,7 +105,7 @@ const Events = () => {
     if (!eventFromLink) return;
 
     const timeoutId = window.setTimeout(() => {
-      setSelectedEvent(eventFromLink);
+      setCurrentDate(parseLocalDate(eventFromLink.start_date));setSelectedEvent(eventFromLink);
       setSearchParams({}, { replace: true });
     }, 0);
 
@@ -125,13 +132,11 @@ const Events = () => {
         if (statusFilter === 'upcoming' && status === 'past') return false;
         if (statusFilter === 'past' && status !== 'past') return false;
 
-        if (!normalizedQuery) return true;
-        return [event.title, event.description, event.location_name, event.ministries?.name]
-          .filter((value): value is string => Boolean(value))
-          .some((value) => value.toLocaleLowerCase('es').includes(normalizedQuery));
+        if(tag&&!eventInfo(event).tags.includes(tag))return false;
+        return matchesEvent(event,normalizedQuery);
       })
       .sort(compareEventsChronologically);
-  }, [events, searchQuery, selectedMinistry, statusFilter]);
+  }, [events, searchQuery, selectedMinistry, statusFilter,tag]);
 
   const upcomingEvents = useMemo(
     () => events.filter((event) => getEventStatus(event) !== 'past').sort(compareEventsChronologically),
@@ -146,11 +151,11 @@ const Events = () => {
   });
 
   const changeMonth = (offset: number) => {
-    setCurrentDate((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+    setDayKey('');setCurrentDate((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
   };
 
   const resetFilters = () => {
-    setSearchQuery('');
+    setTag('');setDayKey('');setSearchQuery('');
     setSelectedMinistry('all');
     setStatusFilter('all');
   };
@@ -249,13 +254,13 @@ const Events = () => {
                   <label className="relative block">
                     <span className="sr-only">Buscar eventos</span>
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
-                    <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Buscar evento, lugar o ministerio" className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-slate-950" />
+                    <input value={searchQuery} onChange={(event) => {setSearchQuery(event.target.value);setDayKey('');setView('agenda')}} placeholder="Buscar evento, lugar o ministerio" className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-slate-950" />
                   </label>
-                  <select value={selectedMinistry} onChange={(event) => setSelectedMinistry(event.target.value)} aria-label="Filtrar por ministerio" className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-slate-950">
+                  <select value={selectedMinistry} onChange={(event) => {setSelectedMinistry(event.target.value);setDayKey('');setView('agenda')}} aria-label="Filtrar por ministerio" className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-slate-950">
                     <option value="all">Todos los ministerios</option>
                     {ministries.map((ministry) => <option key={ministry.id} value={ministry.id}>{ministry.name}</option>)}
                   </select>
-                  <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} aria-label="Filtrar por fecha" className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-slate-950">
+                  <select value={statusFilter} onChange={(event) => {setStatusFilter(event.target.value as StatusFilter);setDayKey('');setView('agenda')}} aria-label="Filtrar por fecha" className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-slate-950">
                     <option value="all">Todas las fechas</option>
                     <option value="upcoming">Próximas</option>
                     <option value="past">Finalizadas</option>
@@ -266,6 +271,10 @@ const Events = () => {
                 </div>
               </div>
 
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+              <select aria-label="Filtrar por etiqueta" className="min-h-11 max-w-full rounded-2xl border border-slate-400/40 bg-white px-4 dark:bg-slate-900" value={tag} onChange={e=>{setTag(e.target.value);setDayKey('');setView('agenda')}}><option value="">Todas las etiquetas</option>{tags.map(t=><option key={t}>{t}</option>)}</select>
+              <span role="status">{filteredEvents.length} actividades</span>
+              <button className="min-h-11 font-bold text-indigo-700 dark:text-cyan-200" onClick={resetFilters}>Limpiar filtros</button></div>
               {filteredEvents.length === 0 ? (
                 <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white p-12 text-center dark:border-white/15 dark:bg-slate-900">
                   <CalendarDays className="mx-auto text-slate-300 dark:text-slate-600" size={42} />
@@ -281,7 +290,7 @@ const Events = () => {
                 <div className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900">
                   <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-white/10">
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => setCurrentDate(new Date())} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5">Hoy</button>
+                      <button type="button" onClick={() => {setDayKey('');setCurrentDate(parseLocalDate(ecuadorDateKey()))}} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5">Hoy</button>
                       <button type="button" onClick={() => changeMonth(-1)} aria-label="Mes anterior" className="rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-white/5"><ChevronLeft size={19} /></button>
                       <button type="button" onClick={() => changeMonth(1)} aria-label="Mes siguiente" className="rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-white/5"><ChevronRight size={19} /></button>
                     </div>
@@ -297,7 +306,7 @@ const Events = () => {
                     {calendarDays.map((day) => {
                       const dayEvents = filteredEvents.filter((event) => eventOccursOnDate(event, day));
                       const isCurrentMonth = day.getMonth() === currentDate.getMonth();
-                      const isToday = getLocalDateKey(day) === getLocalDateKey(new Date());
+                      const isToday = getLocalDateKey(day) === ecuadorDateKey();
                       return (
                         <div key={getLocalDateKey(day)} className={`min-h-32 border-b border-r border-slate-100 p-2.5 dark:border-white/5 ${isCurrentMonth ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/60 text-slate-300 dark:bg-slate-950/50 dark:text-slate-600'}`}>
                           <div className="flex items-center justify-between">
@@ -319,8 +328,8 @@ const Events = () => {
                     })}
                   </div>
 
-                  <div className="space-y-3 p-4 md:hidden">
-                    {currentMonthEvents.length > 0 ? currentMonthEvents.map((event) => {
+                  <div className="space-y-3 p-4 md:hidden"><MiniMonth month={currentDate} events={currentMonthEvents} selected={dayKey} onSelect={setDayKey}/>{dayKey&&<button className="min-h-11 font-bold" onClick={()=>setDayKey('')}>Ver todo el mes</button>}
+                    {currentMonthEvents.length > 0 ? currentMonthEvents.filter(e=>!dayKey||eventOccursOnDate(e,parseLocalDate(dayKey))).map((event) => {
                       const badge = formatEventDayBadge(event.start_date);
                       return (
                         <button key={event.id} type="button" onClick={() => setSelectedEvent(event)} className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 p-3 text-left transition hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5">

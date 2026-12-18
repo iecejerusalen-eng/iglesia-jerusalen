@@ -1,3 +1,4 @@
+import {ecuadorDateKey} from '../../../utils/dateInEcuador';
 import type { Event as DbEvent } from '../../../types';
 
 export type EventStatus = 'today' | 'upcoming' | 'past';
@@ -64,12 +65,12 @@ export function formatEventDayBadge(date: string): { day: string; month: string;
 
 export function eventOccursOnDate(event: DbEvent, date: Date): boolean {
   const dateKey = getLocalDateKey(date);
-  return event.start_date <= dateKey && event.end_date >= dateKey;
+  return event.start_date <= dateKey && (event.end_date || event.start_date) >= dateKey;
 }
 
-export function getEventStatus(event: DbEvent, now = new Date()): EventStatus {
-  const today = getLocalDateKey(now);
-  if (event.start_date <= today && event.end_date >= today) return 'today';
+export function getEventStatus(event: DbEvent, now?:Date): EventStatus {
+  const today = now ? getLocalDateKey(now) : ecuadorDateKey();
+  if (event.start_date <= today && (event.end_date || event.start_date) >= today) return 'today';
   if (event.start_date > today) return 'upcoming';
   return 'past';
 }

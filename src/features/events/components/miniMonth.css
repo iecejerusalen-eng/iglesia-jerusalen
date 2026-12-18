@@ -1,0 +1,71 @@
+.ij-mini {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ij-mini span {
+  font-size: 0.74rem;
+  opacity: 0.78;
+  padding: 0.5rem 0;
+}
+.ij-mini button {
+  position: relative;
+  min-height: clamp(2rem, 3vw, 2.8rem);
+  border-radius: 0.8rem;
+  font-size: 0.9rem;
+}
+.ij-mini button:disabled {
+  opacity: 0.56;
+}
+.ij-mini button:enabled {
+  background: #368ada33;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 800;
+}
+.ij-mini button:enabled:after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  left: calc(50% - 2px);
+}
+.ij-mini button[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 1;
+}
+.ij-mini button:enabled:is(:hover, [aria-pressed='true']) {
+  background: #99ecff;
+  color: #071932;
+}
+.ij-mini button:focus-visible {
+  outline: 2px solid currentColor;
+}
+.ij-event-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+.ij-event-tags span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 2rem;
+  background: #3585f320;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ij-mini button {
+    transition:
+      background 0.25s,
+      transform 0.2s;
+  }
+  .ij-mini button:enabled:hover {
+    transform: translateY(-2px);
+  }
+}

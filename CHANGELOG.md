@@ -1,3 +1,8 @@
+## [1.14.85] - 2026-12-18
+
+### Mejorado
+- Próximos Eventos incorpora vistas, filtros, vista previa y exportación a calendarios.
+
 ## [1.14.84] - 2026-12-18
 
 ### Mejorado

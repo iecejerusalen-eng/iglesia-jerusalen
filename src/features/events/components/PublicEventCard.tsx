@@ -1,3 +1,5 @@
+import EventCover from './EventCover';
+import {eventInfo} from '../utils/eventInfo';
 import { CalendarDays, Clock3, MapPin, Repeat2 } from 'lucide-react';
 import type { Event as DbEvent } from '../../../types';
 import {
@@ -34,18 +36,11 @@ export default function PublicEventCard({ event, onSelect, featured = false }: P
       />
 
       <div className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800 ${featured ? 'min-h-64 md:min-h-full' : 'aspect-[16/9]'}`}>
-        {event.cover_image_url ? (
-          <img
-            src={event.cover_image_url}
-            alt=""
+        <EventCover
+            url={event.cover_image_url}
             loading="lazy"
             className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
           />
-        ) : (
-          <div className="flex h-full min-h-48 items-center justify-center bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.3),_transparent_45%),linear-gradient(135deg,#172554,#4338ca)]">
-            <span className="text-6xl drop-shadow-lg" aria-hidden="true">{event.emoji || '📅'}</span>
-          </div>
-        )}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
 
         <div className="absolute left-4 top-4 flex items-center gap-2">
@@ -76,9 +71,10 @@ export default function PublicEventCard({ event, onSelect, featured = false }: P
           {event.title}
         </h3>
 
-        {event.description && (
+        <div className="ij-event-tags">{eventInfo(event).tags.map(t=><span key={t}>{t}</span>)}</div>
+        {eventInfo(event).description && (
           <p className={`mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300 ${featured ? 'line-clamp-4' : 'line-clamp-2'}`}>
-            {event.description}
+            {eventInfo(event).description}
           </p>
         )}
 

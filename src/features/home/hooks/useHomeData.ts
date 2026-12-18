@@ -78,8 +78,7 @@ export const useHomeData = () => {
         .eq('is_public', true)
         .or(`start_date.gte.${todayStr},and(start_date.lt.${todayStr},end_date.gte.${todayStr})`)
         .order('start_date', { ascending: true })
-        .order('start_time', { ascending: true, nullsFirst: false })
-        .limit(3);
+        .order('start_time', { ascending: true, nullsFirst: false });
 
       if (error) throw error;
       return (data || []).map((event) => ({
