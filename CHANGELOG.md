@@ -1,3 +1,8 @@
+## [1.14.77] - 2026-12-17
+
+### Mejorado
+- El Viaje de la Fe estrena imágenes panorámicas, un panel de lectura translúcido y navegación por etapas más sencilla.
+
 ## [1.14.76] - 2026-12-17
 
 ### Mejorado
