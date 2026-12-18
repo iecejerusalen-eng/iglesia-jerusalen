@@ -1,3 +1,8 @@
+## [1.14.79] - 2026-12-17
+
+### Mejorado
+- Inicio presenta una tarjeta de visita compacta y una recreación con IA de la congregación basada en la foto del auditorio IJ-FOTO-INTERIOR.
+
 ## [1.14.78] - 2026-12-17
 
 ### Mejorado
