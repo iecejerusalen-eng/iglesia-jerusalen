@@ -1,3 +1,8 @@
+## [1.14.81] - 2026-12-17
+
+### Mejorado
+- Inicio reúne la invitación a dar y el acceso a diezmos y ofrendas en un panel compacto con una imagen de cristal creada con ImageGen.
+
 ## [1.14.80] - 2026-12-17
 
 ### Mejorado
