@@ -1,7 +1,7 @@
 ## [1.14.90] - 2026-12-18
 
 ### Mejorado
-- Misiones estrena un planeta interactivo con buscador, fichas de proyectos y países para orar. El panel permite añadir coordenadas públicas opcionales.
+- Misiones estrena un planeta interactivo con buscador, fichas de proyectos y países para orar. El panel permite añadir coordenadas públicas opcionales. Las pruebas cubren proyectos sin ubicación y puntos sobre el ecuador.
 
 ## [1.14.89] - 2026-12-18
 
