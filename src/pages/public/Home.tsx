@@ -71,7 +71,7 @@ const Home = () => {
             if (id === 'home_welcome') {
               return (
                 <div key={id} id={id} className="flex flex-col">
-                  <WelcomeSection sectionData={section} schedules={schedules} />
+                  <WelcomeSection sectionData={section} />
                   <DailyVerseSection />
                 </div>
               );

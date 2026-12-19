@@ -151,7 +151,7 @@
 }
 
 html:not(.dark) .ij-home #testimonials_section{color:#102d4c;background:#e6f5fd}
-html:not(.dark) #testimonials_section::before{background:linear-gradient(90deg,#d8f2ff22,#f2f9ff85)}
+html:not(.dark) #testimonials_section::before{background:none}
 html:not(.dark) .story-glass{background:linear-gradient(135deg,#f5fcfff2,#fffaf3e8);border-color:#fff;color:#102d4c}
 html:not(.dark) .story-glass h2{color:#102d4c}
 html:not(.dark) .story-glass h2 span{color:#0878a5}

@@ -1,3 +1,8 @@
+## [1.14.87] - 2026-12-18
+
+### Mejorado
+- Se ajustan el contraste del versículo, las imágenes de Inicio, la franja animada y el logo del pie de página según el tema.
+
 ## [1.14.86] - 2026-12-18
 
 ### Mejorado

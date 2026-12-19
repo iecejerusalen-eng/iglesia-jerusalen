@@ -176,3 +176,27 @@
 html:not(.dark) .daily-verse-panel{background:#f4fbfff0;color:#102d4c;border-color:#fff}
 html:not(.dark) .daily-verse-panel :is(.daily-verse-heading,.daily-verse-reference,.daily-verse-tool){background:#e5f4fc;color:#123e60;border-color:#a8ccdf}
 html:not(.dark) .daily-verse-panel :is(.daily-verse-quote,.daily-verse-message,.daily-verse-message a){color:#102d4c}
+html:not(.dark) .daily-verse-panel .daily-verse-personal {
+  color: #285777;
+}
+html:not(.dark) .daily-verse-panel .daily-verse-quote a {
+  color: #102d4c;
+}
+html:not(.dark) .daily-verse-panel .daily-verse-quote a:hover {
+  color: #07568a;
+}
+html:not(.dark) .daily-verse-panel .daily-verse-reference :is(a, button) {
+  color: #123e60;
+  background: #e5f4fc;
+  border-color: #a8ccdf;
+}
+html:not(.dark) .daily-verse-panel :is(.daily-verse-tool:hover:enabled, .daily-verse-reference a:hover, .daily-verse-reference button:hover) {
+  color: #102d4c;
+  background: #c9e9f8;
+}
+html:not(.dark) .daily-verse-panel :is(a, button):focus-visible {
+  outline-color: #07568a;
+}
+html:not(.dark) .daily-verse-panel .daily-verse-skeleton > span:not(.sr-only) {
+  background: #d6e7f0;
+}

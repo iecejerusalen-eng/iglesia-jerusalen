@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FooterBreadcrumb } from './FooterBreadcrumb';
 import logoHorizontal from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-horizontal.svg';
+import logoHorizontalClaro from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-horizontal-claro.svg';
 import { 
   Mail, Phone, MapPin, Heart, ShieldCheck, Scale,
   Users, GraduationCap, Gamepad2, ShoppingBag, Globe, Video,
@@ -106,7 +107,8 @@ const Footer = () => {
                 transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                 className="flex items-center gap-4"
               >
-                <img loading="eager" decoding="async" width="3961" height="738" src={logoHorizontal} alt="Iglesia Jerusalén — Posesión de Paz" className="block h-auto w-[15rem] max-w-full shrink-0 rounded-xl bg-[#0b1530] px-3 py-2 shadow-sm ring-1 ring-slate-900/10 transition-transform duration-300 group-hover:scale-[1.02] md:w-[18rem]" />
+                <img loading="eager" decoding="async" width="3961" height="738" src={logoHorizontalClaro} alt="Iglesia Jerusalén — Posesión de Paz" className="block h-auto w-[15rem] max-w-full dark:hidden md:w-[18rem]" />
+                <img loading="eager" decoding="async" width="3961" height="738" src={logoHorizontal} alt="Iglesia Jerusalén — Posesión de Paz" className="hidden h-auto w-[15rem] max-w-full dark:block md:w-[18rem]" />
               </motion.div>
             </Link>
             
