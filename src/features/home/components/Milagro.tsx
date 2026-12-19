@@ -197,6 +197,7 @@ export function Milagro() {
             <X size={18} />
           </button>
           <strong>Iglesia Jerusalén</strong>
+          {mapState === 'ready' && <span className="church-hint">Arrastra para explorar · Usa los controles para girar e inclinar</span>}
           <span className="milagro-status" role="status">
             {mapState === 'loading'
               ? 'Acercándonos a Milagro…'

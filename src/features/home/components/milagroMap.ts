@@ -108,6 +108,12 @@ export function mountMap(
     event.stopPropagation();
   }, { signal });
   let flight = 0;
+  let targetBearing = map.getBearing();
+  let targetPitch = map.getPitch();
+  map.on('moveend', () => {
+    targetBearing = map.getBearing();
+    targetPitch = map.getPitch();
+  });
   const offset = () => ({
     top: 0,
     left: 0,
@@ -192,6 +198,17 @@ export function mountMap(
         : action === 'left' || action === 'right'
           ? { bearing: map.getBearing() + (action === 'left' ? -35 : 35) }
           : { pitch: Math.min(69, Math.max(0, map.getPitch() + (action === 'up' ? 15 : -15))) };
-    map.easeTo({ ...target, duration: reduced ? 0 : action === 'home' ? 950 : 420 });
+    if (action === 'home') {
+      targetBearing = target.bearing ?? map.getBearing();
+      targetPitch = target.pitch ?? map.getPitch();
+    } else if (action === 'left' || action === 'right') {
+      targetBearing += action === 'left' ? -35 : 35;
+      target.bearing = targetBearing;
+    } else {
+      targetPitch = Math.min(69, Math.max(0, targetPitch + (action === 'up' ? 15 : -15)));
+      target.pitch = targetPitch;
+    }
+    map.easeTo({ ...target, duration: reduced ? 0 : action === 'home' ? 1100 : 600,
+      easing: t => 1 - Math.pow(1 - t, 3) });
   };
 }

@@ -526,3 +526,6 @@ En home_donations se elimina la tarjeta exterior y se reserva al menos 100svh. T
 
 ## 2026-12-19 — Iglesia 3D en el mapa
 El modelo existente se representa en el mapa con Three.js y MapLibre, con controles de cámara y gestos. La imagen de la fachada sirve de respaldo si falla la carga o se aleja el mapa. Se comprobó en Chromium móvil y escritorio con ambos temas, movimiento reducido, gestos, cambio de tema y fallo simulado del modelo.
+
+## 2026-12-19 — Mapa 3D 1.14.93
+Se suavizan y acumulan los movimientos de cámara, se añade una guía de uso y se respeta movimiento reducido. Se conservan controles nativos MapLibre y botones existentes.

@@ -1,3 +1,8 @@
+## [1.14.93] - 2026-12-19
+
+### Mejorado
+- Los controles del mapa 3D responden con movimientos más suaves y muestran una guía para explorar la iglesia.
+
 ## [1.14.92] - 2026-12-19
 
 ### Mejorado
