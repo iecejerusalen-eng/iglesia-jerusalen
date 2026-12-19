@@ -15,22 +15,22 @@ const journeySteps: Step[] = [
   {
     id: 'step-1', year: 'Visión', title: 'Nuestra Fe',
     description: 'Creemos en la Biblia como la Palabra infalible de Dios, y en el evangelio transformador de Jesucristo.',
-    icon: <BookOpen size={22} />, image: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&q=80&w=1680'
+    icon: <BookOpen size={22} />, image: '/images/cuadrangular/palabra-abierta.webp'
   },
   {
     id: 'step-2', year: 'Misión', title: 'Amar a Dios y al Prójimo',
     description: 'Buscamos adorar a Dios en espíritu y en verdad, mientras demostramos Su amor sirviendo a nuestra comunidad.',
-    icon: <Heart size={22} />, image: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&q=80&w=1680'
+    icon: <Heart size={22} />, image: '/images/cuadrangular/generosidad-cristal.webp'
   },
   {
     id: 'step-3', year: 'Comunidad', title: 'Un Cuerpo en Cristo',
     description: 'Fomentamos relaciones profundas, discipulado mutuo y apoyo genuino entre todos los miembros de la iglesia.',
-    icon: <Users size={22} />, image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1680'
+    icon: <Users size={22} />, image: '/images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro.webp'
   },
   {
     id: 'step-4', year: 'Alcance', title: 'Ir y Hacer Discípulos',
     description: 'Llevamos el mensaje de esperanza más allá de nuestras paredes, impactando nuestra ciudad y el mundo entero.',
-    icon: <Globe size={22} />, image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&q=80&w=1680'
+    icon: <Globe size={22} />, image: '/images/cuadrangular/fachada-iglesia-jerusalen-milagro.webp'
   }
 ];
 
@@ -70,12 +70,8 @@ export default function ChurchJourneySection() {
             if (Math.abs(dx) > Math.max(45, Math.abs(dy)*1.5)) move(dx < 0 ? 1 : -1);
           }}>
           <div className="voyage-view">
-            <img key={step.id} src={step.image}
-              srcSet={[640, 1024, 1680].map(width => step.image.replace('w=1680', 'w=' + width) + ' ' + width + 'w').join(', ')}
-              sizes="(max-width: 760px) 100vw, (max-width: 1440px) 90vw, 1240px"  alt="" loading="lazy" decoding="async"
-              onError={e=>{e.currentTarget.hidden=true;}} />
-            <small>Imagen ilustrativa</small>
-          </div>
+            <img key={step.id} src={step.image}              sizes="(max-width: 760px) 100vw, (max-width: 1440px) 90vw, 1240px"  alt="" loading="lazy" decoding="async"
+              onError={e=>{e.currentTarget.hidden=true;}} />          </div>
         </div>
         <div className="voyage-story">
           <div aria-live="polite" aria-atomic="true">

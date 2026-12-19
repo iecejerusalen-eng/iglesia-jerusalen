@@ -67,3 +67,8 @@
 }
 @keyframes journey-copy {from{opacity:.6;transform:translateY(5px)}}
 @keyframes journey-photo {from{opacity:.65;transform:scale(1.025)}}
+
+html:not(.dark) .voyage-story{background:#f3fbfff0;color:#102d4c;border-color:#fff}
+html:not(.dark) .voyage-page :is(h3,p,.voyage-label){color:#143d5a}
+html:not(.dark) .voyage-controls button:first-child{background:#e2f4fc;color:#123b5b;border-color:#a7c9dc}
+html:not(.dark) .voyage-controls button:last-child{background:#0d4773;color:white}
