@@ -1,3 +1,8 @@
+## [1.14.88] - 2026-12-18
+
+### Mejorado
+- Planifica tu visita estrena diseño adaptable, filtros de horarios, tarjetas de actividades y progreso del formulario.
+
 ## [1.14.87] - 2026-12-18
 
 ### Mejorado

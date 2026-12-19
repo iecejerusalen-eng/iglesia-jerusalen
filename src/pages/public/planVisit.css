@@ -1,0 +1,219 @@
+.visit-page {
+  --visit-ink: #102d4c;
+  --visit-muted: #3b5c75;
+  --visit-accent: #0776a2;
+  --visit-border: #bad5e3;
+  --visit-glass: #ffffffb8;
+  --visit-soft: #e5f3fb;
+  background: #f8fafb;
+  color: var(--visit-ink);
+}
+.dark .visit-page {
+  --visit-ink: #f4f9ff;
+  --visit-muted: #b9d2e9;
+  --visit-accent: #a3edff;
+  --visit-border: #477ca153;
+  --visit-glass: #112b43b8;
+  --visit-soft: #183b58;
+  background: #071326;
+}
+.visit-hero,
+.visit-planner {
+  background:
+    radial-gradient(ellipse at 10% 0%, #d9edff, transparent 62%),
+    radial-gradient(ellipse at 100% 100%, #fff3d9, transparent 55%), #f9fcff;
+  color: var(--visit-ink);
+}
+.dark .visit-hero,
+.dark .visit-planner {
+  background:
+    radial-gradient(ellipse at 0% 0%, #184e7a, transparent 65%),
+    radial-gradient(ellipse at 100% 100%, #133758, transparent 55%), #06142c;
+}
+.visit-hero-glow {
+  pointer-events: none;
+  background: radial-gradient(ellipse at 90% 0%, #79b5e235, transparent 50%);
+}
+.visit-muted {
+  color: var(--visit-muted);
+}
+.visit-accent {
+  color: var(--visit-accent);
+}
+.visit-title {
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.visit-pill,
+.visit-secondary,
+.visit-day-filters button {
+  background: var(--visit-glass);
+  border: 1px solid var(--visit-border);
+  color: var(--visit-ink);
+}
+.visit-secondary:hover,
+.visit-day-filters button:hover {
+  background: var(--visit-soft);
+}
+.visit-glass,
+.visit-photo,
+.visit-address {
+  background: var(--visit-glass);
+  border: 1px solid var(--visit-border);
+  box-shadow:
+    0 18px 48px -30px #123d6980,
+    inset 0 1px #ffffff28;
+  backdrop-filter: blur(18px);
+}
+.visit-photo {
+  background: linear-gradient(135deg, var(--visit-glass), var(--visit-soft));
+}
+.visit-photo img {
+  object-position: center 48%;
+}
+.visit-address {
+  background: linear-gradient(120deg, var(--visit-glass), var(--visit-soft));
+  color: var(--visit-ink);
+}
+.visit-address p:first-child {
+  color: var(--visit-accent);
+}
+.visit-step-number {
+  color: var(--visit-accent);
+}
+.visit-auditorium {
+  background: linear-gradient(120deg, var(--visit-soft), transparent 72%);
+}
+.visit-schedules {
+  background: radial-gradient(ellipse at 100% 0%, var(--visit-soft), transparent 70%);
+  border-block: 1px solid var(--visit-border);
+}
+.visit-day-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.visit-day-filters button {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.visit-day-filters button[aria-pressed='true'] {
+  background: #c6e9f8;
+  color: #102d4c;
+  border-color: #79badb;
+}
+.visit-event-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/8;
+  object-fit: cover;
+}
+.visit-event h3 {
+  margin-top: 0;
+}
+.visit-progress {
+  height: 6px;
+  background: var(--visit-soft);
+  overflow: hidden;
+  border-radius: 5px;
+}
+.visit-progress span {
+  display: block;
+  height: 100%;
+  background: #239ad3;
+  border-radius: 5px;
+  transition: width 0.3s;
+}
+.visit-planner > div > div:first-child > p:first-child,
+.visit-planner > div > div:first-child svg {
+  color: var(--visit-accent);
+}
+.visit-form {
+  min-width: 0;
+}
+.visit-form input {
+  min-width: 0;
+}
+.visit-form input[type='date'] {
+  color-scheme: light;
+}
+.dark .visit-form input[type='date'] {
+  color-scheme: dark;
+}
+.visit-page :is(button, a):focus-visible {
+  outline: 3px solid #1875ae;
+  outline-offset: 3px;
+}
+.dark .visit-page :is(button, a):focus-visible {
+  outline-color: #a3edff;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .visit-glass,
+  .visit-photo img,
+  .visit-event-image {
+    transition:
+      transform 0.35s ease,
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .visit-step:hover,
+  .visit-schedule-card:hover,
+  .visit-event:hover {
+    transform: translateY(-4px);
+    border-color: #60afd1;
+    box-shadow: 0 20px 40px -24px #2473a288;
+  }
+  .visit-photo:hover img,
+  .visit-event:hover img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 640px) {
+  .visit-hero > div:last-child {
+    gap: 1.6rem;
+    padding-top: 2.25rem;
+    padding-bottom: 2rem;
+  }
+  .visit-title {
+    font-size: clamp(2.6rem, 11vw, 3.5rem);
+  }
+  .visit-photo .visit-address {
+    padding: 0.75rem;
+    inset-inline: 1rem;
+    bottom: 1rem;
+  }
+  .visit-steps {
+    gap: 0.65rem;
+  }
+  .visit-step {
+    padding: 1rem;
+  }
+  .visit-day-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+  }
+  .visit-day-filters button {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visit-page *,
+  .visit-page *::before,
+  .visit-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html:not(.dark) .visit-page :is(.text-amber-600,.text-amber-500) {color:#885614}
+html:not(.dark) .visit-page .visit-muted svg {color:#98681b}
+html:not(.dark) .visit-page .text-slate-400 {color:#526b81}
+.visit-hero .visit-secondary {min-height:48px}
+.visit-hero .visit-photo {overflow:hidden}
+.visit-event .visit-event-image {min-height:9rem}
+.visit-form :is(input,button) {min-height:44px}
+.visit-schedule-card {align-self:start}
