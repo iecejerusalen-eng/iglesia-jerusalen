@@ -145,3 +145,16 @@ html:not(.dark) .community-stats__intro{background:linear-gradient(120deg,#f4fbf
 html:not(.dark) .ij-home .community-stats #community-stats-heading{color:#102d4c}
 html:not(.dark) #community-stats-heading span{color:#0878a5}
 html:not(.dark) .community-stats__link{background:#0d4773;color:white}
+@media(min-width:851px) {
+  .community-stats__header img {
+    inset:0 0 0 auto;
+    width:74%;
+    object-position:70% center;
+    mask-image:linear-gradient(90deg,transparent,black 33%);
+  }
+  .community-stats__header{background:#081831}
+}
+html:not(.dark) .community-stats__header{background:linear-gradient(120deg,#eaf7ff,#fffaf0)}
+@media(max-width:850px){
+  html:not(.dark) .community-stats__header::before{background:linear-gradient(transparent 36%,#eaf7ff 72%)}
+}
