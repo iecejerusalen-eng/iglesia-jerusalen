@@ -6,7 +6,6 @@ import {
   assemble,
   readGallery,
   useGallerySources,
-  type Album,
   type Photo,
   type Settings,
 } from '../../home/gallery/albums';

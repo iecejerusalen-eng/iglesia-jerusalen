@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { GlobalErrorBoundary } from '../../../components/common/ErrorBoundary';
@@ -14,7 +15,7 @@ function rememberVisit() {
 
 const ChurchStage = lazy(() => import('./ChurchStage3D'));
 
-export function ChurchWelcome3D() {
+export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | null }) {
   const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia(MOBILE_VIEWPORT_QUERY).matches);
   const [phase, setPhase] = useState<Phase>('hidden');
   const [unavailable, setUnavailable] = useState(false);
@@ -110,7 +111,12 @@ export function ChurchWelcome3D() {
     <img className="church-welcome__fallback" src="/images/church-welcome-fallback.webp" alt="Fachada de Iglesia Jerusalén" />
   );
 
-  if (isMobileViewport) return null;
+  const mobileAction = isMobileViewport && mobileHost && createPortal(
+    <button ref={replayRef} type="button" onClick={start} aria-haspopup="dialog"
+      className="mx-auto flex min-h-11 items-center gap-2 rounded-full border border-blue-200 bg-white/90 px-5 text-sm font-bold text-blue-900 shadow-sm dark:border-blue-300/30 dark:bg-slate-900 dark:text-blue-100">
+      <Maximize2 size={16} aria-hidden="true" /> Ver la iglesia en 3D
+    </button>, mobileHost
+  );
 
   return (
     <>
@@ -156,7 +162,8 @@ export function ChurchWelcome3D() {
       )}
         </div>
       )}
-      {!overlay && (
+      {!overlay && mobileAction}
+      {!overlay && !isMobileViewport && (
         <button ref={replayRef} className="church-welcome__replay" type="button" onClick={start} aria-label="Volver a ver la bienvenida 3D">
           Ver bienvenida 3D
         </button>

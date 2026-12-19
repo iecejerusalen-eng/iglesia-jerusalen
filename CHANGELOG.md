@@ -1,3 +1,8 @@
+## [1.14.94] - 2026-12-19
+
+### Mejorado
+- La iglesia en 3D tiene más detalles en la bienvenida y el mapa. Desde el celular puedes abrir el modelo junto a la información de visita.
+
 ## [1.14.93] - 2026-12-19
 
 ### Mejorado

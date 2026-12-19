@@ -19,18 +19,24 @@ test('mobile visit cards remain inside their container', async ({ page }) => {
     expect(child!.x).toBeGreaterThanOrEqual(box!.x - 1);
     expect(child!.x + child!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
   }
+  const welcome = page.getByRole('button', { name: 'Ver la iglesia en 3D' });
+  await expect(welcome).toBeVisible();
+  await welcome.click();
+  await expect(page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(welcome).toBeFocused();
   await expect(page.getByRole('button', { name: 'Volver a ver la bienvenida 3D' })).toHaveCount(0);
 });
 
-test('the animated ribbon can be paused and resumed', async ({ page }) => {
+test('the animated ribbon pauses on focus and resumes on blur', async ({ page }) => {
   await page.goto('/');
-  const region = page.getByRole('region', { name: 'Horarios de reuniones' });
-  const pause = region.getByRole('button', { name: 'Pausar animación' });
-  await expect(pause).toBeVisible();
-  await pause.click();
-  await expect(region.locator('.home-marquee')).toHaveAttribute('data-paused', 'true');
-  await region.getByRole('button', { name: 'Reanudar animación' }).click();
-  await expect(region.locator('.home-marquee')).toHaveAttribute('data-paused', 'false');
+  const region = page.getByRole('region', { name: /Fe que inspira/i });
+  const track = region.locator('.home-marquee-track');
+  await region.focus();
+  await expect(track).toHaveCSS('animation-play-state', 'paused');
+  await page.mouse.move(0, 0);
+  await region.blur();
+  await expect(track).toHaveCSS('animation-play-state', 'running');
 });
 
 test('custom pointer follows the mouse and preserves native editing cursors', async ({ page }) => {

@@ -1,3 +1,7 @@
+## 19-dic-2026 — Maqueta compartida en Inicio
+
+La bienvenida y el mapa de Milagro cargan el mismo GLB Draco de 1.286.424 bytes. En móvil, la apertura voluntaria queda bajo los accesos de visita. La vista exterior no incluye un recorrido interior. Fuente local en Proyecto_SketchUp_Integral_2026-10-18, maestro 06_Blender y ficha de mediciones. Los muebles de oficina, las cotas secundarias y la distribución de aulas son aproximaciones.
+
 ## 05-dic-2026 — Componentes reutilizables en páginas públicas
 
 Se integraron adaptaciones locales con licencia MIT de Magic UI, copiadas de `D:\COMPONENTES\PROVEEDORES\MAGIC-UI` tras actualizar su índice. Se reutilizan en Inicio, Prédicas, Agenda, Programas, Ministerios, Nosotros, Contacto y Visita; los formularios solo celebran un envío confirmado. Las tarjetas mantienen enlaces semánticos, y la agenda/calendario conserva sus filtros y estados. Se respetan `prefers-reduced-motion`, contenido dinámico de Supabase y estilos existentes. La versión de lanzamiento 1.14.62, asignada después de que main avanzara a 1.14.61; su entrada se preparó como borrador sincronizado en las tablas `changelog_versiones` y `changelog_cambios`. Fuente: colección local D:\COMPONENTES, índice actualizado y notas de implementación, 2026-12-05.

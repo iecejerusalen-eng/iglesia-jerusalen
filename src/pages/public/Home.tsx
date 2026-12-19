@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useHomeData } from '../../features/home/hooks/useHomeData';
 import '../../features/home/components/homeEditorial.css';
@@ -23,6 +23,7 @@ import { CommunityGallery } from '../../features/home/gallery/CommunityGallery';
 import type { PageSection } from '../../features/home/types';
 
 const Home = () => {
+  const [mobileWelcome, setMobileWelcome] = useState<HTMLDivElement | null>(null);
   const {
     sections,
     schedules,
@@ -50,7 +51,7 @@ const Home = () => {
 
   return (
     <>
-      <ChurchWelcome3D />
+      <ChurchWelcome3D mobileHost={mobileWelcome} />
       <div id="inicio" className="ij-home relative isolate min-h-screen space-y-20 overflow-hidden bg-slate-50 pb-24 transition-colors dark:bg-slate-950 md:space-y-24">
         <HomeAtmosphere />
         <AnniversaryHomeBanner />
@@ -64,6 +65,7 @@ const Home = () => {
                 <div key={id} id={id} className="flex flex-col">
                   <HeroSection sectionData={section} />
                   <HomeVisitQuickAccess schedules={schedules} loading={loadingSchedules} error={schedulesError} />
+                  <div ref={setMobileWelcome} className="empty:hidden md:hidden" />
                   <BentoGridSection latestSermon={sermons[0]} nextEvent={events[0]} />
                 </div>
               );
