@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import type { COBEOptions } from 'cobe';
 import {
   ArrowRight, BookOpen, Church, Compass, Database, Globe2,
   Languages, Map as MapIcon, MapPin, RefreshCw, Users,
@@ -11,7 +10,6 @@ import type { Mission } from '../../types';
 import { AnimeStaggerGrid } from '../../components/animations/AnimeWrappers';
 import { fetchJoshuaProject, formatMissionNumber } from '../../features/missions/joshuaProject';
 import type { JoshuaRecord } from '../../features/missions/types';
-import { useThemeStore } from '../../store/useThemeStore';
 import PremiumMissionsHero from './components/PremiumMissionsHero';
 
 const explorationLinks = [
@@ -48,7 +46,7 @@ const MissionCard = ({ mission }: { mission: Mission }) => {
       <div className="p-6">
         <p className="flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300"><MapPin size={13} /> {mission.location || mission.city || 'Ubicación por confirmar'}</p>
         <h3 className="mt-3 font-serif text-2xl font-black text-slate-900 dark:text-white">{mission.title}</h3>
-        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mission.description || 'El equipo de misiones actualizará pronto la descripción de este proyecto.'}</p>
+        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mission.description || 'El equipo de misiones actualizará pronto la descripción de este proyecto.'}</p>
         {progress != null && (
           <div className="mt-5">
             <div className="mb-2 flex justify-between text-[11px] font-bold text-slate-500"><span>Financiamiento registrado</span><span>{progress}%</span></div>
@@ -64,57 +62,28 @@ export default function Missions() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [missionsError, setMissionsError] = useState<string | null>(null);
   const [dailyPeople, setDailyPeople] = useState<JoshuaRecord | null>(null);
-  const [joshuaError, setJoshuaError] = useState<string | null>(null);
+  const [dailyLoading, setDailyLoading] = useState(true);
   const [loading, setLoading] = useState(true);
-  const theme = useThemeStore((state) => state.theme);
-  const globeIsDark = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
   useEffect(() => {
     if (!window.location.hash) window.scrollTo(0, 0);
     const load = async () => {
       setLoading(true);
-      const [missionsResult, dailyResult] = await Promise.allSettled([
-        supabase.from('missions').select('id, title, description, location, goal_amount, current_amount, image_url, status, scope, country_code, region, city, is_published, metadata, start_date, end_date, created_at, updated_at').eq('is_published', true).order('created_at', { ascending: false }),
-        fetchJoshuaProject({ resource: 'daily', limit: 1 }),
-      ]);
-
-      if (missionsResult.status === 'fulfilled' && !missionsResult.value.error) {
-        setMissions((missionsResult.value.data || []) as Mission[]);
-      } else {
-        const message = missionsResult.status === 'rejected' ? String(missionsResult.reason) : missionsResult.value.error?.message;
-        console.error('No se pudieron cargar los proyectos misioneros:', message);
-        setMissionsError('Los proyectos institucionales no están disponibles en este momento.');
-      }
-
-      if (dailyResult.status === 'fulfilled') {
-        setDailyPeople(dailyResult.value.records[0] || null);
-      } else {
-        console.warn('No se pudo cargar Joshua Project:', dailyResult.reason);
-        setJoshuaError(dailyResult.reason instanceof Error ? dailyResult.reason.message : 'La fuente internacional no está disponible.');
-      }
+      const {data,error} = await supabase.from('missions')
+        .select('id, title, description, location, goal_amount, current_amount, image_url, status, scope, country_code, region, city, is_published, metadata, start_date, end_date, created_at, updated_at')
+        .eq('is_published', true).order('created_at', { ascending: false });
+      if(error) setMissionsError('Los proyectos de la iglesia no están disponibles en este momento.');
+      else setMissions((data || []) as Mission[]);
       setLoading(false);
     };
     void load();
+    void fetchJoshuaProject({resource:'daily',limit:1})
+      .then(result=>setDailyPeople(result.records[0] || null))
+      .catch(()=>setDailyPeople(null))
+      .finally(()=>setDailyLoading(false));
   }, []);
 
   const activeMissions = missions.filter((mission) => mission.status === 'active');
   const countries = new Set(missions.map((mission) => mission.country_code).filter(Boolean)).size;
-  const markers = useMemo(() => missions.flatMap((mission) => {
-    const latitude = mission.metadata?.latitude;
-    const longitude = mission.metadata?.longitude;
-    return typeof latitude === 'number' && typeof longitude === 'number'
-      ? [{ location: [latitude, longitude] as [number, number], size: 0.055 }]
-      : [];
-  }), [missions]);
-  const globeConfig = useMemo<COBEOptions>(() => ({
-    width: 720, height: 720, onRender: () => {}, devicePixelRatio: 1.2,
-    phi: 0.5, theta: 0.2, dark: globeIsDark ? 1 : 0.15, diffuse: globeIsDark ? 1.1 : 0.8, mapSamples: 7000,
-    mapBrightness: globeIsDark ? 2.2 : 1.6,
-    baseColor: globeIsDark ? [0.04, 0.09, 0.18] : [0.38, 0.53, 0.72],
-    markerColor: globeIsDark ? [0.96, 0.65, 0.15] : [0.78, 0.36, 0.04],
-    glowColor: globeIsDark ? [0.08, 0.18, 0.32] : [0.62, 0.76, 1], markers,
-  }), [globeIsDark, markers]);
-
   return (
     <>
       <Helmet>
@@ -126,18 +95,11 @@ export default function Missions() {
 
         <div className="px-4 pt-8 md:px-8 md:pt-12">
           <div className="mx-auto max-w-7xl">
-            <PremiumMissionsHero
-              globeConfig={globeConfig}
-              missionCount={missions.length}
-              activeMissionCount={activeMissions.length}
-              countryCount={countries}
-              markerCount={markers.length}
-              loading={loading}
-            />
+            <PremiumMissionsHero missions={missions} loading={loading} error={missionsError} />
           </div>
         </div>
 
-        <section className="relative z-10 mx-auto -mt-5 max-w-6xl px-4 md:px-8">
+        {missions.length>0 && <section className="relative z-10 mx-auto mt-5 max-w-6xl px-4 md:px-8">
           <div className="grid grid-cols-2 gap-3 rounded-[2rem] border border-white/70 bg-white/75 p-4 shadow-xl backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/75 md:grid-cols-4">
             {[
               ['Proyectos activos', loading ? '—' : String(activeMissions.length)],
@@ -146,9 +108,9 @@ export default function Missions() {
               ['Fuente internacional', 'Joshua Project'],
             ].map(([label, value]) => <div key={label} className="rounded-2xl border border-slate-100 bg-white/60 p-4 dark:border-white/5 dark:bg-slate-950/40"><p className="text-xl font-black text-slate-950 dark:text-white md:text-2xl">{value}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p></div>)}
           </div>
-        </section>
+        </section>}
 
-        <section id="missions_fields" className="mx-auto mt-20 max-w-7xl px-4 md:px-8 scroll-mt-28">
+        <section id="missions_fields" className="mx-auto mt-12 max-w-7xl px-4 md:px-8 scroll-mt-28">
           <div className="mb-8 max-w-2xl"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-600">Centro misionero</p><h2 className="mt-3 font-serif text-4xl font-black text-slate-950 dark:text-white">Explora desde lo cercano hasta lo global</h2></div>
           <AnimeStaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {explorationLinks.map(({ to, label, description, icon: Icon, tone }) => (
@@ -171,17 +133,17 @@ export default function Missions() {
                 <div className="rounded-2xl bg-white/5 p-4"><p className="text-2xl font-black">{dailyPeople.evangelicalPercent == null ? 'No disponible' : `${dailyPeople.evangelicalPercent}%`}</p><p className="text-[10px] uppercase tracking-wider text-slate-400">Evangélicos estimados</p></div>
               </div>
               <Link to="/misiones/pueblos" className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-amber-300">Ver contexto y orar <ArrowRight size={15} /></Link>
-            </> : <div className="mt-5 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-5"><p className="font-bold">Fuente internacional pendiente</p><p className="mt-2 text-sm text-slate-300">{joshuaError || 'No se recibió un registro válido.'}</p></div>}
+            </> : <div className="mt-5 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-5"><p className="font-bold">Oración por las misiones</p><p className="mt-2 text-sm text-slate-300">{dailyLoading ? 'Cargando…' : 'Elige un país en el planeta para orar por su comunidad.'}</p></div>}
           </div>
           <div>
-            <div className="mb-5 flex items-end justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-emerald-600">Nuestra iglesia</p><h2 className="mt-2 font-serif text-3xl font-black text-slate-950 dark:text-white">Proyectos publicados</h2></div><Link to="/misiones/local" className="text-xs font-extrabold text-amber-700">Ver todos</Link></div>
-            {missionsError ? <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">{missionsError}</div> : missions.length ? <div className="grid gap-5 sm:grid-cols-2">{missions.slice(0, 2).map(mission => <MissionCard key={mission.id} mission={mission} />)}</div> : <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-white/15 dark:bg-slate-900/50"><RefreshCw className="mx-auto text-slate-300" /><h3 className="mt-4 font-serif text-xl font-black text-slate-900 dark:text-white">Aún no hay proyectos publicados</h3><p className="mt-2 text-sm text-slate-500">La administración puede publicar el primer proyecto sin inventar cifras ni ubicaciones.</p></div>}
+            <div className="mb-5 flex items-end justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-emerald-600">Nuestra iglesia</p><h2 className="mt-2 font-serif text-3xl font-black text-slate-950 dark:text-white">Proyectos publicados</h2></div><a href="#missions_hero" className="text-xs font-extrabold text-sky-800 dark:text-sky-200">Ver planeta</a></div>
+            {loading ? <p role="status">Cargando proyectos…</p> : missionsError ? <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">{missionsError}</div> : missions.length ? <div className="grid gap-5 sm:grid-cols-2">{missions.map(mission => <MissionCard key={mission.id} mission={mission} />)}</div> : <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-white/15 dark:bg-slate-900/50"><RefreshCw className="mx-auto text-slate-300" /><h3 className="mt-4 font-serif text-xl font-black text-slate-900 dark:text-white">Aún no hay proyectos publicados</h3><p className="mt-2 text-sm text-slate-500">Mientras tanto, explora los países para orar en el planeta.</p></div>}
           </div>
         </section>
 
         <section id="missions_guide" className="mx-auto mt-16 max-w-7xl px-4 md:px-8 scroll-mt-28">
           <div className="rounded-[2rem] border border-slate-200 bg-white/70 p-6 text-sm leading-relaxed text-slate-600 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-300">
-            <div className="flex items-start gap-3"><BookOpen className="mt-0.5 shrink-0 text-amber-600" size={19} /><div><p className="font-bold text-slate-900 dark:text-white">Cómo interpretar estos datos</p><p className="mt-1">Las poblaciones, porcentajes y escalas son estimaciones para oración, enseñanza e investigación. No deben usarse como localización operativa ni sustituir la verificación con líderes locales.</p><p className="mt-3 text-xs">Datos proporcionados por <a href="https://joshuaproject.net" target="_blank" rel="noreferrer" className="font-extrabold text-amber-700 underline">Joshua Project</a>. Acceso: agosto de 2026.</p></div></div>
+            <div className="flex items-start gap-3"><BookOpen className="mt-0.5 shrink-0 text-amber-600" size={19} /><div><p className="font-bold text-slate-900 dark:text-white">Cómo interpretar estos datos</p><p className="mt-1">Las poblaciones, porcentajes y escalas son estimaciones para oración, enseñanza e investigación. No deben usarse como localización operativa ni sustituir la verificación con líderes locales.</p><p className="mt-3 text-xs">Datos proporcionados por <a href="https://joshuaproject.net" target="_blank" rel="noreferrer" className="font-extrabold text-amber-700 underline">Joshua Project</a>. Ubicaciones de países según Natural Earth. Los puntos de oración no indican proyectos de la iglesia.</p></div></div>
           </div>
         </section>
       </div>

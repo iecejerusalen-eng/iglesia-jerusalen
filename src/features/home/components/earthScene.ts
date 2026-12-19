@@ -1,14 +1,21 @@
 import * as T from 'three';
 import { CHURCH_LOCATION } from '../../../components/map/churchLocation';
 
-const { lat, lng } = CHURCH_LOCATION.coords;
+const { lng } = CHURCH_LOCATION.coords;
 const rad = Math.PI / 180;
 const home = -(90 + lng) * rad;
-const pin = new T.Vector3(1, 0, 0)
-  .applyAxisAngle(new T.Vector3(0, 0, 1), lat * rad)
-  .applyAxisAngle(new T.Vector3(0, 1, 0), lng * rad);
+export type EarthPoint = { lat: number; lng: number };
+const position = ({ lat, lng }: EarthPoint) =>
+  new T.Vector3(1, 0, 0)
+    .applyAxisAngle(new T.Vector3(0, 0, 1), lat * rad)
+    .applyAxisAngle(new T.Vector3(0, 1, 0), lng * rad);
 
-export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement, signal: AbortSignal) {
+export async function earthScene(
+  canvas: HTMLCanvasElement,
+  marker: HTMLElement,
+  signal: AbortSignal,
+  atlas = false,
+) {
   const loader = new T.TextureLoader();
   const [day, night, clouds, lunar] = await Promise.all(
     ['earth_daymap', 'earth_nightmap', 'earth_clouds', 'moon'].map((name) =>
@@ -77,6 +84,8 @@ export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement,
     idleUntil = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const point = new T.Vector3();
+  let pins = atlas ? [] : [{ el: marker, vector: position(CHURCH_LOCATION.coords) }];
+  let destination: EarthPoint = CHURCH_LOCATION.coords;
   function draw(now: number) {
     frame = 0;
     if (!visible || document.hidden || signal.aborted) return;
@@ -88,11 +97,14 @@ export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement,
       yaw += dt * 0.044;
     }
     const ease = motion.matches ? 1 : 1 - Math.exp(-dt * 4);
-    const target = focused ? 1.82 : 0.82;
+    const target = focused ? (atlas ? 1.14 : 1.82) : 0.82;
+    const angle = -(90 + destination.lng) * rad;
+    const turn = Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw));
+    const pitch = destination.lat * rad - tilt;
     scale += (target - scale) * ease;
     if (focused) {
-      yaw += Math.atan2(Math.sin(home - yaw), Math.cos(home - yaw)) * ease;
-      tilt += (lat * rad - tilt) * ease;
+      yaw += turn * ease;
+      tilt += pitch * ease;
     }
     earth.rotation.set(tilt, yaw, 0);
     earth.scale.setScalar(scale);
@@ -101,11 +113,20 @@ export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement,
     moon.rotation.y = time * 0.04;
     surface.uniforms.drift.value = time * 0.0015;
     renderer.render(scene, camera);
-    point.copy(pin).applyMatrix4(earth.matrixWorld);
-    marker.hidden = point.z < 0;
-    marker.style.left = 50 + 50 * point.x + '%';
-    marker.style.top = 50 - 50 * point.y + '%';
-    if (moving || Math.abs(scale - target) > 0.0001) wake();
+    for (const { el, vector } of pins) {
+      point.copy(vector).applyMatrix4(earth.matrixWorld);
+      el.hidden = point.z < 0 || Math.abs(point.x) > 0.94 || Math.abs(point.y) > 0.94;
+      if (!el.hidden) {
+        el.style.left = 50 + 50 * point.x + '%';
+        el.style.top = 50 - 50 * point.y + '%';
+      }
+    }
+    if (
+      moving ||
+      Math.abs(scale - target) > 0.0001 ||
+      (focused && Math.abs(turn) + Math.abs(pitch) > 0.0001)
+    )
+      wake();
   }
   function wake() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -130,8 +151,8 @@ export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement,
     hover = false;
     wake();
   };
-  marker.addEventListener('pointerenter', hold, opts);
-  marker.addEventListener('pointerleave', release, opts);
+  marker.addEventListener(atlas ? 'pointerover' : 'pointerenter', hold, opts);
+  marker.addEventListener(atlas ? 'pointerout' : 'pointerleave', release, opts);
   marker.addEventListener('focus', hold, opts);
   marker.addEventListener('blur', release, opts);
   canvas.addEventListener(
@@ -178,6 +199,12 @@ export async function earthScene(canvas: HTMLCanvasElement, marker: HTMLElement,
     { once: true },
   );
   return {
+    plot(entries: { el: HTMLElement; coords: EarthPoint }[], focus?: EarthPoint) {
+      pins = entries.map(({ el, coords }) => ({ el, vector: position(coords) }));
+      if (focus) destination = focus;
+      hover = false;
+      wake();
+    },
     update(show: boolean, zoom: boolean, stop: boolean) {
       visible = show;
       focused = zoom;

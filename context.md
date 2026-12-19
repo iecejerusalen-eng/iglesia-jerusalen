@@ -517,3 +517,6 @@ La página /visita reutiliza la fotografía de fachada y del auditorio, incorpor
 
 ## 2026-12-18 — Inicio · Milagro
 DonationsSection usa Three.js bajo demanda con iluminación, giro, pausa, marcador proyectado desde CHURCH_LOCATION, ficha y enlace a Google Maps. El globo de puntos Magic UI/COBE se mantiene en Misiones. StatsSection reutiliza generosidad-cristal.webp. Mapas de Solar System Scope CC BY 4.0 y vista estática propia, con procedencia en public/images/milagro/creditos.txt. Verificación local en Chrome a 390 y 1440 px en claro y oscuro, movimiento reducido y alternativa sin WebGL.
+
+## 2026-12-18 — Misiones · 1.14.90
+El visor reutiliza earthScene de Inicio. Distingue proyectos publicados, sede y doce países para orar con puntos geográficos de Natural Earth y estimaciones de Joshua Project verificadas por ISO2. Sin coordenadas públicas se mantiene el proyecto en la lista. El administrador guarda latitude y longitude en metadata. Se consultaron Magic UI Globe, Kokonut UI Search y shadcn input-group. Se conservan Three.js y controles nativos. En la función joshua-project v3 se añadieron los dos dominios públicos de la iglesia a los orígenes permitidos, conservando la lógica remota. Pruebas en Chromium a 390 y 1440 px en ambos temas y proyectos simulados a 360 px.
