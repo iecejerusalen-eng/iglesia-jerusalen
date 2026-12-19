@@ -30,7 +30,7 @@
   padding: clamp(1.2rem, 2.3vw, 2rem);
   border-radius: 1.5rem;
   border: 1px solid #a8dfff73;
-  background: linear-gradient(125deg, #268ce853, #14376970 53%, #cb3a813d);
+  background: linear-gradient(125deg, #268ce853, #14376970 53%, #1665a23d);
   backdrop-filter: blur(22px) saturate(140%);
   box-shadow: inset 0 1px 1px #ffffff45, 0 18px 40px #000b2229;
   overflow-wrap: anywhere;
@@ -95,3 +95,9 @@
   .home-donations__content > p {font-size: .9rem}
   .home-donations__button {width: 100%; padding-inline: .45rem; font-size: .82rem; gap: .4rem}
 }
+
+html:not(.dark) .home-donations__panel{color:#102d4c}
+html:not(.dark) .home-donations__content{background:linear-gradient(120deg,#f2fbfff2,#fffaf3eb);color:#102d4c;border-color:#ffffff}
+html:not(.dark) .home-donations__panel :is(h2,em,.home-donations__eyebrow,.visit-invitation__place){color:#104c74}
+html:not(.dark) .home-donations__panel :is(.home-donations__button,.visit-invitation__actions a:first-child){background:#0d4773;color:white}
+html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74}

@@ -5,7 +5,7 @@
   border-radius: 2rem;
   background:
     radial-gradient(ellipse at 15% 0%, #164881, transparent 55%),
-    radial-gradient(ellipse at 97% 110%, #55204e, transparent 48%), #061329;
+    radial-gradient(ellipse at 97% 110%, #164571, transparent 48%), #061329;
   color: white;
   box-shadow: 0 25px 60px -36px #071738aa;
 }
@@ -121,7 +121,7 @@
   padding: 0.85rem;
   border-radius: 1.6rem;
   overflow: hidden;
-  background: linear-gradient(140deg, #1476ab, #30153d);
+  background: linear-gradient(140deg, #1476ab, #103a62);
   border: 1px solid #ffffff38;
 }
 .cg-card > img,
@@ -154,7 +154,7 @@
   width: 100%;
   padding: 1rem;
   border-radius: 1.1rem;
-  background: linear-gradient(120deg, #092f54cf, #08122cb8, #421943b8);
+  background: linear-gradient(120deg, #092f54cf, #08122cb8, #164571b8);
 }
 .cg-glass strong,
 .cg-glass > span {
@@ -427,3 +427,13 @@
     font-size: 0.82rem;
   }
 }
+
+html:not(.dark) .cg{background:radial-gradient(ellipse at 0 0,#dcefff,transparent 55%),radial-gradient(ellipse at 100% 100%,#fff5de,transparent 45%),#f8fcff;color:#102d4c;border:1px solid #b4d1e2}
+html:not(.dark) .ij-home #home_gallery .cg h2{color:#102d4c}
+html:not(.dark) .cg header p{color:#34536c}
+html:not(.dark) .cg header>span{color:#07568a}
+html:not(.dark) .cg :is(.cg-tools button,.cg-more){background:#ffffffcf;border-color:#afcedf;color:#153c58}
+html:not(.dark) .cg .cg-tabs [aria-selected=true]{background:#c7ecfb;color:#102d4c}
+html:not(.dark) .cg-glass{background:#f6fbfff0;color:#102d4c;border-color:white}
+html:not(.dark) .cg-glass>span{color:#34536c}
+html:not(.dark) .cg-glass b{color:#07568a}

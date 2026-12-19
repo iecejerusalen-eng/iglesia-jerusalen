@@ -70,3 +70,11 @@
   .ij-welcome small {top:.75rem}
   .ij-welcome .ij-cover {object-position:center 30%}
 }
+html:not(.dark) .ij-welcome{background:#eaf7fd;color:#102d4c}
+html:not(.dark) .ij-welcome::before{background:linear-gradient(90deg,#eef9fff7 18%,#eef9ffde 42%,transparent 83%),linear-gradient(0deg,#eef9ffcc,transparent 40%)}
+html:not(.dark) .ij-welcome #hero-title{color:#102d4c}
+html:not(.dark) .ij-welcome #hero-title em,html:not(.dark) .ij-place{color:#075c91}
+html:not(.dark) .ij-description{color:#274b66}
+html:not(.dark) .ij-actions a{background:#fffdf5e8;color:#123c5a;border-color:#8cb6ce}
+html:not(.dark) .ij-actions a:first-child{background:#0d4773;color:white}
+@media(max-width:768px){html:not(.dark) .ij-welcome::before{background:linear-gradient(0deg,#edf9fff7 15%,#edf9ffca 58%,#edf9ff38)}}

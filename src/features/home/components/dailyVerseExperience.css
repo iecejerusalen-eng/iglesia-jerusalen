@@ -172,3 +172,7 @@
   .daily-verse-landscape { object-position: 55% center; }
   .daily-verse-panel::before { background: radial-gradient(ellipse at 50% 0%, #e9dbc629, transparent 75%); }
 }
+
+html:not(.dark) .daily-verse-panel{background:#f4fbfff0;color:#102d4c;border-color:#fff}
+html:not(.dark) .daily-verse-panel :is(.daily-verse-heading,.daily-verse-reference,.daily-verse-tool){background:#e5f4fc;color:#123e60;border-color:#a8ccdf}
+html:not(.dark) .daily-verse-panel :is(.daily-verse-quote,.daily-verse-message,.daily-verse-message a){color:#102d4c}

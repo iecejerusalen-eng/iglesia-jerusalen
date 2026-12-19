@@ -1,3 +1,8 @@
+## [1.14.86] - 2026-12-18
+
+### Mejorado
+- Inicio adapta sus secciones al tema claro y renueva imágenes y degradados.
+
 ## [1.14.85] - 2026-12-18
 
 ### Mejorado

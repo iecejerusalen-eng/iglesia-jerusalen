@@ -159,8 +159,8 @@ const Home = () => {
       </div>
       
       <section id="testimonials_section" aria-labelledby="testimonials-title">
-        <img src="/images/cuadrangular/historias-conversacion.webp" width="1774" height="887"
-          loading="lazy" decoding="async" alt="Dos mujeres sonríen mientras conversan" />
+        <img src="/images/cuadrangular/palabra-abierta.webp" width="1774" height="887"
+          loading="lazy" decoding="async" alt="Biblia abierta" />
         <div className="story-glass">
           <p>Historias de comunidad</p>
           <h2 id="testimonials-title">Cada historia <span>importa</span></h2>

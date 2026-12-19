@@ -38,7 +38,6 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
           <a href="#schedules"><Clock3 size={17} aria-hidden="true" /> Ver horarios</a>
         </div>
       </div>
-      {imageSource === fachadaImage && <small>Visualización de la fachada</small>}
     </section>
   );
 };

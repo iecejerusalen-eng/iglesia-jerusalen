@@ -26,7 +26,7 @@ export const StatsSection = ({ stats, isLoading = false }: StatsProps) => {
     <section aria-labelledby="community-stats-heading" className="community-stats">
       <div ref={panel} className="community-stats__panel" data-visible={visible}>
         <header className="community-stats__header">
-          <img src="/images/cuadrangular/familia-en-la-fe.webp" alt="Tres generaciones comparten un abrazo y sonríen"
+          <img src="/images/cuadrangular/generosidad-cristal.webp" alt="Corazón de cristal sostenido entre las manos"
             width="1921" height="819" loading="lazy" decoding="async" />
           <div className="community-stats__intro">
             <p><Heart size={16} aria-hidden="true" /> Una familia en la fe</p>

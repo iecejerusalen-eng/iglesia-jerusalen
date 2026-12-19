@@ -27,7 +27,7 @@
   position:absolute;
   inset:0;
   z-index:-1;
-  background:linear-gradient(25deg,#001d57b0,transparent 54%,#971e690f);
+  background:linear-gradient(25deg,#001d57b0,transparent 54%,#1464a00f);
 }
 .visit-invitation__glass {
   display:grid;
@@ -42,7 +42,7 @@
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .visit-invitation__glass {
-    background:linear-gradient(125deg,#0055a989,#061833bd 48%,#45164391);
+    background:linear-gradient(125deg,#0055a989,#061833bd 48%,#16467391);
     -webkit-backdrop-filter:blur(22px) saturate(145%);
     backdrop-filter:blur(22px) saturate(145%);
   }
@@ -95,7 +95,7 @@
 @media(max-width:520px) {
   .visit-invitation {padding:.6rem;min-height:26rem}
   .visit-invitation>img {top:-16%;height:82%;object-position:84% top}
-  .visit-invitation::before {background:linear-gradient(transparent 48%,#09285a 68%,#15102d)}
+  .visit-invitation::before {background:linear-gradient(transparent 48%,#09285a 68%,#102a4a)}
   .visit-invitation__glass {justify-self:center}
 }
 @media(max-width:365px) {
@@ -106,3 +106,9 @@
   .visit-invitation__actions svg {transition:transform .25s ease-out}
   .visit-invitation__actions a:is(:hover,:focus-visible) svg {transform:translate(2px,-2px)}
 }
+
+html:not(.dark) .visit-invitation{color:#102d4c}
+html:not(.dark) .visit-invitation__glass{background:linear-gradient(120deg,#f2fbfff2,#fffaf3eb);color:#102d4c;border-color:#ffffff}
+html:not(.dark) .visit-invitation :is(h2,em,.home-donations__eyebrow,.visit-invitation__place){color:#104c74}
+html:not(.dark) .visit-invitation :is(.home-donations__button,.visit-invitation__actions a:first-child){background:#0d4773;color:white}
+html:not(.dark) .visit-invitation__actions a:last-child {color:#174d70;text-decoration-color:#174d70}

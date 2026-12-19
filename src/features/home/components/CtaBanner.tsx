@@ -6,9 +6,9 @@ import './visitInvitation.css';
 export const CtaBanner = () => (
   <section className="visit-invitation" id="primera-visita" aria-labelledby="visit-invitation-title">
     <img
-      src="/images/cuadrangular/domingo-congregacion-ia.webp"
+      src="/images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro.webp"
       width="1923" height="818" loading="lazy" decoding="async"
-      alt="Congregación de pie durante la alabanza en el auditorio"
+      alt="Auditorio de Iglesia Jerusalén"
     />
     <div className="visit-invitation__glass">
       <div>

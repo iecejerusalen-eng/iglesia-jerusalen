@@ -4,7 +4,7 @@
   scroll-margin-top: 6rem;
   background:
     radial-gradient(ellipse at 0 0, #18558a, transparent 58%),
-    radial-gradient(ellipse at 96% 110%, #54204b, transparent 52%), #06142d;
+    radial-gradient(ellipse at 96% 110%, #123e67, transparent 52%), #06142d;
   color: white;
   padding: clamp(1rem, 3vw, 2.5rem);
   border-radius: 2rem;
@@ -186,7 +186,7 @@
   height: 6.5rem;
   border-radius: 0.9rem;
   overflow: hidden;
-  background: linear-gradient(125deg, #0b68aa, #5e275a);
+  background: linear-gradient(125deg, #0b68aa, #125082);
 }
 .ha-image img {
   width: 100%;
@@ -402,3 +402,14 @@
   text-transform: uppercase;
 }
 .ha .ha-mode-1 button.ha-card {display:block !important; padding:0;flex-direction:column;align-items:stretch}
+
+/* Tema claro */
+html:not(.dark) .ha {background:radial-gradient(ellipse at 0 0,#dcefff,transparent 55%),radial-gradient(ellipse at 100% 100%,#fff5da,transparent 46%),radial-gradient(ellipse at 90% 0,#f9eaf1,transparent 35%),#f7fbff;color:#102d4c;border:1px solid #aacbe0;}
+html:not(.dark) .ij-home #events #home-events-title {color:#102d4c}
+html:not(.dark) .ha :is(header p,.ha-status,.ha-text>span,.ha-tools label,.ha input,.ha select) {color:#34536c}
+html:not(.dark) .ha :is(.ha-kicker,header a,.ha-nav button,.ha-more,.ha-status button,.ha-none button,.ha-text small,.ha-card>svg) {color:#07568a}
+html:not(.dark) .ha :is(.ha-modes,label,select,.ha-month,.ha-card){background:#ffffffb5;border-color:#a9c9dd;color:#143854}
+html:not(.dark) .ha input::placeholder {color:#607a90}
+html:not(.dark) .ha option {background:white;color:#102d4c}
+html:not(.dark) .ha .ha-selected {background:#c7ecfb}
+html:not(.dark) .ha .ha-image>span {color:#c4f4ff}

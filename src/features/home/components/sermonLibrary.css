@@ -8,7 +8,7 @@
   padding: clamp(1rem, 3vw, 2.5rem);
   background:
     radial-gradient(ellipse at 28% -20%, #124779, transparent 56%),
-    radial-gradient(ellipse at 100% 110%, #43183f, transparent 48%), #06142c;
+    radial-gradient(ellipse at 100% 110%, #11395f, transparent 48%), #06142c;
   color: white;
   box-shadow: 0 22px 48px -30px #001133aa;
 }
@@ -156,7 +156,7 @@
 .sl-glass {
   width: min(100%, 31rem);
   padding: 1.3rem;
-  background: linear-gradient(116deg, #053869cf, #071733ca 58%, #56204bac);
+  background: linear-gradient(116deg, #053869cf, #071733ca 58%, #154a78ac);
   border: 1px solid #d8f6ff80;
   backdrop-filter: blur(20px) saturate(145%);
   border-radius: 1.25rem;
@@ -378,3 +378,15 @@
     opacity: 0.6;
   }
 }
+
+html:not(.dark) .sl-library {background:radial-gradient(ellipse at 10% 0,#e1f3ff,transparent 56%),radial-gradient(ellipse at 100% 100%,#fff5de,transparent 45%),#f9fcff;color:#102d4c;border:1px solid #b9d5e5}
+html:not(.dark) .ij-home #sermons #home-sermons-title {color:#102d4c}
+html:not(.dark) .sl-library :is(header p,.sl-filters input,.sl-filters label,.sl-controls>span){color:#34536c}
+html:not(.dark) .sl-library :is(.sl-label,header a){color:#07568a}
+html:not(.dark) .sl-library :is(button,.sl-filters select,.sl-filters label){color:#123854;background:#ffffffc7;border-color:#b4d2e1}
+html:not(.dark) .sl-filters input::placeholder{color:#607a90}
+html:not(.dark) .sl-filters option{background:white;color:#102d4c}
+html:not(.dark) .sl-list button[aria-current=true]{background:#c8eafb;color:#102d4c}
+html:not(.dark) .sl-glass{background:#f4fbfff0;color:#102d4c;border-color:#fff}
+html:not(.dark) .sl-glass p{color:#195478}
+html:not(.dark) .sl-actions button{background:#e9f7fff0;color:#123854}
