@@ -2,6 +2,7 @@ import { ArrowUpRight, HandHeart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BlockRenderer from '../../../components/public/BlockRenderer';
 import type { PageSection } from '../types';
+import { Milagro } from './Milagro';
 import './donationsSection.css';
 
 interface DonationsSectionProps {
@@ -14,8 +15,7 @@ export const DonationsSection = ({ sectionData }: DonationsSectionProps) => {
   return (
     <section className="home-donations" aria-labelledby="home-donations-title">
       <div className="home-donations__panel">
-        <img src="/images/cuadrangular/generosidad-cristal.webp" width="1921" height="819"
-          loading="lazy" decoding="async" alt="Un corazón de cristal entre dos manos" />
+        <Milagro />
         <div className="home-donations__content">
           <div className="home-donations__eyebrow">
             <HandHeart size={19} aria-hidden="true" />

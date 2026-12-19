@@ -1,0 +1,4 @@
+Tierra y Luna · Iglesia Jerusalén
+Texturas originales de Solar System Scope, https://www.solarsystemscope.com/textures/
+Licencia Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Mapas de día, noche, nubes y Luna redimensionados y convertidos a WebP. Vista estática renderizada en Three.js con iluminación y composición propias.

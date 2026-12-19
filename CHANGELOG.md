@@ -1,3 +1,8 @@
+## [1.14.89] - 2026-12-18
+
+### Mejorado
+- Apoya la Obra de Dios incorpora una Tierra interactiva con acceso a la ubicación de la iglesia en Milagro. Cada vida cuenta recupera el corazón de cristal.
+
 ## [1.14.88] - 2026-12-18
 
 ### Mejorado

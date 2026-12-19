@@ -514,3 +514,6 @@ Verificación local: 98 archivos/384 pruebas unitarias y 54 pruebas Chromium apr
 
 ## 2026-12-18 — Planifica tu visita
 La página /visita reutiliza la fotografía de fachada y del auditorio, incorpora superficies de cristal con temas claro/oscuro, filtros por día, portadas de eventos y progreso del formulario. Se mantienen las consultas y el envío existentes. Se revisaron Magic UI Bento Grid (catálogo local MIT) y shadcn Accordion como patrones; se conserva React y Framer Motion sin dependencias nuevas. Verificación local 390 y 1440 px en ambos temas, filtro, validación previa, selección de necesidades, retorno al paso anterior y preguntas frecuentes. No se enviaron avisos reales en las pruebas.
+
+## 2026-12-18 — Inicio · Milagro
+DonationsSection usa Three.js bajo demanda con iluminación, giro, pausa, marcador proyectado desde CHURCH_LOCATION, ficha y enlace a Google Maps. El globo de puntos Magic UI/COBE se mantiene en Misiones. StatsSection reutiliza generosidad-cristal.webp. Mapas de Solar System Scope CC BY 4.0 y vista estática propia, con procedencia en public/images/milagro/creditos.txt. Verificación local en Chrome a 390 y 1440 px en claro y oscuro, movimiento reducido y alternativa sin WebGL.
