@@ -520,3 +520,6 @@ DonationsSection usa Three.js bajo demanda con iluminación, giro, pausa, marcad
 
 ## 2026-12-18 — Misiones · 1.14.90
 El visor reutiliza earthScene de Inicio. Distingue proyectos publicados, sede y doce países para orar con puntos geográficos de Natural Earth y estimaciones de Joshua Project verificadas por ISO2. Sin coordenadas públicas se mantiene el proyecto en la lista. El administrador guarda latitude y longitude en metadata. Se consultaron Magic UI Globe, Kokonut UI Search y shadcn input-group. Se conservan Three.js y controles nativos. En la función joshua-project v3 se añadieron los dos dominios públicos de la iglesia a los orígenes permitidos, conservando la lógica remota. Pruebas en Chromium a 390 y 1440 px en ambos temas y proyectos simulados a 360 px.
+
+## 2026-12-18 — Inicio · 1.14.91
+En home_donations se elimina la tarjeta exterior y se reserva al menos 100svh. Three.js anima Sol y Luna. Milagro monta MapLibre GL 6.16.0 (BSD-3-Clause) y OpenFreeMap bajo demanda, conserva la dirección ante fallos y respeta movimiento reducido. Se reutiliza la foto de fachada de /visita (public/images/cuadrangular/fachada-iglesia-jerusalen-milagro.webp). Coordenadas de CHURCH_LOCATION. La cobertura de edificios depende de OpenStreetMap. Pruebas Chromium móvil y escritorio en ambos temas, incluida caída simulada del mapa.

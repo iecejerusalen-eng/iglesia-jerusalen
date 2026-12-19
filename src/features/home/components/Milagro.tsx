@@ -4,6 +4,8 @@ import { CHURCH_LOCATION as church } from '../../../components/map/churchLocatio
 import type { earthScene } from './earthScene';
 
 export function Milagro() {
+  const street = useRef<HTMLDivElement>(null);
+  const [mapState, setMapState] = useState<'idle' | 'loading' | 'ready' | 'failed' | 'returning'>('idle');
   const canvas = useRef<HTMLCanvasElement>(null);
   const pin = useRef<HTMLButtonElement>(null);
   const locate = useRef<HTMLButtonElement>(null);
@@ -11,7 +13,8 @@ export function Milagro() {
   const scene = useRef<Awaited<ReturnType<typeof earthScene>>>(undefined);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const focused = mapState !== 'idle';
+  const zoom = focused && mapState !== 'returning';
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -53,20 +56,50 @@ export function Milagro() {
     };
   }, []);
   useEffect(() => {
-    scene.current?.update(visible, focused, paused);
-  }, [visible, ready, focused, paused]);
+    scene.current?.update(visible, zoom, paused);
+  }, [visible, ready, zoom, paused]);
   useEffect(() => {
     if (focused) close.current?.focus({ preventScroll: true });
   }, [focused]);
+  useEffect(() => {
+    if (!focused) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    function fail() {
+      if (signal.aborted) return;
+      controller.abort();
+      setMapState('failed');
+    }
+    import('./milagroMap')
+      .then(({ mountMap }) => {
+        if (!signal.aborted) mountMap(street.current!, signal, () => setMapState('ready'), fail);
+      })
+      .catch(fail);
+    return () => controller.abort();
+  }, [focused]);
+  useEffect(() => {
+    if (mapState !== 'returning') return;
+    const timer = window.setTimeout(() => {
+      setMapState('idle');
+      requestAnimationFrame(() => locate.current?.focus({ preventScroll: true }));
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [mapState]);
   function dismiss() {
-    setFocused(false);
+    if (mapState === 'ready' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setMapState('returning');
+      return;
+    }
+    setMapState('idle');
     requestAnimationFrame(() => locate.current?.focus({ preventScroll: true }));
   }
   return (
     <div
       className="milagro"
       data-ready={ready}
-      data-zoom={focused}
+      data-zoom={zoom}
+      data-map={mapState}
+      data-paused={paused}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && focused) dismiss();
       }}
@@ -89,13 +122,19 @@ export function Milagro() {
           disabled={focused}
           className="milagro__pin"
           aria-label="Acercar a Iglesia Jerusalén en Milagro"
-          onClick={() => setFocused(true)}
+          onClick={() => setMapState('loading')}
         >
           <MapPin size={24} />
         </button>
       </div>
+      <div
+        className="milagro-street"
+        ref={street}
+        inert={mapState !== 'ready'}
+        aria-label="Mapa de Iglesia Jerusalén en Milagro"
+      />
       <div className="milagro__tools" hidden={focused}>
-        <button type="button" ref={locate} onClick={() => setFocused(true)}>
+        <button type="button" ref={locate} onClick={() => setMapState('loading')}>
           <MapPin size={17} /> Milagro, Ecuador
         </button>
         {ready && (
@@ -115,6 +154,13 @@ export function Milagro() {
             <X size={18} />
           </button>
           <strong>Iglesia Jerusalén</strong>
+          <span className="milagro-status" role="status">
+            {mapState === 'loading'
+              ? 'Acercándonos a Milagro…'
+              : mapState === 'failed'
+                ? 'Mapa no disponible. Abre la ruta en Google Maps.'
+                : ''}
+          </span>
           <p>{church.address}</p>
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${church.coords.lat},${church.coords.lng}`}

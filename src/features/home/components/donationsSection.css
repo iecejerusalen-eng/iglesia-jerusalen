@@ -1,30 +1,19 @@
-.home-donations {
-  width: min(100%, 90rem);
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
+.home-donations {width:100%}
 .home-donations__panel {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: center;
-  min-height: clamp(31rem, 48vw, 43rem);
-  padding: clamp(1.25rem, 3.2vw, 3rem);
-  overflow: hidden;
-  border-radius: 2rem;
-  background: radial-gradient(ellipse at 66% 54%,#104881 0%,#07234b 30%,#020d24 62%,#020a19);
-  color: white;
+  align-items:center;
+  min-height:max(40rem,100svh);
+  overflow:hidden;
+  background:radial-gradient(ellipse at 70% 48%,#115a9e 0%,#092c58 29%,#03132d 58%,#010918 85%);
+  color:#edf7ff;
 }
-
 .home-donations__content {
-  width: min(48%, 29rem);
-  padding: clamp(1.2rem, 2.3vw, 2rem);
-  border-radius: 1.5rem;
-  border: 1px solid #a8dfff73;
-  background: linear-gradient(125deg, #268ce853, #14376970 53%, #1665a23d);
-  backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: inset 0 1px 1px #ffffff45, 0 18px 40px #000b2229;
-  overflow-wrap: anywhere;
+  width:min(37%,36rem);
+  margin-left:max(6vw,calc(50vw - 52rem));
+  padding-block:5rem;
+  overflow-wrap:anywhere;
 }
 .home-donations__eyebrow {
   display: flex;
@@ -38,13 +27,14 @@
 }
 .ij-home .home-donations #home-donations-title {
   margin: 1rem 0;
-  font-size: clamp(2rem, 3.65vw, 3.25rem);
+  font-size: clamp(2.6rem, 5.1vw, 5.4rem);
   font-weight: 800;
   color: white;
-  line-height: 1.03;
+  background:linear-gradient(140deg,#fff 25%,#9fe5ff 90%);background-clip:text;-webkit-text-fill-color:transparent;
+  line-height: .99;
   letter-spacing: -.045em;
 }
-.home-donations__content > p {line-height: 1.55; text-wrap: pretty}
+.home-donations__content > p {font-size:clamp(1rem,1.27vw,1.25rem);line-height: 1.6; text-wrap: pretty;max-width:40ch}
 .home-donations__blocks {margin-top: 1rem}
 .home-donations__button {
   display: inline-flex;
@@ -52,7 +42,7 @@
   justify-content: center;
   gap: .75rem;
   min-height: 48px;
-  margin-top: 1.4rem;
+  margin-top: 1.65rem;box-shadow:0 8px 32px #53cbff26;
   padding: .75rem 1rem;
   border-radius: 1rem;
   color: #071b39;
@@ -67,26 +57,13 @@
   .home-donations__button svg {transition: transform .25s ease}
   .home-donations__button:is(:hover,:focus-visible) svg {transform: translate(2px,-2px)}
 }
-@media (max-width: 760px) {
-  .home-donations {width: 92%; padding: 0}
-  .home-donations__panel {
-    padding: min(94vw, 28rem) .65rem .65rem;
-    border-radius: 1.5rem;
-    justify-items: center;
-  }
-
-  .home-donations__content {width: min(100%, 30rem); padding: 1rem; border-radius: 1.1rem}
-  .home-donations__eyebrow {font-size: .6rem; letter-spacing: .08em}
-  .home-donations__content > p {font-size: .9rem}
-  .home-donations__button {width: 100%; padding-inline: .45rem; font-size: .82rem; gap: .4rem}
+html:not(.dark) .home-donations__panel{
+  background:linear-gradient(90deg,#fafcff 0%,#e7f5ff 30%,transparent 60%),radial-gradient(ellipse at 72% 45%,#096293,#062652 43%,#112b49);
+  color:#123453;
 }
-
-html:not(.dark) .home-donations__panel{color:#102d4c}
-html:not(.dark) .home-donations__content{background:linear-gradient(120deg,#f2fbfff2,#fffaf3eb);color:#102d4c;border-color:#ffffff}
-html:not(.dark) .home-donations__panel :is(h2,em,.home-donations__eyebrow,.visit-invitation__place){color:#104c74}
-html:not(.dark) .home-donations__panel :is(.home-donations__button,.visit-invitation__actions a:first-child){background:#0d4773;color:white}
-html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74}
-
+html:not(.dark) .home-donations__eyebrow{color:#075580}
+html:not(.dark) .home-donations__button{background:#0d4773;color:white}
+html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74;background-image:linear-gradient(145deg,#092849 28%,#0677a5)}
 .home-donations__panel::before {
   content:""; position:absolute; inset:0; z-index:-1;
   background:radial-gradient(1px 1px at 15% 31%,#ffffffba,transparent),
@@ -102,24 +79,24 @@ html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74}
   position:relative; width:min(100cqw,100cqh); aspect-ratio:1;
   background:radial-gradient(circle at 50% 48%,#092c59 40%,#2176cb80 57%,transparent 69%);
 }
-.milagro__orbit::before {
+.atlas-globe .milagro__orbit::before,.milagro[data-ready=false] .milagro__orbit::before {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(circle at 20% 18%,#fff 0 1%,#fff6cd 1.6%,#ffc17491 3%,#f68e3744 8%,transparent 17%);
 }
-.milagro canvas {position:absolute; inset:0; width:100%; height:100%; mask:radial-gradient(circle closest-side,black 87%,transparent 100%) center / 148% 148% no-repeat;touch-action:pan-y; cursor:grab}
-.milagro canvas:active {cursor:grabbing}
-.milagro[data-ready=false] canvas {background:url(/images/milagro/poster.webp) center/contain no-repeat;cursor:auto}
-.milagro[data-zoom=true] canvas {cursor:auto;mask-size:100% 100%}
+.milagro__orbit > canvas {position:absolute; inset:0; width:100%; height:100%; mask:radial-gradient(circle closest-side,black 87%,transparent 100%) center / 148% 148% no-repeat;touch-action:pan-y; cursor:grab}
+.milagro__orbit > canvas:active {cursor:grabbing}
+.milagro[data-ready=false] .milagro__orbit > canvas {background:url(/images/milagro/poster.webp) center/contain no-repeat;cursor:auto}
+.milagro[data-zoom=true] .milagro__orbit > canvas {cursor:auto;mask-size:100% 100%}
 @media(prefers-reduced-motion:no-preference) {
-  .milagro canvas {transition:mask-size .3s .5s}
-  .milagro[data-zoom=true] canvas {transition:mask-size .12s}
+  .milagro__orbit > canvas {transition:mask-size .3s .5s}
+  .milagro[data-zoom=true] .milagro__orbit > canvas {transition:mask-size .12s}
 }
-.milagro button,.milagro__place {
+.milagro :where(.milagro__tools,.milagro__orbit,.milagro__place) button,.milagro__place {
   background:#051932ce; color:#fff; border:1px solid #cbeaff52;
   box-shadow:0 5px 22px #010d2277,inset 0 1px #ffffff21; backdrop-filter:blur(18px);
 }
-.milagro button {display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px; min-width:44px; border-radius:2rem; font-size:.85rem; font-weight:650}
-.milagro button:hover {background:#114672}
+.milagro :where(.milagro__tools,.milagro__orbit,.milagro__place) button {display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px; min-width:44px; border-radius:2rem; font-size:.85rem; font-weight:650}
+.milagro :where(.milagro__tools,.milagro__orbit,.milagro__place) button:hover {background:#114672}
 .milagro :focus-visible {outline:3px solid #ffdb78;outline-offset:-3px}
 .milagro .milagro__pin {
   position:absolute; left:60.6%; top:53.7%; transform:translate(-50%,-50%);
@@ -152,5 +129,66 @@ html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74}
 @media(prefers-reduced-motion:reduce){.milagro .milagro__pause{display:none}}
 .milagro[data-zoom=true] .milagro__pin svg {display:none}
 .milagro__place .milagro__credit {float:right;font-size:.73rem;color:#dfedff;font-weight:500;text-decoration:underline}
-.milagro[data-ready=false][data-zoom=true] canvas {transform-origin:60.6% 53.7%;transform:translate(-10.6%,-18%) scale(1.7)}
+.milagro[data-ready=false][data-zoom=true] .milagro__orbit > canvas {transform-origin:60.6% 53.7%;transform:translate(-10.6%,-18%) scale(1.7)}
 .milagro[data-ready=false][data-zoom=true] .milagro__pin {left:50%;top:35.7%}
+.home-donations .milagro {width:57%}
+.home-donations .milagro__orbit {width:min(99cqw,96cqh);translate:0 -2%}
+.home-donations .milagro__place {bottom:max(2.25rem,6%);width:min(91%,25rem)}
+.home-donations .milagro__tools {bottom:max(1.25rem,4%)}
+.milagro-status:not(:empty) {display:block;font-size:.77rem;color:#a6dbff;margin-top:.25rem}
+.milagro-street {
+  position:absolute;inset:0;opacity:0;visibility:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 23%);
+  background:#0d223b;
+}
+.milagro[data-map=ready] .milagro-street {opacity:1;visibility:visible}
+.milagro[data-map=ready] .milagro__orbit {opacity:0;pointer-events:none}
+.milagro-street .maplibregl-ctrl-top-right {right:clamp(1rem,5vw,5rem);top:12%}
+.milagro-street .maplibregl-ctrl-bottom-right {right:1rem}
+.milagro-street .maplibregl-ctrl-group button {width:42px;height:42px}
+.church-beacon {
+  width:20px;height:20px;border:3px solid #fff;background:#ffac14;border-radius:50%;
+  box-shadow:0 0 0 9px #ffb52f55,0 2px 8px #0b1d39;
+}
+.church-beacon::before {
+  content:'Iglesia Jerusalén';position:absolute;left:50%;bottom:calc(100% + 13px);
+  transform:translateX(-50%);padding:.38rem .8rem;background:#062549eb;
+  font:700 13px/1.5 system-ui;color:white;border-radius:1rem;white-space:nowrap
+}
+@media(prefers-reduced-motion:no-preference){
+  .milagro-street {transition:opacity .85s ease}
+  .home-donations .milagro__orbit {transition:opacity .85s ease,scale 1.1s ease}
+  .home-donations .milagro[data-map=ready] .milagro__orbit {scale:1.65}
+  .home-donations .milagro[data-ready=true][data-zoom=false] .milagro__pin::after,.church-beacon::after {
+    content:"";position:absolute;inset:-3px;border:1px solid #ffdc78;border-radius:50%;animation:church-pulse 2.8s ease-out infinite;pointer-events:none
+  }
+  .home-donations .milagro[data-paused=true] .milagro__pin::after {animation-play-state:paused}
+  @keyframes church-pulse {from{transform:scale(1);opacity:.85}to{transform:scale(2.2);opacity:0}}
+}
+@media(max-width:760px){
+ .home-donations__panel {--sky:max(23rem,57svh);min-height:100svh;padding-top:var(--sky);background:radial-gradient(ellipse at 50% 30%,#104881,#041833 45%,#020a19 79%)}
+ html:not(.dark) .home-donations__panel{background:linear-gradient(0deg,#fffcf6 0%,#e8f6ff calc(100% - var(--sky)),transparent calc(100% - var(--sky) + 7rem)),radial-gradient(ellipse at 50% 30%,#104881,#021633 58%)}
+ .home-donations .milagro {width:100%;height:var(--sky)}
+ .home-donations .milagro__orbit {width:min(100cqw,94cqh);translate:0 -4%}
+ .home-donations .milagro__tools {bottom:1rem}
+ .home-donations__content {width:min(88%,30rem);margin:auto;text-align:center;padding:2rem 0 3rem}
+ .home-donations__content > p {margin:auto;font-size:.96rem}
+ .home-donations__eyebrow {font-size:.63rem;justify-content:center}
+ .ij-home .home-donations #home-donations-title {font-size:clamp(2.25rem,10vw,3.25rem)}
+ .home-donations .milagro__place {bottom:2rem}
+ .milagro-street {mask-image:none}
+ .milagro-street .maplibregl-ctrl-top-right {top:1rem;right:.4rem}
+}
+@media(forced-colors:active){.ij-home .home-donations #home-donations-title{-webkit-text-fill-color:currentColor}}
+
+.church-beacon img {
+ position:absolute;left:50%;bottom:calc(100% + 52px);width:66px;max-width:none;height:66px;object-fit:cover;
+ border:3px solid white;border-radius:50%;box-shadow:0 5px 18px #07192e66;transform:translateX(-50%) scale(.6);opacity:0;
+}
+.church-beacon.arrived img {opacity:1;transform:translateX(-50%) scale(1)}
+@media(prefers-reduced-motion:no-preference){.church-beacon img{transition:transform .48s cubic-bezier(.2,.8,.3,1.3),opacity .4s}}
+@media(max-height:700px) and (max-width:760px){.church-beacon img{width:48px;height:48px}}
+.home-donations .milagro-street .maplibregl-ctrl-bottom-right {right:5rem}
+@media(max-width:760px){.home-donations .milagro-street .maplibregl-ctrl-bottom-right{right:.25rem}}
+.milagro[data-map=returning] .milagro-street {visibility:visible;pointer-events:none;transition-duration:.6s}
+.milagro[data-map=returning] .milagro__place {opacity:0;transition:opacity .3s}

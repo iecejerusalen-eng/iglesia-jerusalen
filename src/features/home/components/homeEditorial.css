@@ -36,7 +36,7 @@
 .ij-home #home_gallery button[aria-pressed] {min-height:44px}
 .ij-home .birthday-celebration__state {border:1px solid var(--ij-rule);border-radius:1.25rem}
 .ij-home .birthday-pass {box-shadow:0 22px 54px -32px #10264177}
-.ij-home .home-donations__panel,.ij-home .community-stats__panel {border:1px solid #ba914961;box-shadow:0 26px 64px -38px #0c224d66}
+.ij-home .community-stats__panel {border:1px solid #ba914961;box-shadow:0 26px 64px -38px #0c224d66}
 .ij-home .community-stats__metrics {font-variant-numeric:tabular-nums}
 .ij-home #testimonials_section {
   position:relative;
@@ -132,7 +132,7 @@
   .story-glass a {font-size:.82rem;padding:.55rem .8rem;margin-top:.9rem}
 }
 @media(min-width:1024px) and (max-width:1439px){
-  .ij-home>div[id]:not(#home_hero),.ij-home #home_hero>section[aria-label="Vida de la iglesia"] {padding-inline:4.5rem}
+  .ij-home>div[id]:not(#home_hero,#home_donations),.ij-home #home_hero>section[aria-label="Vida de la iglesia"] {padding-inline:4.5rem}
 }
 @media(max-width:767px){
   .ij-home>div[id]:not(#home_hero) {margin-block:0;padding-block:1.65rem}

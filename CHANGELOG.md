@@ -1,3 +1,8 @@
+## [1.14.91] - 2026-12-18
+
+### Mejorado
+- Apoya la Obra de Dios ocupa todo el ancho de Inicio. El Sol y la Luna se mueven junto al planeta. Al elegir Milagro, la vista se acerca a la iglesia en un mapa 3D con acceso a la ruta.
+
 ## [1.14.90] - 2026-12-18
 
 ### Mejorado

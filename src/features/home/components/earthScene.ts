@@ -28,12 +28,41 @@ export async function earthScene(
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
   camera.position.z = 6;
   const sphere = new T.SphereGeometry(1, 96, 64);
+  // A camera-facing solar disc behind the Earth. Its glow disappears behind the limb.
+  const corona = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { clock: { value: 0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float clock;
+      void main(){
+        vec2 p=vUv-.5;
+        float d=length(p);
+        float angle=atan(p.y,p.x+.00001);
+        float rays=.92+.07*sin(angle*13.+clock)+.045*cos(angle*25.-clock*.7);
+        float edge=1.-smoothstep(.32,.5,d);
+        float flare=exp(-d*8.)*rays*(.93+.07*sin(clock*1.6));
+        vec3 col=vec3(1.,.59,.22)*flare+vec3(1.,.89,.64)*exp(-d*20.)*1.8;
+        col+=vec3(1.)*(1.-smoothstep(.043,.05,d));
+        gl_FragColor=vec4(col+vec3(.95,.45,.09),edge*min(1.,1.65*flare));
+      }
+    `,
+  });
+  const disc = new T.PlaneGeometry(0.95, 0.95);
+  const sun = new T.Mesh(disc, corona);
+  if (!atlas) scene.add(sun);
   const surface = new T.ShaderMaterial({
     uniforms: {
       day: { value: day },
       night: { value: night },
       clouds: { value: clouds },
       drift: { value: 0 },
+      lightDirection: { value: new T.Vector3(-0.84, 0.62, 0.42) },
     },
     vertexShader: `
       varying vec2 vUv;
@@ -47,10 +76,10 @@ export async function earthScene(
       varying vec2 vUv;
       varying vec3 n;
       uniform sampler2D day,night,clouds;
-      uniform float drift;
+      uniform float drift; uniform vec3 lightDirection;
       void main(){
         vec3 N=normalize(n);
-        vec3 sun=normalize(vec3(-.84,.62,.42));
+        vec3 sun=normalize(lightDirection);
         float d=dot(N,sun);
         vec3 land=texture2D(day,vUv).rgb;
         float cloud=texture2D(clouds,vec2(fract(vUv.x+drift),vUv.y)).r;
@@ -109,7 +138,26 @@ export async function earthScene(
     earth.rotation.set(tilt, yaw, 0);
     earth.scale.setScalar(scale);
     earth.position.y = 0.035 + (scale - 0.82) * 0.24;
-    moon.position.set(0.77 + 0.075 * Math.sin(time * 0.19), 0.74 + 0.065 * Math.cos(time * 0.19), 0);
+    if (atlas) {
+      moon.position.set(0.77 + 0.075 * Math.sin(time * 0.19), 0.74 + 0.065 * Math.cos(time * 0.19), 0);
+    } else {
+      const phase = 0.83 + time * 0.095;
+      const solar = time * 0.12;
+      sun.position.set(-0.65 + 0.14 * Math.sin(solar), 0.64 + 0.09 * Math.sin(solar * 0.76), -2);
+      corona.uniforms.clock.value = time;
+      surface.uniforms.lightDirection.value.set(
+        sun.position.x,
+        sun.position.y,
+        0.43 + 0.12 * Math.sin(solar),
+      );
+      sunlight.position.set(sun.position.x * 5, sun.position.y * 4, 1.3);
+      moon.position.set(
+        0.89 * Math.cos(phase) + 0.23 * Math.sin(phase),
+        0.48 * Math.cos(phase) + 0.65 * Math.sin(phase),
+        1.55 * Math.sin(phase - 0.74),
+      );
+      moon.scale.setScalar(0.098 + 0.013 * moon.position.z);
+    }
     moon.rotation.y = time * 0.04;
     surface.uniforms.drift.value = time * 0.0015;
     renderer.render(scene, camera);
@@ -194,7 +242,9 @@ export async function earthScene(
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       size.disconnect();
-      [sphere, surface, moonMat, day, night, clouds, lunar, renderer].forEach((item) => item.dispose());
+      [disc, corona, sphere, surface, moonMat, day, night, clouds, lunar, renderer].forEach((item) =>
+        item.dispose(),
+      );
     },
     { once: true },
   );
