@@ -192,3 +192,18 @@ html:not(.dark) .ij-home .home-donations #home-donations-title {color:#104c74;ba
 @media(max-width:760px){.home-donations .milagro-street .maplibregl-ctrl-bottom-right{right:.25rem}}
 .milagro[data-map=returning] .milagro-street {visibility:visible;pointer-events:none;transition-duration:.6s}
 .milagro[data-map=returning] .milagro__place {opacity:0;transition:opacity .3s}
+.church-camera {
+ position:absolute;top:clamp(1rem,7%,5rem);left:50%;transform:translateX(-50%);
+ display:flex;padding:4px;gap:2px;border:1px solid #cde9ff53;border-radius:2rem;
+ background:#061c38d9;backdrop-filter:blur(14px);box-shadow:0 6px 22px #03163638;
+}
+.church-camera button {
+ display:grid;place-items:center;min-width:44px;min-height:44px;
+ color:white;border-radius:50%;transition:background .2s ease;
+}
+.church-camera button:hover,.church-camera button:focus-visible{background:#276693}
+.church-camera button:last-child {color:#ffdb82;background:#ffffff12}
+@media (max-width:760px) {
+ .church-camera {top:1rem}
+ .milagro-street .maplibregl-ctrl-top-right {top:4.7rem}
+}

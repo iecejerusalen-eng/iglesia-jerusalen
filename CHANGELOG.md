@@ -1,3 +1,8 @@
+## [1.14.92] - 2026-12-19
+
+### Mejorado
+- El mapa de Inicio muestra el modelo 3D de la iglesia y permite girar, inclinar y centrar la vista.
+
 ## [1.14.91] - 2026-12-18
 
 ### Mejorado

@@ -523,3 +523,6 @@ El visor reutiliza earthScene de Inicio. Distingue proyectos publicados, sede y 
 
 ## 2026-12-18 — Inicio · 1.14.91
 En home_donations se elimina la tarjeta exterior y se reserva al menos 100svh. Three.js anima Sol y Luna. Milagro monta MapLibre GL 6.16.0 (BSD-3-Clause) y OpenFreeMap bajo demanda, conserva la dirección ante fallos y respeta movimiento reducido. Se reutiliza la foto de fachada de /visita (public/images/cuadrangular/fachada-iglesia-jerusalen-milagro.webp). Coordenadas de CHURCH_LOCATION. La cobertura de edificios depende de OpenStreetMap. Pruebas Chromium móvil y escritorio en ambos temas, incluida caída simulada del mapa.
+
+## 2026-12-19 — Iglesia 3D en el mapa
+El modelo existente se representa en el mapa con Three.js y MapLibre, con controles de cámara y gestos. La imagen de la fachada sirve de respaldo si falla la carga o se aleja el mapa. Se comprobó en Chromium móvil y escritorio con ambos temas, movimiento reducido, gestos, cambio de tema y fallo simulado del modelo.

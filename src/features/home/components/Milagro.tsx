@@ -1,11 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, MapPin, Pause, Play, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  MapPin,
+  Pause,
+  Play,
+  X,
+  RotateCcw,
+  RotateCw,
+  LocateFixed,
+  ChevronUp,
+  ChevronDown,
+} from 'lucide-react';
 import { CHURCH_LOCATION as church } from '../../../components/map/churchLocation';
 import type { earthScene } from './earthScene';
 
+import type { MapAction } from './milagroMap';
+
+const cameraActions = [
+  ['left', 'Girar a la izquierda', RotateCcw],
+  ['right', 'Girar a la derecha', RotateCw],
+  ['down', 'Vista más vertical', ChevronDown],
+  ['up', 'Inclinar hacia el horizonte', ChevronUp],
+  ['home', 'Centrar la iglesia', LocateFixed],
+] as const;
+
 export function Milagro() {
+  const move = useRef<((action: MapAction) => void) | undefined>(undefined);
   const street = useRef<HTMLDivElement>(null);
-  const [mapState, setMapState] = useState<'idle' | 'loading' | 'ready' | 'failed' | 'returning'>('idle');
+  const [mapState, setMapState] = useState<'idle' | 'loading' | 'ready' | 'failed' | 'returning'>(
+    'idle',
+  );
   const canvas = useRef<HTMLCanvasElement>(null);
   const pin = useRef<HTMLButtonElement>(null);
   const locate = useRef<HTMLButtonElement>(null);
@@ -72,10 +96,14 @@ export function Milagro() {
     }
     import('./milagroMap')
       .then(({ mountMap }) => {
-        if (!signal.aborted) mountMap(street.current!, signal, () => setMapState('ready'), fail);
+        if (!signal.aborted)
+          move.current = mountMap(street.current!, signal, () => setMapState('ready'), fail);
       })
       .catch(fail);
-    return () => controller.abort();
+    return () => {
+      move.current = undefined;
+      controller.abort();
+    };
   }, [focused]);
   useEffect(() => {
     if (mapState !== 'returning') return;
@@ -133,6 +161,21 @@ export function Milagro() {
         inert={mapState !== 'ready'}
         aria-label="Mapa de Iglesia Jerusalén en Milagro"
       />
+      {mapState === 'ready' && (
+        <div className="church-camera" role="group" aria-label="Controles de la vista 3D">
+          {cameraActions.map(([action, label, Icon]) => (
+            <button
+              key={action}
+              type="button"
+              title={label}
+              aria-label={label}
+              onClick={() => move.current?.(action)}
+            >
+              <Icon size={18} />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="milagro__tools" hidden={focused}>
         <button type="button" ref={locate} onClick={() => setMapState('loading')}>
           <MapPin size={17} /> Milagro, Ecuador

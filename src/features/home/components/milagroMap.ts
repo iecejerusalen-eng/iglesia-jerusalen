@@ -2,6 +2,8 @@ import { Map, Marker, NavigationControl, AttributionControl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { CHURCH_LOCATION } from '../../../components/map/churchLocation';
 
+export type MapAction = 'left' | 'right' | 'up' | 'down' | 'home';
+
 export function mountMap(
   container: HTMLDivElement,
   signal: AbortSignal,
@@ -18,7 +20,13 @@ export function mountMap(
     center,
     zoom: 5.5,
     minZoom: 4,
-    maxZoom: 19,
+    canvasContextAttributes: { antialias: true },
+    maxZoom: 20,
+    maxPitch: 69,
+    dragRotate: true,
+    pitchWithRotate: true,
+    touchZoomRotate: true,
+    touchPitch: true,
     style: style(),
     transformStyle: (_, next) => {
       const dark = isDark();
@@ -78,16 +86,33 @@ export function mountMap(
       return next;
     },
     attributionControl: false,
-    scrollZoom: false,
+    scrollZoom: true,
     cooperativeGestures: true,
-    locale: { 'CooperativeGesturesHandler.TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' },
+    locale: {
+      'CooperativeGesturesHandler.TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa',
+      'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar o alejar',
+      'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ y la rueda para acercar o alejar',
+      'NavigationControl.ZoomIn': 'Acercar',
+      'NavigationControl.ZoomOut': 'Alejar',
+    },
   });
+  const home = () => ({
+    center,
+    zoom: container.clientWidth < 520 ? 18.15 : 18.9,
+    pitch: 62,
+    bearing: -22,
+  });
+  // Reserve right-drag for MapLibre instead of opening the site-wide menu.
+  container.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  }, { signal });
   let flight = 0;
   const offset = () => ({
     top: 0,
     left: 0,
     right: 0,
-    bottom: Math.min(180, container.clientHeight * 0.32),
+    bottom: Math.min(88, container.clientHeight * 0.13),
   });
   map.setPadding(offset());
   map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
@@ -110,7 +135,7 @@ export function mountMap(
   const themes = new MutationObserver(() => {
     if (current === style()) return;
     current = style();
-    map.setStyle(current);
+    map.setStyle(current, { diff: false });
   });
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   const timeout = window.setTimeout(fail, 9000);
@@ -138,16 +163,20 @@ export function mountMap(
       return;
     }
     clearTimeout(timeout);
+    import('./churchMapModel')
+      .then(({ installChurch }) => {
+        if (!signal.aborted) return installChurch(map, dot, signal);
+      })
+      .catch(() => {
+        dot.hidden = false;
+      });
     flight = window.setTimeout(
       () => {
         if (signal.aborted) return;
         reveal();
         map.once('moveend', () => dot.classList.add('arrived'));
         map.easeTo({
-          center,
-          zoom: 16.75,
-          pitch: 52,
-          bearing: -24,
+          ...home(),
           duration: reduced ? 0 : 4300,
           easing: (t) => t * t * (3 - 2 * t),
         });
@@ -155,4 +184,14 @@ export function mountMap(
       reduced ? 0 : Math.max(0, 850 - (performance.now() - start)),
     );
   });
+  return (action: MapAction) => {
+    if (signal.aborted) return;
+    const target =
+      action === 'home'
+        ? home()
+        : action === 'left' || action === 'right'
+          ? { bearing: map.getBearing() + (action === 'left' ? -35 : 35) }
+          : { pitch: Math.min(69, Math.max(0, map.getPitch() + (action === 'up' ? 15 : -15))) };
+    map.easeTo({ ...target, duration: reduced ? 0 : action === 'home' ? 950 : 420 });
+  };
 }
