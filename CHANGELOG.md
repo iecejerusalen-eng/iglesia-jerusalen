@@ -1,3 +1,9 @@
+## [1.14.95] - 2026-12-20
+
+### Mejorado
+- Vida de la iglesia presenta tarjetas compactas y un encabezado interactivo de tinta.
+- El panel de administración permite personalizar los accesos frecuentes por usuario.
+
 ## [1.14.94] - 2026-12-19
 
 ### Mejorado

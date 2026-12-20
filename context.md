@@ -1,3 +1,7 @@
+## 20-dic-2026 — Vida de la iglesia y accesos personalizables
+
+Se adaptó el patrón Bento de Magic UI y se integraron Ink Background y Widget Grid de Kokonut UI (MIT), desde D:/COMPONENTES. La tinta se activa al entrar en pantalla y respeta movimiento reducido. Widget Grid conserva permisos y persiste la distribución local por usuario.
+
 ## 19-dic-2026 — Maqueta compartida en Inicio
 
 La bienvenida y el mapa de Milagro cargan el mismo GLB Draco de 1.286.424 bytes. En móvil, la apertura voluntaria queda bajo los accesos de visita. La vista exterior no incluye un recorrido interior. Fuente local en Proyecto_SketchUp_Integral_2026-10-18, maestro 06_Blender y ficha de mediciones. Los muebles de oficina, las cotas secundarias y la distribución de aulas son aproximaciones.

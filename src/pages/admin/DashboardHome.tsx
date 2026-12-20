@@ -12,7 +12,7 @@ import { DashboardStats } from '../../features/dashboard/components/DashboardSta
 import { DashboardCharts } from '../../features/dashboard/components/DashboardCharts';
 import { TalentsSkillsHub } from '../../features/dashboard/components/TalentsSkillsHub';
 import { WeeklyAlerts } from '../../features/dashboard/components/WeeklyAlerts';
-import { QuickLinks } from '../../features/dashboard/components/QuickLinks';
+import { QuickAccessWidgets } from '../../features/dashboard/components/QuickAccessWidgets';
 import { ModuleGrid } from '../../features/dashboard/components/ModuleGrid';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useOnboarding } from '../../admin/onboarding/useOnboarding';
@@ -140,7 +140,7 @@ const DashboardHome = () => {
 
       <AnimeFadeUp delay={250} duration={700} className="grid gap-5 lg:grid-cols-2 lg:gap-6">
         {access.members && <WeeklyAlerts alerts={alerts} />}
-        <QuickLinks />
+        <QuickAccessWidgets key={user?.id ?? 'anonymous'} userId={user?.id} />
       </AnimeFadeUp>
 
       <ModuleGrid />
