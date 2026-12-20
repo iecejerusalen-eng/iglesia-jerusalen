@@ -10,6 +10,25 @@ type StageProps = {
   command: { id: number; action: 'zoom-in' | 'zoom-out' | 'reset' } | null;
 };
 
+function disposeModel(model: THREE.Object3D) {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  model.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    geometries.add(node.geometry);
+    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value instanceof THREE.Texture) textures.add(value);
+      }
+    }
+  });
+  textures.forEach(texture => texture.dispose());
+  materials.forEach(material => material.dispose());
+  geometries.forEach(geometry => geometry.dispose());
+}
+
 export default function ChurchStage({ mode, onUnavailable, autoRotate, command }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(mode);
@@ -29,7 +48,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       onUnavailable();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, 1.5)));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;
@@ -56,7 +75,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     dracoLoader.setDecoderPath('/draco/');
     dracoLoader.setDecoderConfig({ type: 'wasm' });
     new GLTFLoader().setDRACOLoader(dracoLoader).load('/models/iglesia-jerusalen-intro.glb', (gltf) => {
-      if (!alive) return;
+      if (!alive) { disposeModel(gltf.scene); return; }
       const model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
       const dimensions = box.getSize(new THREE.Vector3());
@@ -97,6 +116,10 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     }, undefined, () => { if (alive) onUnavailable(); });
 
     let frame = 0;
+    let contextLost = false;
+    let renderWidth = 0;
+    let renderHeight = 0;
+    const gl = renderer.getContext();
     let lastTime = 0;
     let yaw = 0;
     let pitch = 0;
@@ -118,17 +141,49 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     const clampZoom = (value: number) => THREE.MathUtils.clamp(value, 0.72, 2.1);
 
     const resize = () => {
+      if (!alive || contextLost || document.hidden || !canvas.isConnected) return false;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      if (!width || !height) return;
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      if (width < 1 || height < 1) return false;
+      if (width !== renderWidth || height !== renderHeight) {
+        renderer.setSize(width, height, false);
+        renderWidth = width;
+        renderHeight = height;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+      return true;
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
 
+    const contextLostHandler = (event: Event) => {
+      event.preventDefault();
+      if (!alive || contextLost) return;
+      contextLost = true;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      onUnavailable();
+    };
+
+    const scheduleFrame = () => {
+      if (alive && !contextLost && !document.hidden && !frame) {
+        frame = window.requestAnimationFrame(render);
+      }
+    };
+
+    const visibilityChanged = () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+        lastTime = 0;
+      } else {
+        scheduleFrame();
+      }
+    };
+
+    const observer = new ResizeObserver(scheduleFrame);
+    observer.observe(canvas);
+    canvas.addEventListener('webglcontextlost', contextLostHandler);
+    document.addEventListener('visibilitychange', visibilityChanged);
     const pointerDown = (event: PointerEvent) => {
       if (modeRef.current === 'entering') return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -222,7 +277,23 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     window.addEventListener('wheel', wheel, { passive: true });
     window.addEventListener('scroll', scroll, { passive: true });
 
-    const render = (time: number) => {
+    function render(time: number) {
+      frame = 0;
+      if (!alive || contextLost) return;
+      if (gl.isContextLost()) {
+        contextLost = true;
+        onUnavailable();
+        return;
+      }
+      if (!resize()) {
+        lastTime = 0;
+        return;
+      }
+      if (gl.drawingBufferWidth < 1 || gl.drawingBufferHeight < 1) {
+        lastTime = 0;
+        scheduleFrame();
+        return;
+      }
       const dt = Math.min((time - (lastTime || time)) / 1000, 0.05);
       lastTime = time;
       const currentMode = modeRef.current;
@@ -273,14 +344,22 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
         : targetDistance;
       camera.position.set(0, cameraDistance * 0.1, cameraDistance);
       camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
-      frame = window.requestAnimationFrame(render);
-    };
-    frame = window.requestAnimationFrame(render);
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        contextLost = true;
+        onUnavailable();
+        return;
+      }
+      scheduleFrame();
+    }
+    scheduleFrame();
     return () => {
       alive = false;
       window.cancelAnimationFrame(frame);
       observer.disconnect();
+      canvas.removeEventListener('webglcontextlost', contextLostHandler);
+      document.removeEventListener('visibilitychange', visibilityChanged);
       canvas.removeEventListener('pointerdown', pointerDown);
       canvas.removeEventListener('pointermove', pointerMove);
       canvas.removeEventListener('pointerup', pointerUp);
@@ -289,17 +368,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       canvas.removeEventListener('keydown', keyboard);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('scroll', scroll);
-      if (loadedModel) {
-        loadedModel.traverse((node) => {
-          if (!(node instanceof THREE.Mesh)) return;
-          node.geometry.dispose();
-          const materials = Array.isArray(node.material) ? node.material : [node.material];
-          materials.forEach((material) => {
-            if (material instanceof THREE.MeshStandardMaterial) material.map?.dispose();
-            material.dispose();
-          });
-        });
-      }
+      if (loadedModel) disposeModel(loadedModel);
       if (contactShadow) {
         scene.remove(contactShadow);
         contactShadow.geometry.dispose();
@@ -311,5 +380,5 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     };
   }, [onUnavailable]);
 
-  return <canvas ref={canvasRef} className="church-welcome__canvas" tabIndex={mode === 'intro' ? 0 : -1} aria-label="Modelo 3D interactivo de Iglesia Jerusalén. Usa las flechas para girar y las teclas más y menos para acercar o alejar." />;
+  return <canvas ref={canvasRef} width={1} height={1} className="church-welcome__canvas" tabIndex={mode === 'intro' ? 0 : -1} aria-label="Modelo 3D interactivo de Iglesia Jerusalén. Usa las flechas para girar y las teclas más y menos para acercar o alejar." />;
 }

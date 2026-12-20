@@ -88,6 +88,9 @@ export function mountMap(
     attributionControl: false,
     scrollZoom: true,
     cooperativeGestures: true,
+    // Manage resizing here so a display:none ancestor never resizes or paints
+    // the WebGL canvas while its container has no layout dimensions.
+    trackResize: false,
     locale: {
       'CooperativeGesturesHandler.TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa',
       'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar o alejar',
@@ -132,9 +135,44 @@ export function mountMap(
   facade.alt = '';
   dot.append(facade);
   const marker = new Marker({ element: dot }).setLngLat(center).addTo(map);
+  const hasSize = () => container.clientWidth > 0 && container.clientHeight > 0;
+  let suspended = !hasSize();
+  let width = container.clientWidth;
+  let height = container.clientHeight;
+  let resizeFrame = 0;
+  // MapLibre can schedule a frame after the container is hidden (for example
+  // while tiles are arriving). Guard this instance's render entry point until
+  // the observer restores a real viewport. redraw() uses the same entry point.
+  const renderMap = map._render.bind(map);
+  const originalRender = map._render;
+  map._render = (timestamp) => {
+    if (!hasSize()) {
+      suspended = true;
+      return map;
+    }
+    if (suspended) return map;
+    return renderMap(timestamp);
+  };
   const observer = new ResizeObserver(() => {
-    map.resize();
-    map.setPadding(offset());
+    if (resizeFrame || signal.aborted) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (signal.aborted) return;
+      if (!hasSize()) {
+        suspended = true;
+        map.stop();
+        return;
+      }
+      const nextWidth = container.clientWidth;
+      const nextHeight = container.clientHeight;
+      if (!suspended && width === nextWidth && height === nextHeight) return;
+      width = nextWidth;
+      height = nextHeight;
+      suspended = false;
+      map.resize();
+      map.setPadding(offset());
+      map.triggerRepaint();
+    });
   });
   observer.observe(container);
   let current = style();
@@ -152,6 +190,8 @@ export function mountMap(
       clearTimeout(flight);
       themes.disconnect();
       observer.disconnect();
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      map._render = originalRender;
       marker.remove();
       map.remove();
     },

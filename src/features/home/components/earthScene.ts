@@ -22,7 +22,10 @@ export async function earthScene(
       loader.loadAsync('/images/milagro/' + name + '.webp'),
     ),
   );
-  if (signal.aborted) return;
+  if (signal.aborted || !canvas.isConnected) {
+    [day, night, clouds, lunar].forEach(texture => texture.dispose());
+    return;
+  }
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
@@ -115,9 +118,20 @@ export async function earthScene(
   const point = new T.Vector3();
   let pins = atlas ? [] : [{ el: marker, vector: position(CHURCH_LOCATION.coords) }];
   let destination: EarthPoint = CHURCH_LOCATION.coords;
+  const gl = renderer.getContext();
+  let renderSize = 0;
+  function syncSize() {
+    if (signal.aborted || gl.isContextLost() || !canvas.isConnected || canvas.clientWidth < 1 || canvas.clientHeight < 1) return false;
+    const px = Math.min(1440, Math.max(1, Math.round(Math.min(canvas.clientWidth, canvas.clientHeight) * Math.min(devicePixelRatio, 1.75))));
+    if (px !== renderSize || !gl.drawingBufferWidth || !gl.drawingBufferHeight) {
+      renderer.setSize(px, px, false);
+      renderSize = px;
+    }
+    return gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0;
+  }
   function draw(now: number) {
     frame = 0;
-    if (!visible || document.hidden || signal.aborted) return;
+    if (!visible || document.hidden || !syncSize()) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const moving = !paused && !motion.matches && !focused && !dragging && !hover && now > idleUntil;
@@ -177,11 +191,15 @@ export async function earthScene(
       wake();
   }
   function wake() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden && !signal.aborted && !gl.isContextLost()) frame = requestAnimationFrame(draw);
   }
   const size = new ResizeObserver(() => {
-    const px = Math.min(1440, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.75)));
-    if (px) renderer.setSize(px, px, false);
+    if (!syncSize()) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      return;
+    }
     wake();
   });
   size.observe(canvas);
@@ -217,7 +235,7 @@ export async function earthScene(
   canvas.addEventListener(
     'pointermove',
     (e) => {
-      if (!dragging || !canvas.hasPointerCapture(e.pointerId)) return;
+      if (!dragging || !canvas.hasPointerCapture(e.pointerId) || canvas.clientWidth < 1) return;
       yaw += ((e.clientX - x) * 5) / canvas.clientWidth;
       tilt = T.MathUtils.clamp(tilt + ((e.clientY - y) * 4) / canvas.clientWidth, -1.2, 1.2);
       x = e.clientX;
@@ -257,6 +275,11 @@ export async function earthScene(
     },
     update(show: boolean, zoom: boolean, stop: boolean) {
       visible = show;
+      if (!show) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        last = 0;
+      }
       focused = zoom;
       paused = stop;
       if (zoom) {

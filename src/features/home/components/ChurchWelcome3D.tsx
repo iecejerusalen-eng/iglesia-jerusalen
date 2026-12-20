@@ -24,6 +24,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   const commandId = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const replayRef = useRef<HTMLButtonElement>(null);
+  const focusFrameRef = useRef(0);
   const markUnavailable = useCallback(() => setUnavailable(true), []);
 
   useEffect(() => {
@@ -41,7 +42,8 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   const finish = useCallback(() => {
     rememberVisit();
     setPhase('hidden');
-    window.requestAnimationFrame(() => replayRef.current?.focus());
+    window.cancelAnimationFrame(focusFrameRef.current);
+    focusFrameRef.current = window.requestAnimationFrame(() => replayRef.current?.focus());
   }, []);
 
   const enter = useCallback(() => {
@@ -56,10 +58,12 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   const skip = useCallback(() => {
     rememberVisit();
     setPhase('hidden');
-    window.requestAnimationFrame(() => replayRef.current?.focus());
+    window.cancelAnimationFrame(focusFrameRef.current);
+    focusFrameRef.current = window.requestAnimationFrame(() => replayRef.current?.focus());
   }, []);
 
   const start = () => {
+    window.cancelAnimationFrame(focusFrameRef.current);
     setUnavailable(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setAutoRotate(true);
     setCommand(null);
@@ -75,9 +79,20 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
     if (phase !== 'intro' && phase !== 'entering') return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    if (phase === 'intro') window.requestAnimationFrame(() => dialogRef.current?.focus());
-    return () => { document.body.style.overflow = previousOverflow; };
+    const frame = phase === 'intro' ? window.requestAnimationFrame(() => dialogRef.current?.focus()) : 0;
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [phase]);
+
+  useEffect(() => () => window.cancelAnimationFrame(focusFrameRef.current), []);
+
+  useEffect(() => {
+    if (unavailable && phase === 'intro' && !dialogRef.current?.contains(document.activeElement)) {
+      dialogRef.current?.focus();
+    }
+  }, [unavailable, phase]);
 
   useEffect(() => {
     if (phase !== 'entering') return;

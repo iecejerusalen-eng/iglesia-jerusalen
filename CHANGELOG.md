@@ -1,3 +1,9 @@
+## [1.14.96] - 2026-12-20
+
+### Corregido
+- Las escenas WebGL gestionan correctamente el tamaño de renderizado durante las transiciones, los cambios de pantalla y la ocultación.
+- El mapa 3D sincroniza el área de renderizado con el modelo de la iglesia.
+
 ## [1.14.95] - 2026-12-20
 
 ### Mejorado

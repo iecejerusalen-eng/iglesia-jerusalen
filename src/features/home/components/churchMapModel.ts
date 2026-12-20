@@ -118,6 +118,11 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
     .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
 
   let renderer: THREE.WebGLRenderer | undefined;
+  let rendered = false;
+  let failed = false;
+  function syncMarker() {
+    marker.hidden = rendered && !!renderer && map.getZoom() >= 16.3;
+  }
   const layer: CustomLayerInterface = {
     id,
     type: 'custom',
@@ -127,19 +132,38 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
       renderer.autoClear = false;
     },
     render(_gl, { defaultProjectionData }) {
-      if (!renderer || !_gl.drawingBufferWidth || !_gl.drawingBufferHeight || map.getZoom() < 16.3) return;
+      if (!renderer || failed || _gl.isContextLost() || map.getZoom() < 16.3) return;
+      const width = _gl.drawingBufferWidth;
+      const height = _gl.drawingBufferHeight;
+      if (width <= 0 || height <= 0) return;
       camera.projectionMatrix.fromArray(defaultProjectionData.mainMatrix).multiply(world);
-      renderer.resetState();
-      renderer.render(scene, camera);
+      try {
+        renderer.resetState();
+        // MapLibre owns the canvas and its pixel ratio. Set only Three's
+        // viewport in physical pixels. In particular, transmission materials
+        // allocate a framebuffer from Three's current viewport, which starts
+        // at zero and does not follow MapLibre's canvas resizes automatically.
+        renderer.setViewport(0, 0, width, height);
+        renderer.render(scene, camera);
+        if (!rendered) {
+          rendered = true;
+          syncMarker();
+        }
+      } catch {
+        // Keep the location marker usable if this GPU cannot render the GLB.
+        failed = true;
+        rendered = false;
+        syncMarker();
+      }
     },
     onRemove() {
       renderer?.dispose();
       renderer = undefined;
+      rendered = false;
+      failed = false;
+      marker.hidden = false;
     },
   };
-  function syncMarker() {
-    marker.hidden = !!renderer && map.getZoom() >= 16.3;
-  }
   function attach() {
     if (signal.aborted || map.getLayer(id)) return;
     map.addLayer(layer);

@@ -31,6 +31,8 @@ export function LifeInkHeading() {
         const planetVisible = bounds && bounds.bottom > 0 && bounds.top < window.innerHeight;
         setActive(Boolean(
           visible &&
+          heading.clientWidth >= 2 &&
+          heading.clientHeight >= 2 &&
           !document.hidden &&
           !reduceMotion.matches &&
           !(mobile.matches && planetVisible)
@@ -43,6 +45,8 @@ export function LifeInkHeading() {
       update();
     });
     observer.observe(heading);
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(heading);
     document.addEventListener('visibilitychange', update);
     reduceMotion.addEventListener('change', update);
     mobile.addEventListener('change', update);
@@ -51,6 +55,7 @@ export function LifeInkHeading() {
 
     return () => {
       observer.disconnect();
+      resizeObserver.disconnect();
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', update);
       reduceMotion.removeEventListener('change', update);

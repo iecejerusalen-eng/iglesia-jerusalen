@@ -350,11 +350,14 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
       tex,
       0
     );
+    textures.push(tex);
+    framebuffers.push(fbo);
+    if (!tex || !fbo || gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error("Ink framebuffer unavailable");
+    }
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    textures.push(tex);
-    framebuffers.push(fbo);
     return { tex, fbo, w, h };
   };
 
@@ -401,6 +404,8 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
   );
 
   const free = () => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
     for (const t of textures) {
       gl.deleteTexture(t);
     }
@@ -411,10 +416,13 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
     framebuffers.length = 0;
   };
 
-  const sizeFor = (short: number) =>
-    aspect >= 1
-      ? [Math.round(short * aspect), short]
-      : [short, Math.round(short / aspect)];
+  const maxTexture = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, 2048);
+  const sizeFor = (short: number) => {
+    const baseWidth = aspect >= 1 ? short * aspect : short;
+    const baseHeight = aspect >= 1 ? short : short / aspect;
+    const scale = Math.min(1, maxTexture / Math.max(baseWidth, baseHeight));
+    return [Math.max(1, Math.round(baseWidth * scale)), Math.max(1, Math.round(baseHeight * scale))];
+  };
 
   // Binds a program, its textures and its output, and draws the quad.
   let unit = 0;
@@ -433,6 +441,7 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
     unit++;
   };
   const blit = (out: Target | null, w?: number, h?: number) => {
+    if (gl.isContextLost() || (!out && (!gl.drawingBufferWidth || !gl.drawingBufferHeight))) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.fbo : null);
     gl.viewport(0, 0, out ? out.w : (w ?? 1), out ? out.h : (h ?? 1));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -666,6 +675,8 @@ export default function InkBackground({
     let last = 0;
     let visible = true;
     let contextLost = false;
+    let built = false;
+    let disposed = false;
     let colorKey = "";
     // Time of the last stir, and of the last thing that moved the fluid.
     let touched = -Number.POSITIVE_INFINITY;
@@ -690,18 +701,37 @@ export default function InkBackground({
       return true;
     };
 
+    const canDraw = () => built && !disposed && !contextLost && !!gl && !gl.isContextLost()
+      && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0
+      && root.clientWidth > 0 && root.clientHeight > 0;
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      built = false;
+      canvas.style.opacity = "0";
+      if (!disposed) setPainted(false);
+    };
     const build = () => {
-      if (contextLost) return;
+      if (disposed || contextLost || gl?.isContextLost()) return false;
       const rect = root.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
       if (width < 2 || height < 2) {
-        return;
+        stop();
+        return false;
       }
+      stop();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      fluid.resize(canvas.width, canvas.height);
+      canvas.width = Math.max(2, Math.round(width * dpr));
+      canvas.height = Math.max(2, Math.round(height * dpr));
+      if (!gl?.drawingBufferWidth || !gl?.drawingBufferHeight) return false;
+      try {
+        fluid.resize(gl.drawingBufferWidth, gl.drawingBufferHeight);
+      } catch {
+        contextLost = true;
+        setFailed(true);
+        return false;
+      }
       drawMask(
         maskCanvas,
         text,
@@ -716,10 +746,14 @@ export default function InkBackground({
       // Reduced motion: the letters, already gathered, and no flow.
       fluid.step(1 / 60, reduceMotion ? 1 : 0);
       fluid.draw();
+      built = true;
+      canvas.style.opacity = "1";
+      setPainted(true);
       // Flush the one static frame when animation is disabled.
       if (reduceMotion) {
         gl?.flush();
       }
+      return true;
     };
 
     // Ink drops land around the letters and the headline pulls them in.
@@ -742,7 +776,7 @@ export default function InkBackground({
 
     const frame = (now: number) => {
       raf = 0;
-      if (!visible || contextLost) {
+      if (!visible || !canDraw()) {
         return;
       }
       const dt = Math.min((now - (last || now - 16)) / 1000, 1 / 30);
@@ -769,25 +803,22 @@ export default function InkBackground({
     };
 
     const start = () => {
-      if (!raf && visible && !reduceMotion && !contextLost) {
+      if (!raf && visible && !reduceMotion && canDraw()) {
         last = 0;
         raf = requestAnimationFrame(frame);
       }
     };
 
     readColors();
-    build();
-    canvas.style.opacity = "1";
-    setPainted(true);
+    const initialBuilt = build();
     const onContextLost = () => {
-      cancelAnimationFrame(raf);
+      stop();
       visible = false;
       contextLost = true;
-      canvas.style.opacity = "0";
       setFailed(true);
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
-    if (!reduceMotion) {
+    if (!reduceMotion && initialBuilt) {
       bloom();
       start();
     }
@@ -795,10 +826,10 @@ export default function InkBackground({
     const resizeObserver = new ResizeObserver(() => {
       const rect = root.getBoundingClientRect();
       if (
-        Math.abs(rect.width - width) > 1 ||
+        !built || Math.abs(rect.width - width) > 1 ||
         Math.abs(rect.height - height) > 1
       ) {
-        build();
+        if (!build()) return;
         active = performance.now();
         touched = -Number.POSITIVE_INFINITY;
         start();
@@ -823,7 +854,7 @@ export default function InkBackground({
     // Follow light and dark mode without asking the app for a theme. Only
     // checked while the background is on screen.
     const colorTimer = window.setInterval(() => {
-      if (!visible || contextLost) {
+      if (!visible || !canDraw()) {
         return;
       }
       if (readColors() && !raf) {
@@ -840,7 +871,7 @@ export default function InkBackground({
     };
 
     const onMove = (event: PointerEvent) => {
-      if (contextLost) return;
+      if (!canDraw()) return;
       const p = local(event);
       if (hand.on) {
         const dx = p.x - hand.x;
@@ -869,7 +900,7 @@ export default function InkBackground({
       hand.down = false;
     };
     const onDown = (event: PointerEvent) => {
-      if (contextLost) return;
+      if (!canDraw()) return;
       if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
         return;
       }
@@ -908,7 +939,8 @@ export default function InkBackground({
     }
 
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      stop();
       resizeObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -920,6 +952,7 @@ export default function InkBackground({
       root.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       fluid.destroy();
+      gl?.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
   }, [text, accent, interactive, compact]);
 

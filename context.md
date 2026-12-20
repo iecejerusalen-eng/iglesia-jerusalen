@@ -1,3 +1,7 @@
+## 20-dic-2026 — Estabilidad WebGL
+
+Se reprodujeron 390 advertencias de framebuffer sin tamaño durante la llegada al mapa. Se sincronizó el viewport de Three.js con el buffer de MapLibre y se añadieron comprobaciones de tamaño y ciclo de vida a bienvenida, planeta e Ink Background. QA Chrome móvil/escritorio, temas claro/oscuro, cambios de viewport, ocultación y retorno al planeta sin errores GPU.
+
 ## 20-dic-2026 — Vida de la iglesia y accesos personalizables
 
 Se adaptó el patrón Bento de Magic UI y se integraron Ink Background y Widget Grid de Kokonut UI (MIT), desde D:/COMPONENTES. La tinta se activa al entrar en pantalla y respeta movimiento reducido. Widget Grid conserva permisos y persiste la distribución local por usuario.
