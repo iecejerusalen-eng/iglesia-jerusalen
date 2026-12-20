@@ -47,7 +47,7 @@ registerRoute(
     }
     return offlineShell(options)
   }, {
-    denylist: [/^\/api/, /^\/supabase/, /^\/documentos\/estatutos\.pdf$/],
+    denylist: [/^\/juegos\//, /^\/api/, /^\/supabase/, /^\/documentos\/estatutos\.pdf$/],
   })
 )
 
@@ -131,4 +131,3 @@ self.addEventListener('notificationclick', (event) => {
     })
   )
 })
-

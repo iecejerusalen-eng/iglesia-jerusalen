@@ -1,0 +1,133 @@
+SENDEROS · JERUSALÉN HACIA EL AÑO 30
+Vista previa local. Hecho por Esteban Nicola · https://estebanico.com
+
+Guía de interpretación
+El plano sirve para explorar y no sustituye a una reconstrucción científica. Cada unidad equivale a un metro. Las calles secundarias siguen un patrón simplificado y la altitud es una función aproximada, no un levantamiento arqueológico. Las viviendas, colores, sonidos, vestuario, puestos y encuentros son recreaciones artísticas.
+
+01 · Siloé. Se recrea una piscina de piedra con gradas. El contorno completo y sus pórticos son interpretaciones. El mirador de juego facilita ver la lámina de agua.
+02 · Ciudad Baja. El eje ascendente inspirado en la vía de peregrinación recorre 600 m hasta el entorno del Templo. Su fecha de terminación se discute. Las huellas y el mercado se adaptan para el tránsito del jugador.
+Informe de excavación https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26183
+Cronología https://doi.org/10.1080/03344355.2019.1650491
+Discusión https://link.springer.com/article/10.1007/s12520-024-02079-1
+03 · Monte del Templo. El patio, santuario y sus accesos evocan la ampliación herodiana. Se simplificaron el perímetro, las diferencias de nivel y las distancias entre edificios. El acceso jugable no pretende reproducir normas de entrada de la época.
+04 · Ciudad Alta. El desnivel occidental y las casas acomodadas se inspiran en la diferenciación topográfica. Se infieren los usos de cada vivienda.
+05 · Palacio. Se representan torres y un patio con fuente. La distribución interior es hipotética.
+06 · Barrio norte y Antonia. Se representa una extensión septentrional anterior a la tercera muralla. El trazo de la segunda muralla es incierto.
+Referencias de conjunto
+https://image-database.nes.lsa.umich.edu/items/show/299
+https://yalebooks.yale.edu/book/9780300216622/the-archaeology-of-jerusalem/
+https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf
+Los tres sellos presentan paráfrasis de Marcos 11 para la exploración. Su posición no identifica el emplazamiento histórico del episodio.
+
+RECURSOS Y CRÉDITOS
+Materiales de Poly Haven, licencia CC0 https://polyhaven.com/license
+https://polyhaven.com/a/large_sandstone_blocks
+https://polyhaven.com/a/monastery_stone_floor
+https://polyhaven.com/a/medieval_wood
+https://polyhaven.com/a/aerial_rocks_02
+https://polyhaven.com/a/clay_plaster
+Se usan mapas de color y normales con escala y tinte ajustados en el motor.
+Motor Three.js r186 https://github.com/mrdoob/three.js
+Cielo SkyMesh de Three.js, iluminación y materiales adaptados a TSL.
+Recast Navigation JS 0.44.0 https://github.com/isaac-mason/recast-navigation-js
+City Tour https://github.com/jstrait/city-tour como referencia de subdivisión y pendiente de solares. Geometría y calles propias.
+Los destinos anteriores del atlas se conservan en una copia local.
+
+# Animales de 0 A.D.
+
+Los archivos DAE de esta carpeta tienen geometría, esqueleto y animación originales de Wildfire Games (0 A.D.). Fuente: https://github.com/0ad/0ad/tree/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/art/animation/quadraped
+
+Autor: [Wildfire Games](https://www.wildfiregames.com/). Licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+Se renombraron los archivos para su uso local. La escena de Senderos modifica visualmente el material y la escala sin alterar los DAE originales. Los modelos y animaciones derivados conservan la licencia indicada.
+
+La población humana, las prendas y accesorios fueron construidos proceduralmente para la recreación.
+
+Los materiales originales que requerían texturas externas se sustituyen con un mapa procedural de pelaje. En geometrías sin UV se calculan coordenadas de textura durante la carga. Las pruebas aisladas con Chrome WebGL confirmaron escala, movimiento y carga de los tres animales.
+The files in this directory are Copyright (C) 2009 Wildfire Games.
+
+These files are licensed under the Creative Commons Attribution-Share Alike 3.0
+(CC-by-sa) license, available at http://creativecommons.org/licenses/by-sa/3.0/
+
+Briefly, this means:
+
+* You may use, modify and distribute these files, for commercial and
+  non-commercial purposes.
+
+* If you distribute one of these files, you must include attribution (e.g.
+  in the credits screen of a game or a video, or in a text file accompanying
+  the files). The attribution must include:
+  * A link to http://creativecommons.org/licenses/by-sa/3.0/
+  * The name "Wildfire Games" as the original author
+  * A link to http://www.wildfiregames.com/
+
+* If you distribute one of these files, you must release it (and any
+  modifications you have made to it) under the CC-by-sa license.
+
+Some of the files in the "textures/" directory are derived from materials provided by CGTextures (http://www.cgtextures.com/). The original materials are the property of CGTextures or its contributors. Special permission has been granted by CGTextures to distribute these derived textures as CC-BY-SA. (This has no effect on the standard licensing of CGTextures materials, or on any other work derived from them.)
+
+All CGTextures materials have been altered from their original form. To access original super-high resolution CGTextures materials, please visit http://www.cgtextures.com/ .
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+Copyright (c) 2012-23 Joel Strait
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+The MIT License
+
+Copyright © 2025 Isaac Mason
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

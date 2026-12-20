@@ -1,0 +1,11 @@
+# Animales de 0 A.D.
+
+Los archivos DAE de esta carpeta tienen geometría, esqueleto y animación originales de Wildfire Games (0 A.D.). Fuente: https://github.com/0ad/0ad/tree/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/art/animation/quadraped
+
+Autor: [Wildfire Games](https://www.wildfiregames.com/). Licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+Se renombraron los archivos para su uso local. La escena de Senderos modifica visualmente el material y la escala sin alterar los DAE originales. Los modelos y animaciones derivados conservan la licencia indicada.
+
+La población humana, las prendas y accesorios fueron construidos proceduralmente para la recreación.
+
+Los materiales originales que requerían texturas externas se sustituyen con un mapa procedural de pelaje. En geometrías sin UV se calculan coordenadas de textura durante la carga. Las pruebas aisladas con Chrome WebGL confirmaron escala, movimiento y carga de los tres animales.

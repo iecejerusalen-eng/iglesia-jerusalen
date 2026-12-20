@@ -104,9 +104,9 @@ export const GamesHub = () => {
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Exploración en 3D</p>
             <h2 id="senderos-title" className="mt-1 font-serif text-2xl font-bold">Senderos</h2>
-            <p className="mt-1 max-w-xl text-sm leading-6 text-teal-50">Recorre 11 escenarios inspirados en la Biblia y la historia antigua. Encuentra los 33 sellos desde Belén hasta Roma.</p>
+            <p className="mt-1 max-w-xl text-sm leading-6 text-teal-50">Explora las calles de Jerusalén en tiempos de Jesús, sus mercados y monumentos en 3D. Viaja a otros diez destinos y descubre 33 sellos bíblicos.</p>
           </div>
-          <a href="/juegos/senderos.html" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-blue-950 hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Jugar Senderos <Play size={15} fill="currentColor" /></a>
+          <a href="/juegos/senderos/index.html" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-blue-950 hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Jugar Senderos <Play size={15} fill="currentColor" /></a>
         </section>
 
         <section className="scroll-mt-28 pt-12" aria-labelledby="games-title">

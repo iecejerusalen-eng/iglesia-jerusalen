@@ -35,6 +35,7 @@ export default defineConfig({
       injectManifest: {
         maximumFileSizeToCacheInBytes: 1_500_000,
         globIgnores: [
+          '**/juegos/**',
           // Los recursos educativos pesados se cachean bajo demanda por el
           // runtime CacheFirst del service worker, no durante la instalación.
           '**/documentos/**',
@@ -164,4 +165,3 @@ export default defineConfig({
     chunkSizeWarningLimit: 2000
   }
 })
-
