@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+<defs>
+<radialGradient id="bg"><stop stop-color="#9154ff"/><stop offset="1" stop-color="#201263"/></radialGradient>
+<linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff8a8"/><stop offset=".6" stop-color="#ffc02d"/><stop offset="1" stop-color="#ec6316"/></linearGradient>
+<g id="card"><rect x="-78" y="-100" width="156" height="210" rx="24" fill="#331472"/><rect x="-78" y="-110" width="156" height="210" rx="24" fill="currentColor" stroke="white" stroke-width="5"/></g>
+</defs>
+<path fill="url(#bg)" d="M0 0h800v450H0z"/>
+<path fill="#965eff" opacity=".35" d="M400 225L0 55V0h104zM400 225L800 55V0H696zM400 225L0 380v70h100zM400 225l400 155v70H700z"/>
+<g transform="translate(238 244) rotate(-22)" color="#ef3971"><use href="#card"/><path stroke="white" stroke-linecap="round" stroke-width="23" d="M-29-34l58 58m0-58-58 58"/></g>
+<g transform="translate(562 244) rotate(22)" color="#00b9ac"><use href="#card"/><path stroke="white" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="23" d="M-42-5l30 31 53-64"/></g>
+<g transform="translate(400 204) scale(1.32)" color="url(#gold)"><use href="#card" color="#ffbc29"/><rect x="-76" y="-108" width="152" height="206" rx="22" fill="url(#gold)"/>
+<path stroke="#391576" stroke-linecap="round" stroke-width="23" fill="none" d="M-34-37C-30-94 58-71 28-24Q0-3 0 11"/><circle cy="48" r="13" fill="#391576"/></g>
+<path fill="#ffca36" d="M114 79l10 29 29 10-29 10-10 29-10-29-29-10 29-10zm566 221 9 26 26 9-26 9-9 26-9-26-26-9 26-9zM539 46l32 17-9 16-32-17zM253 392l32-17 9 16-32 17z"/>
+<path stroke="#66f9ff" stroke-width="12" d="M232 92l-15-31m458 69 36-24M85 327l27-11m399 67 22 28"/>
+</svg>
