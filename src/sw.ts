@@ -54,7 +54,8 @@ registerRoute(
 
 // Images (Cache first, network fallback)
 registerRoute(
-  ({ url }) => /\.(png|jpg|jpeg|svg|gif|webp)$/i.test(url.pathname)
+  ({ url }) => url.origin === self.location.origin
+    && /\.(png|jpg|jpeg|svg|gif|webp)$/i.test(url.pathname)
     && !url.pathname.includes('finance-proofs')
     && !url.pathname.includes('donation-proofs')
     && !url.pathname.includes('/storage/v1/object/sign/'),

@@ -127,7 +127,7 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
       renderer.autoClear = false;
     },
     render(_gl, { defaultProjectionData }) {
-      if (!renderer || map.getZoom() < 16.3) return;
+      if (!renderer || !_gl.drawingBufferWidth || !_gl.drawingBufferHeight || map.getZoom() < 16.3) return;
       camera.projectionMatrix.fromArray(defaultProjectionData.mainMatrix).multiply(world);
       renderer.resetState();
       renderer.render(scene, camera);

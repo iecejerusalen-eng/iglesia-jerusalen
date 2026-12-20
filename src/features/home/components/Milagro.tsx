@@ -5,6 +5,8 @@ import {
   Pause,
   Play,
   X,
+  Info,
+  Globe,
   RotateCcw,
   RotateCw,
   LocateFixed,
@@ -33,6 +35,8 @@ export function Milagro() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pin = useRef<HTMLButtonElement>(null);
   const locate = useRef<HTMLButtonElement>(null);
+  const [placeOpen, setPlaceOpen] = useState(true);
+  const info = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const scene = useRef<Awaited<ReturnType<typeof earthScene>>>(undefined);
   const [visible, setVisible] = useState(false);
@@ -80,10 +84,13 @@ export function Milagro() {
     };
   }, []);
   useEffect(() => {
-    scene.current?.update(visible, zoom, paused);
-  }, [visible, ready, zoom, paused]);
+    scene.current?.update(visible && mapState !== 'ready', zoom, paused);
+  }, [visible, ready, zoom, paused, mapState]);
   useEffect(() => {
-    if (focused) close.current?.focus({ preventScroll: true });
+    if (focused) {
+      setPlaceOpen(true);
+      close.current?.focus({ preventScroll: true });
+    }
   }, [focused]);
   useEffect(() => {
     if (!focused) return;
@@ -113,6 +120,10 @@ export function Milagro() {
     }, 650);
     return () => window.clearTimeout(timer);
   }, [mapState]);
+  function collapsePlace() {
+    setPlaceOpen(false);
+    requestAnimationFrame(() => info.current?.focus({ preventScroll: true }));
+  }
   function dismiss() {
     if (mapState === 'ready' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setMapState('returning');
@@ -129,7 +140,10 @@ export function Milagro() {
       data-map={mapState}
       data-paused={paused}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && focused) dismiss();
+        if (e.key === 'Escape' && focused) {
+          if (placeOpen) collapsePlace();
+          else dismiss();
+        }
       }}
     >
       <div className="milagro__orbit">
@@ -191,9 +205,15 @@ export function Milagro() {
           </button>
         )}
       </div>
-      {focused && (
+      {focused && mapState !== 'returning' && (
+        <div className="milagro__map-actions">
+          {!placeOpen && <button ref={info} type="button" onClick={() => setPlaceOpen(true)}><Info size={16} /> Iglesia Jerusalén</button>}
+          <button type="button" onClick={dismiss} aria-label="Volver al planeta"><Globe size={16} /> Planeta</button>
+        </div>
+      )}
+      {focused && placeOpen && (
         <div className="milagro__place">
-          <button ref={close} type="button" aria-label="Volver al planeta" onClick={dismiss}>
+          <button ref={close} type="button" aria-label="Cerrar información" onClick={collapsePlace}>
             <X size={18} />
           </button>
           <strong>Iglesia Jerusalén</strong>
