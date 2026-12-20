@@ -1,0 +1,12 @@
+# Habitantes animados – 0 A.D.
+
+Los cuerpos, las cabezas, texturas y animaciones se obtuvieron del proyecto 0 A.D.
+Wildfire Games, licencia CC BY-SA 3.0 (véase LICENSE-0AD.txt).
+Fuente de recursos: https://github.com/0ad/0ad/tree/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/art
+Cuerpos: meshes/skeletal (m_tunic_long y f_dress.001).
+Animaciones: animation/biped/citizen (walk_relax_m, walk_relax_f, idle_relax_m_a, idle_relax_f_long); idle normal en los DAE respectivos.
+Cabezas: meshes/props/new (head_beard_small, head_beard_large, dude_head, dudette_head_a, head_female_d).
+Texturas: textures/skins/skeletal/pers, textures/skins/skeletal/ptol, textures/skins/props/head.
+Los PNG procedentes de DDS se convirtieron de formato para su carga web.
+Los modelos se escalan y ensamblan en tiempo de ejecución, con materiales adaptados a Three.js.
+El detalle de seis habitantes cercanos utiliza los esqueletos originales y clips por nombre.

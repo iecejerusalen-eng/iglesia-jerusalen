@@ -1,0 +1,11 @@
+OBJETOS, TEXTURAS E ILUMINACIÓN · POLY HAVEN · CC0
+https://polyhaven.com/license
+Modelos glTF convertidos a GLB, simplificados con glTF Transform y Meshoptimizer. Imágenes reducidas a 512 px.
+https://polyhaven.com/a/ceramic_pot
+https://polyhaven.com/a/wicker_basket_01
+https://polyhaven.com/a/wooden_bowl_01
+https://polyhaven.com/a/wooden_crate_01
+https://polyhaven.com/a/wooden_stool_01
+https://polyhaven.com/a/jug_01
+Iluminación panorámica https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Rugosidad de large_sandstone_blocks, monastery_stone_floor y medieval_wood.

@@ -1,0 +1,6 @@
+KinemIQ, biblioteca de 35 animaciones GLB (CC0 1.0 Universal).
+Fuente local: Dossier/Animaciones/KinemIQ.zip y LICENSE.txt.
+Adaptación para Universal Base Characters de Quaternius (paquete Standard), con sus 2 esqueletos compatibles.
+Cada catálogo conserva los 35 nombres de animación originales; los clips derivados descartan traslación horizontal de pelvis y mantienen la vertical.
+Script reproducible: Dossier/mov-build/convert.py.
+Los .json.gz contienen el JSON en formato THREE.AnimationClip.parse, sin los modelos de origen.

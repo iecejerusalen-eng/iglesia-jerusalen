@@ -1,0 +1,26 @@
+Audio de 0 A.D. © Wildfire Games. CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+https://wildfiregames.com/
+Los derivados Ogg de esta carpeta conservan esa licencia. Conversión mono/estéreo, compresión y recorte a 72 s de música.
+Originales y atribuciones:
+audio-wind.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/ambient/weather/wind_11.ogg
+audio-birds.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/ambient/dayscape/day_temperate_gen_01.ogg
+audio-market.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/ambient/building/amb_trade_20.ogg
+audio-water.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/ambient/water/river_slow_21.ogg
+audio-sheep.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/fauna/animal/sheep_10.ogg
+audio-horse.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/fauna/animal/horse_idle1.ogg
+audio-work.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/resource/construction/con_wood_04.ogg
+audio-wood1.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_wood1.ogg
+audio-wood2.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_wood2.ogg
+audio-rock1.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_rock1.ogg
+audio-rock2.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_rock2.ogg
+audio-sand1.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_sand1.ogg
+audio-sand2.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_sand2.ogg
+audio-dirt1.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_gravel1.ogg
+audio-dirt2.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/singlesteps/fs_gravel2.ogg
+audio-gate.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/actor/gate/stonegate_open_21.ogg
+audio-pick.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/interface/select/resource/sel_stone_02.ogg
+audio-drop.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/attack/impact/sling_wood_01.ogg
+audio-seal.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/interface/complete/building/complete_temple.ogg
+audio-music_explore.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/music/Sands_of_Time.ogg
+audio-music_city.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/music/Land_Between_Rivers.ogg
+audio-music_temple.ogg — https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/audio/music/Eastern_Dreams.ogg
