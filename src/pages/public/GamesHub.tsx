@@ -100,6 +100,15 @@ export const GamesHub = () => {
           <Link to="/recursos/juegos/partida-en-vivo" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 text-xs font-black text-blue-950 transition hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 motion-reduce:transition-none">Entrar o crear sala <Play size={15} fill="currentColor" /></Link>
         </section>
 
+        <section aria-labelledby="senderos-title" className="mt-6 flex flex-col items-start gap-5 rounded-3xl bg-teal-950 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Exploración en 3D</p>
+            <h2 id="senderos-title" className="mt-1 font-serif text-2xl font-bold">Senderos</h2>
+            <p className="mt-1 max-w-xl text-sm leading-6 text-teal-50">Recorre 11 escenarios inspirados en la Biblia y la historia antigua. Encuentra los 33 sellos desde Belén hasta Roma.</p>
+          </div>
+          <a href="/juegos/senderos.html" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-blue-950 hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Jugar Senderos <Play size={15} fill="currentColor" /></a>
+        </section>
+
         <section className="scroll-mt-28 pt-12" aria-labelledby="games-title">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div><p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300">Escoge una actividad</p><h2 id="games-title" className="mt-1 font-serif text-3xl font-bold text-slate-950 dark:text-white">Biblioteca de juegos</h2></div>
