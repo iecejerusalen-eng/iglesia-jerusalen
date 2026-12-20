@@ -91,11 +91,11 @@ export const GamesHub = () => {
 
 const senderos = {
   title: 'Senderos', activity: 'Exploración 3D',
-  route: '/juegos/senderos/index.html', cover: '/images/games/covers/senderos.svg',
+  route: '/juegos/senderos/index.html', cover: '/images/games/covers/senderos.webp',
 };
 const liveQuiz = {
   title: 'Reto bíblico en vivo', activity: 'Sala con PIN',
-  route: '/recursos/juegos/partida-en-vivo', cover: '/images/games/covers/en-vivo.svg',
+  route: '/recursos/juegos/partida-en-vivo', cover: '/images/games/covers/en-vivo.webp',
 };
 
 function GameCard({ meta }: { meta: GameMeta }) {
