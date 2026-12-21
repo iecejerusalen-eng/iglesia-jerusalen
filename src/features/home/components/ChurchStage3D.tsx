@@ -1,33 +1,12 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
+import { loadExterior, installDetail, release } from './churchExterior';
 type StageProps = {
   mode: 'intro' | 'entering' | 'companion';
   onUnavailable: () => void;
   autoRotate: boolean;
   command: { id: number; action: 'zoom-in' | 'zoom-out' | 'reset' } | null;
 };
-
-function disposeModel(model: THREE.Object3D) {
-  const geometries = new Set<THREE.BufferGeometry>();
-  const materials = new Set<THREE.Material>();
-  const textures = new Set<THREE.Texture>();
-  model.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
-    geometries.add(node.geometry);
-    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-      materials.add(material);
-      for (const value of Object.values(material)) {
-        if (value instanceof THREE.Texture) textures.add(value);
-      }
-    }
-  });
-  textures.forEach(texture => texture.dispose());
-  materials.forEach(material => material.dispose());
-  geometries.forEach(geometry => geometry.dispose());
-}
 
 export default function ChurchStage({ mode, onUnavailable, autoRotate, command }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -55,28 +34,16 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    scene.add(new THREE.HemisphereLight(0xfff8eb, 0xd5dbe2, 1.35));
-    const sun = new THREE.DirectionalLight(0xffefd9, 1.8);
-    sun.position.set(-8, 14, 10);
-    scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xc9dfff, 0.6);
-    fill.position.set(9, 6, -5);
-    scene.add(fill);
-
     const pivot = new THREE.Group();
     scene.add(pivot);
     let alive = true;
-    let loadedModel: THREE.Group | null = null;
+    let detail: ReturnType<typeof installDetail> | undefined;
     let modelWidth = 8;
     let modelHeight = 5;
     let modelDepth = 5;
     let contactShadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/');
-    dracoLoader.setDecoderConfig({ type: 'wasm' });
-    new GLTFLoader().setDRACOLoader(dracoLoader).load('/models/iglesia-jerusalen-intro.glb', (gltf) => {
-      if (!alive) { disposeModel(gltf.scene); return; }
-      const model = gltf.scene;
+    void loadExterior('far').then(model => {
+      if (!alive) { release(model); return; }
       const box = new THREE.Box3().setFromObject(model);
       const dimensions = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
@@ -86,8 +53,8 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       modelWidth = dimensions.x * factor;
       modelHeight = dimensions.y * factor;
       modelDepth = dimensions.z * factor;
-      loadedModel = model;
       pivot.add(model);
+      detail = installDetail(scene, model, canvas, () => {});
 
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 128;
@@ -113,7 +80,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
         contactShadow.scale.set(modelWidth * 1.3, modelDepth * 1.3, 1);
         scene.add(contactShadow);
       }
-    }, undefined, () => { if (alive) onUnavailable(); });
+    }).catch(() => { if (alive) onUnavailable(); });
 
     let frame = 0;
     let contextLost = false;
@@ -164,14 +131,15 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       onUnavailable();
     };
 
+    let touring = false;
     const scheduleFrame = () => {
-      if (alive && !contextLost && !document.hidden && !frame) {
+      if (alive && !touring && !contextLost && !document.hidden && !frame) {
         frame = window.requestAnimationFrame(render);
       }
     };
 
     const visibilityChanged = () => {
-      if (document.hidden) {
+      if (document.hidden || touring) {
         window.cancelAnimationFrame(frame);
         frame = 0;
         lastTime = 0;
@@ -180,6 +148,12 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       }
     };
 
+    const tourChanged = () => {
+      touring = !!document.querySelector('.ij-tour[open]');
+      visibilityChanged();
+    };
+    document.addEventListener('church-tour', tourChanged);
+    tourChanged();
     const observer = new ResizeObserver(scheduleFrame);
     observer.observe(canvas);
     canvas.addEventListener('webglcontextlost', contextLostHandler);
@@ -329,6 +303,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       if (!dragging && !resetting) yaw += autoSpeed * dt;
       scrollVelocity *= Math.exp(-dt * 3.5);
       zoom = THREE.MathUtils.damp(zoom, currentMode === 'intro' ? targetZoom : 1, 6, dt);
+      detail?.update(currentMode === "intro" ? zoom * (renderWidth < 600 ? .86 : 1.2) : 0);
       pivot.rotation.set(pitch, yaw, 0);
 
       const aspect = Math.max(camera.aspect, 0.25);
@@ -357,6 +332,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     return () => {
       alive = false;
       window.cancelAnimationFrame(frame);
+      document.removeEventListener('church-tour', tourChanged);
       observer.disconnect();
       canvas.removeEventListener('webglcontextlost', contextLostHandler);
       document.removeEventListener('visibilitychange', visibilityChanged);
@@ -368,7 +344,8 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       canvas.removeEventListener('keydown', keyboard);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('scroll', scroll);
-      if (loadedModel) disposeModel(loadedModel);
+      detail?.dispose();
+      release(pivot);
       if (contactShadow) {
         scene.remove(contactShadow);
         contactShadow.geometry.dispose();
@@ -376,7 +353,6 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
         contactShadow.material.dispose();
       }
       renderer.dispose();
-      dracoLoader.dispose();
     };
   }, [onUnavailable]);
 

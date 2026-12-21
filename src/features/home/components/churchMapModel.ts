@@ -1,60 +1,9 @@
 import { MercatorCoordinate, type CustomLayerInterface, type Map as LibreMap } from 'maplibre-gl';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadExterior, installDetail, release } from './churchExterior';
 import { CHURCH_LOCATION } from '../../../components/map/churchLocation';
 
 const id = 'jerusalen-church-model';
-
-function release(root: THREE.Object3D) {
-  const resources = new Set<THREE.Texture | THREE.Material | THREE.BufferGeometry>();
-  root.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
-    resources.add(node.geometry);
-    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-      resources.add(material);
-      for (const value of Object.values(material))
-        if (value instanceof THREE.Texture) resources.add(value);
-    }
-  });
-  resources.forEach((resource) => resource.dispose());
-}
-
-// The architectural export has hundreds of fixed parts. Batch compatible opaque
-// meshes without changing their world transforms or duplicating their materials.
-function batchModel(model: THREE.Group) {
-  model.updateMatrixWorld(true);
-  const groups = new Map<THREE.Material, THREE.Mesh[]>();
-  model.traverse((node) => {
-    if (
-      !(node instanceof THREE.Mesh) ||
-      Array.isArray(node.material) ||
-      node.material.transparent ||
-      node.matrixWorld.determinant() <= 0 ||
-      node.children.length
-    )
-      return;
-    const group = groups.get(node.material) ?? [];
-    group.push(node);
-    groups.set(node.material, group);
-  });
-  const inverse = model.matrixWorld.clone().invert();
-  for (const [material, parts] of groups) {
-    if (parts.length < 2) continue;
-    const signature = (mesh: THREE.Mesh) =>
-      Object.keys(mesh.geometry.attributes).sort().join('/') + !!mesh.geometry.index;
-    if (parts.some((p) => signature(p) !== signature(parts[0]))) continue;
-    const geometries = parts.map((p) =>
-      p.geometry.clone().applyMatrix4(inverse.clone().multiply(p.matrixWorld)),
-    );
-    const merged = mergeGeometries(geometries);
-    geometries.forEach((g) => g.dispose());
-    if (!merged) continue;
-    parts.forEach((p) => p.removeFromParent());
-    model.add(new THREE.Mesh(merged, material));
-  }
-}
 
 function groundShadow(size: THREE.Vector3) {
   const shadow = new THREE.Mesh(
@@ -82,32 +31,20 @@ function groundShadow(size: THREE.Vector3) {
 }
 
 export async function installChurch(map: LibreMap, marker: HTMLElement, signal: AbortSignal) {
-  const decoder = new DRACOLoader().setDecoderPath('/draco/');
-  decoder.setWorkerLimit(2);
-  const loader = new GLTFLoader().setDRACOLoader(decoder);
-  const gltf = await loader
-    .loadAsync('/models/iglesia-jerusalen-intro.glb')
-    .finally(() => decoder.dispose());
-  const model = gltf.scene;
+  const model = await loadExterior('far');
   if (signal.aborted) {
     release(model);
     return;
   }
 
-  batchModel(model);
+
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
   const bounds = new THREE.Box3().setFromObject(model);
   const middle = bounds.getCenter(new THREE.Vector3());
   model.position.set(-middle.x, -bounds.min.y, -middle.z);
-  const sun = new THREE.DirectionalLight(0xfff2dd, 1.85);
-  sun.position.set(-9, 16, 12);
-  scene.add(
-    model,
-    groundShadow(bounds.getSize(new THREE.Vector3())),
-    sun,
-    new THREE.HemisphereLight(0xfffaff, 0xc8d9f0, 1.15),
-  );
+  scene.add(model, groundShadow(bounds.getSize(new THREE.Vector3())));
+  const detail = installDetail(scene, model, map.getCanvas(), () => map.triggerRepaint());
 
   // Convert the GLB's Y-up metres to MapLibre's east, south and altitude axes.
   const anchor = MercatorCoordinate.fromLngLat(CHURCH_LOCATION.coords, 0);
@@ -121,6 +58,7 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
   let rendered = false;
   let failed = false;
   function syncMarker() {
+    detail.update(2 ** (map.getZoom() - 18.55));
     marker.hidden = rendered && !!renderer && map.getZoom() >= 16.3;
   }
   const layer: CustomLayerInterface = {
@@ -177,6 +115,7 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
     () => {
       map.off('style.load', attach);
       map.off('zoom', syncMarker);
+      detail.dispose();
       release(scene);
     },
     { once: true },

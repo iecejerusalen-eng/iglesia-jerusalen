@@ -1,3 +1,4 @@
+import { ChurchTour } from './ChurchTour';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
@@ -170,9 +171,12 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
               <p className="church-welcome__hint"><Maximize2 size={14} aria-hidden="true" /><span className="church-welcome__hint-desktop">Arrastra para girar · Rueda para acercar</span><span className="church-welcome__hint-mobile">Desliza para girar · Pellizca para acercar</span></p>
             </>
           )}
+          <div className="ij-entry">
+          {phase === 'intro' && <ChurchTour />}
           <button type="button" className="church-welcome__enter" onClick={enter} disabled={phase === 'entering'}>
             Entrar <span aria-hidden="true">↗</span>
           </button>
+          </div>
         </div>
       )}
         </div>

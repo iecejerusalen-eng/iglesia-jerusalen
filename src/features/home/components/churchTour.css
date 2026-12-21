@@ -1,0 +1,51 @@
+.ij-entry {position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto;white-space:nowrap}
+.ij-entry .church-welcome__enter,.ij-entry .church-welcome__enter:is(:hover,:focus-visible){position:static;transform:none}
+.ij-entry .ij-visit,.milagro .milagro__map-actions .ij-visit{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;gap:4px;border:1px solid #c9eaff70;border-radius:30px;background:linear-gradient(120deg,#123d70,#061d38);box-shadow:0 7px 22px #061c3833;color:white;font-size:13px;font-weight:700}
+.ij-visit svg{color:#ffd981;margin-right:3px}
+.ij-visit:hover{filter:brightness(1.25)}
+.milagro .milagro__map-actions .ij-visit{background:#ffdfa1;color:#112948}
+.milagro .ij-visit svg{color:inherit}
+@media(max-width:760px){
+ .milagro .milagro__map-actions .ij-visit{padding:0 12px}
+ .milagro .ij-info-label,.milagro .ij-visit span{display:none}
+ .milagro .milagro__map-actions button{padding-inline:10px;min-width:44px;justify-content:center}
+}
+.ij-tour[open]{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-height:none;max-width:none;border:0;background:#07182b;color:white;overflow:hidden;overscroll-behavior:none;cursor:auto}
+.ij-tour::backdrop{background:#07182b}
+.ij-tour canvas,.ij-tour img{width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+.ij-tour canvas:active{cursor:grabbing}
+.ij-tour header,.ij-tour footer{position:absolute;inset:0 0 auto;display:flex;pointer-events:none;align-items:start;justify-content:space-between;background:linear-gradient(#041329df,transparent);padding: max(22px,env(safe-area-inset-top)) 5vw 58px}
+.ij-tour footer{inset:auto 0 0;flex-direction:column;align-items:center;background:linear-gradient(transparent,#041329ef);padding:46px 12px max(22px,env(safe-area-inset-bottom));gap:9px}
+.ij-tour small{font:700 11px system-ui;letter-spacing:.2em;color:#ffe09b}
+.ij-tour h2{font:600 clamp(26px,4vw,48px)/1.1 Georgia,serif;margin-top:5px;color:white;text-shadow:0 2px 14px #00152b70}
+.ij-tour p{font-size:13px;color:white;text-shadow:0 1px 5px black}
+.ij-tour nav,.ij-tour-controls,.ij-tour header button,.ij-tour-status{display:flex;gap:4px;padding:5px;border:1px solid #fff4;box-shadow:0 10px 25px #02122933;background:#071831d9;backdrop-filter:blur(15px);border-radius:28px;pointer-events:auto}
+.ij-tour button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;font-weight:650;font-size:14px;border-radius:24px;color:white;pointer-events:auto;cursor:pointer}
+.ij-tour button svg{width:19px}
+.ij-tour button:hover{background:#ffffff24}
+.ij-tour button[aria-pressed=true]{color:#0a2340;background:#ffe0a1}
+.ij-tour button:focus-visible{outline:2px solid white;outline-offset:1px}
+.ij-tour-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;white-space:nowrap}
+@media(max-width:700px){
+ .ij-tour nav{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,420px)}
+ .ij-tour button{font-size:12px;padding-inline:4px}
+ .ij-tour footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){
+ .ij-tour footer{flex-direction:row;justify-content:center;gap:6px;padding-bottom:6px}
+ .ij-tour p{display:none}
+ .ij-tour button{font-size:12px;padding-inline:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ij-tour[open]{animation:ij-reveal .32s ease-out}
+ .ij-tour button{transition:background .2s,color .2s}
+ .ij-tour canvas{transition:opacity .22s}
+ .ij-tour:has(.ij-tour-status) canvas{opacity:.45}
+ @keyframes ij-reveal{from{opacity:0;transform:scale(1.025)}}
+}
+.milagro .milagro__map-actions{width:max-content;align-items:center}
+.milagro .milagro__map-actions button{position:static;width:max-content;max-width:none;flex:none;height:44px;margin:0;transform:none}
+.milagro .milagro__map-actions .ij-visit{min-width:154px}
+@media(max-width:760px){
+ .milagro .milagro__map-actions .ij-visit{min-width:82px}
+}

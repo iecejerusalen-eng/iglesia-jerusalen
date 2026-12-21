@@ -1,3 +1,9 @@
+## [1.14.97] - 2026-12-20
+
+### Nuevo
+- Explora seis espacios de Iglesia Jerusalén en 360° desde la bienvenida y el mapa. Usa el dedo, el ratón o el teclado y vuelve a la vista anterior al cerrar.
+- La fachada 3D ajusta su nivel de detalle al acercarte. Las panorámicas se descargan al elegir cada espacio.
+
 ## [1.14.96] - 2026-12-20
 
 ### Corregido

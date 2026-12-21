@@ -73,9 +73,25 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await expect(page.getByRole('button', { name: 'Volver a ver la bienvenida 3D' })).toBeVisible();
   });
 
+  test('keeps-the-light-model-when-detail-is-offline', async ({ page }) => {
+    let failed = false;
+    await page.route('**/models/jerusalen-b5-near.glb', async route => {
+      await route.abort();
+      failed = true;
+    });
+    await openHome(page);
+    await openWelcome(page);
+    await expect.poll(() => failed).toBeTruthy();
+    const canvas = page.locator('.church-welcome__canvas');
+    await expect(canvas).toHaveAttribute('data-church-lod', 'far');
+    await page.getByLabel('Acercar modelo').click();
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute('data-church-lod', 'far');
+  });
+
   test('falls-back-when-model-request-fails', async ({ page }) => {
     let modelRequestAborted = false;
-    await page.route('**/models/iglesia-jerusalen-intro.glb', async (route) => {
+    await page.route('**/models/jerusalen-b5-*.glb', async (route) => {
       modelRequestAborted = true;
       await route.abort();
     });
@@ -156,4 +172,46 @@ test.describe('resiliencia de la bienvenida 3D', () => {
       expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
     }
   });
+});
+test('visita 360 conserva la bienvenida al salir y carga las salas a demanda', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/models/tour/')) requests.push(request.url());
+  });
+  await openHome(page);
+  await openWelcome(page);
+  const welcome = page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' });
+  const trigger = welcome.getByRole('button', { name: 'Recorrido 360°' });
+  expect(requests).toHaveLength(0);
+  await trigger.click();
+  const tour = page.getByRole('dialog', { name: 'Visita virtual' });
+  await expect(tour).toBeVisible();
+  await expect(tour.getByRole('status')).toHaveCount(0);
+  expect(requests.map(url => url.split('/').pop())).toEqual(['nave-4096.webp']);
+  await tour.getByRole('button', { name: 'Balcón' }).click();
+  await expect(tour.getByRole('heading', { name: 'Balcón' })).toBeVisible();
+  await expect(tour.getByRole('status')).toHaveCount(0);
+  expect(requests.at(-1)).toContain('balcon-4096.webp');
+  await page.keyboard.press('Escape');
+  await expect(tour).toHaveCount(0);
+  await expect(welcome).toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('la vista sin WebGL oculta el espacio anterior y permite reintentar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route('**/models/tour/altar-*.webp', route => route.abort());
+  await openHome(page, true);
+  await openWelcome(page);
+  await page.getByRole('button', { name: 'Recorrido 360°' }).click();
+  const tour = page.getByRole('dialog', { name: 'Visita virtual' });
+  await expect(tour.getByRole('img', { name: 'Nave' })).toBeVisible();
+  await tour.getByRole('button', { name: 'Altar' }).click();
+  const retry = tour.getByRole('button', { name: /Reintentar/ });
+  await expect(retry).toBeVisible();
+  await expect(tour.locator('img')).toHaveCount(0);
+  await page.unroute('**/models/tour/altar-*.webp');
+  await retry.click();
+  await expect(tour.getByRole('img', { name: 'Altar' })).toBeVisible();
 });
