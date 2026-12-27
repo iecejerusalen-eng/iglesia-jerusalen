@@ -1,3 +1,4 @@
+import '@/config/maplibreWorker';
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapAvailability } from './MapAvailability';
 import { hasValidCoordinates } from '../utils/geoAnalysis';

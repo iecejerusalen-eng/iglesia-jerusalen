@@ -1,3 +1,4 @@
+import '@/config/maplibreWorker';
 import { useState, useRef, useEffect } from 'react';
 import { MapPin, X, Search, Loader2 } from 'lucide-react';
 import Map, { Marker, NavigationControl, type MapRef } from 'react-map-gl/maplibre';

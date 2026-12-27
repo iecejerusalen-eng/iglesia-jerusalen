@@ -1,3 +1,4 @@
+import '@/config/maplibreWorker';
 import { Map, Marker, NavigationControl, AttributionControl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { CHURCH_LOCATION } from '../../../components/map/churchLocation';

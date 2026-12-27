@@ -1,3 +1,7 @@
+## 27-dic-2026 — Rendimiento inicial
+
+La biblioteca de mapas se carga con las pantallas que la necesitan. La imagen de portada ofrece tamaños adaptados. La validación local y las mediciones de producción constan en la auditoría Lighthouse.
+
 ## 27-dic-2026 — Accesibilidad, SEO y carga inicial
 
 Se ajustaron controles y contraste, metadatos y carga diferida. Se restringió la caché de imágenes públicas y la navegación desde notificaciones. Se conservan las protecciones de acceso y las funciones 3D existentes. La puntuación de rendimiento depende del dispositivo y queda pendiente de medición en producción.

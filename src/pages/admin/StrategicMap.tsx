@@ -1,3 +1,4 @@
+import '@/config/maplibreWorker';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { toast } from 'sonner';

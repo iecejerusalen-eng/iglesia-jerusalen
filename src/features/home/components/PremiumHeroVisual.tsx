@@ -3,6 +3,8 @@ import { ArrowUpRight, Clock3, MapPin } from 'lucide-react';
 import './welcomeEditorial.css';
 import { Link } from 'react-router-dom';
 import fachadaImage from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.webp';
+import fachadaSmall from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03-480.webp';
+import fachadaMedium from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03-800.webp';
 import BlockRenderer from '../../../components/public/DeferredBlockRenderer';
 import type { PageSection } from '../types';
 interface PremiumHeroVisualProps {
@@ -22,7 +24,7 @@ export const PremiumHeroVisual = ({ subtitle, contentBlocks, coverImage }: Premi
 
   return (
     <section id="hero" aria-labelledby="hero-title" className="ij-welcome">
-      <img className="ij-cover" src={imageSource} fetchPriority="high" decoding="async"
+      <img className="ij-cover" src={imageSource} srcSet={imageSource === fachadaImage ? `${fachadaSmall} 480w, ${fachadaMedium} 800w, ${fachadaImage} 1448w` : undefined} sizes={imageSource === fachadaImage ? "100vw" : undefined} fetchPriority="high" decoding="async"
         alt={imageSource === fachadaImage ? 'Visualización de la fachada de Iglesia Jerusalén' : 'Imagen de portada de Iglesia Jerusalén'}
         onError={() => setFailedImage(requestedImage)} />
       <div className="ij-intro">

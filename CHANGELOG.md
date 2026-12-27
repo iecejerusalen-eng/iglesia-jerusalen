@@ -1,3 +1,8 @@
+## [1.14.99] - 2026-12-27
+
+### Mejorado
+- El mapa se descarga al abrirlo y la portada adapta su imagen a cada pantalla para reducir la carga inicial.
+
 ## [1.14.98] - 2026-12-27
 
 ### Mejorado

@@ -1,3 +1,4 @@
+import '@/config/maplibreWorker';
 import React, {
   forwardRef,
   useImperativeHandle,
