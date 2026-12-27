@@ -8,7 +8,8 @@ import UnsavedNavigationGuard from './components/admin/UnsavedNavigationGuard';
 import { useAuthStore } from './store/useAuthStore';
 import { Toaster as SonnerToaster } from 'sonner';
 import ScrollToTop from './components/common/ScrollToTop';
-import ConfirmDialog from './components/common/ConfirmDialog';
+import { useConfirmStore } from './store/useConfirmStore';
+const ConfirmDialog = lazy(() => import('./components/common/ConfirmDialog'));
 import AppRouter from './routes/AppRouter';
 
 // Heavy modals — lazy loaded so they don't block the initial bundle
@@ -45,6 +46,13 @@ function SearchPaletteGate() {
     };
   }, []);
   return isOpen ? <SearchPalette /> : null;
+}
+
+function ConfirmDialogGate() {
+  const isOpen = useConfirmStore((state) => state.isOpen);
+  const hasOpened = useRef(false);
+  if (isOpen) hasOpened.current = true;
+  return hasOpened.current ? <Suspense fallback={<p role="status" className="fixed bottom-4 left-4 z-[9999] rounded-lg bg-slate-900 px-4 py-2 text-white">Cargando confirmación…</p>}><ConfirmDialog /></Suspense> : null;
 }
 
 function AccountPrompts() {
@@ -172,7 +180,7 @@ export default function App() {
               duration: 4000,
             }}
           />
-          <ConfirmDialog />
+          <ConfirmDialogGate />
           <RouterProvider router={router}/>
         </GlobalErrorBoundary>
       </HelmetProvider>

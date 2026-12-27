@@ -1,3 +1,7 @@
+## 27-dic-2026 — Confirmaciones bajo demanda
+
+El diálogo de confirmación se carga al solicitarlo y conserva la respuesta de confirmar o cancelar. Se verificaron ambas acciones y la descarga inicial en pruebas locales.
+
 ## 27-dic-2026 — Imágenes adaptables en Visita
 
 Las fotografías de fachada y auditorio ofrecen tamaños adaptados. La precarga de la fachada se limita a /visita y conserva los originales. Se verificó la descarga única de la imagen elegida en móvil y escritorio.

@@ -1,3 +1,8 @@
+## [1.14.102] - 2026-12-27
+
+### Mejorado
+- Las confirmaciones se cargan al solicitarlas para reducir la descarga inicial de las páginas.
+
 ## [1.14.101] - 2026-12-27
 
 ### Mejorado
