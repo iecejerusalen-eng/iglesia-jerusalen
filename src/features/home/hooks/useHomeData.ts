@@ -9,7 +9,7 @@ import { fetchPublicChurchAnnouncements } from '../../announcements/service';
 import type { ChurchAnnouncement } from '../../announcements/types';
 import { ecuadorDateKey } from '../../../utils/dateInEcuador';
 
-export const useHomeData = () => {
+export const useHomeData = (loadSecondaryContent = true) => {
   const unpublishedStats = { members: 0, baptized: 0, cells: 0, kids: 0, youth: 0 };
 
   const sectionsQuery = useQuery({
@@ -46,6 +46,7 @@ export const useHomeData = () => {
 
   const sermonsQuery = useQuery({
     queryKey: ['homeSermons'],
+    enabled: loadSecondaryContent,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sermons')
@@ -65,6 +66,7 @@ export const useHomeData = () => {
 
   const eventsQuery = useQuery({
     queryKey: ['homeEvents'],
+    enabled: loadSecondaryContent,
     queryFn: async () => {
       const todayStr = ecuadorDateKey();
       const { data, error } = await supabase
@@ -91,6 +93,7 @@ export const useHomeData = () => {
 
   const announcementsQuery = useQuery<ChurchAnnouncement[]>({
     queryKey: ['homeChurchAnnouncements'],
+    enabled: loadSecondaryContent,
     queryFn: async () => {
       try {
         return await fetchPublicChurchAnnouncements(3, { excludePastEvents: true });
@@ -104,6 +107,7 @@ export const useHomeData = () => {
 
   const birthdaysQuery = useQuery({
     queryKey: ['publicBirthdaysRaw'],
+    enabled: loadSecondaryContent,
     queryFn: fetchPublicBirthdays,
   });
 

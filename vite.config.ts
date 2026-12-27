@@ -4,6 +4,33 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
+import { readFileSync } from 'node:fs'
+import { publicRoutePreloads } from './scripts/public-route-preloads'
+
+// Keep the application shell and primary public route available offline.
+// Other modules remain cached on first use by src/sw.ts.
+function limitPrecache(entries: Array<{ url: string; revision: string | null; size: number }>) {
+  type Chunk = { file: string; imports?: string[]; css?: string[]; assets?: string[]; isEntry?: boolean };
+  const chunks = JSON.parse(readFileSync(path.resolve(__dirname, process.env.AUDIT_BUILD_DIR ?? 'dist', '.vite/manifest.json'), 'utf8')) as Record<string, Chunk>;
+  const required = new Set<string>(['index.html']);
+  const visited = new Set<string>();
+  const includeChunk = (key: string) => {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const chunk = chunks[key];
+    if (!chunk) return;
+    [chunk.file, ...(chunk.css ?? []), ...(chunk.assets ?? [])].forEach((file) => required.add(file));
+    (chunk.imports ?? []).forEach(includeChunk);
+  };
+  Object.entries(chunks).forEach(([key, chunk]) => {
+    if (chunk.isEntry || key.endsWith('/PublicLayout.tsx') || key.endsWith('/Home.tsx') || key.endsWith('/GlobalContextMenu.tsx')) includeChunk(key);
+  });
+  const shellAssets = /(?:^|\/)(?:emblema-iglesia-jerusalen-|logo-iglesia-jerusalen-horizontal-|Fachada Iglesia Jerusalén v03-).+|\.woff2$/;
+  return {
+    manifest: entries.filter((entry) => required.has(entry.url) || shellAssets.test(entry.url)),
+    warnings: [],
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -27,13 +54,22 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    publicRoutePreloads(),
     VitePWA({ 
       strategies: 'injectManifest',
+      injectRegister: false,
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
       injectManifest: {
-        maximumFileSizeToCacheInBytes: 1_500_000,
+        maximumFileSizeToCacheInBytes: 8_000_000,
+        manifestTransforms: [limitPrecache],
+        globPatterns: [
+          '**/*.{js,css,html,woff2}',
+          '**/assets/emblema-iglesia-jerusalen-*.svg',
+          '**/assets/logo-iglesia-jerusalen-horizontal-*.svg',
+          '**/assets/Fachada Iglesia Jerusalén v03-*.webp',
+        ],
         globIgnores: [
           '**/juegos/**',
           // Los recursos educativos pesados se cachean bajo demanda por el
@@ -51,7 +87,8 @@ export default defineConfig({
           '**/assets/*Editor*.js',
           '**/assets/*Control*.js',
           '**/assets/*Planner*.js',
-          '**/assets/*Board*.js',
+          '**/assets/ProductionBoard-*.js',
+          '**/assets/IdeasBoard-*.js',
           '**/assets/*Kiosk*.js',
           '**/assets/*Settings*.js',
           '**/assets/*Builder*.js',
@@ -113,54 +150,27 @@ export default defineConfig({
     })
   ],
   build: {
+    manifest: true,
+    rolldownOptions: {
+      output: {
+        strictExecutionOrder: true,
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [{
+            name: 'icons',
+            test: /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/,
+            entriesAware: true,
+            entriesAwareMergeThreshold: 12000,
+          }],
+        },
+      },
+    },
     minify: 'terser',
     terserOptions: {
       compress: {
         drop_console: true,
         drop_debugger: true,
       },
-    },
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('maplibre-gl') || id.includes('react-map-gl') || id.includes('maplibre')) {
-              return 'maplibre';
-            }
-            if (id.includes('@supabase') || id.includes('supabase-js')) {
-              return 'supabase';
-            }
-            if (id.includes('framer-motion')) {
-              return 'framer-motion';
-            }
-            if (id.includes('@tiptap')) {
-              return 'tiptap';
-            }
-            if (id.includes('emoji-mart') || id.includes('@emoji-mart')) {
-              return 'emoji-mart';
-            }
-            if (id.includes('react-router-dom')) {
-              return 'vendor-libs';
-            }
-            if (id.includes('recharts')) {
-              return 'charts';
-            }
-            if (id.includes('zod') || id.includes('react-hook-form')) {
-              return 'forms';
-            }
-            if (id.includes('zustand')) {
-              return 'state';
-            }
-            if (id.includes('sonner')) {
-              return 'ui-primitives';
-            }
-            if (id.includes('react') || id.includes('react-dom')) {
-              return 'react-core';
-            }
-            return undefined;
-          }
-        }
-      }
     },
     chunkSizeWarningLimit: 2000
   }

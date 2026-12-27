@@ -152,7 +152,7 @@ export default function TimeGrid({ currentDate, viewType, customDays, events, on
                       draggable
                       onDragStart={(e) => { e.dataTransfer.setData('text/event-id', event.id); e.dataTransfer.effectAllowed = 'move'; }}
                       onClick={() => onEditEvent(event)}
-                      aria-label={`Editar ${event.title}; arrastra para moverlo de fecha`}
+                      aria-label={`${event.start_time || ""}${event.end_time ? ` - ${event.end_time}` : ""} ${event.emoji || ""} ${event.title}; editar evento`.trim()}
                       title="Arrastra para cambiar de fecha; haz clic para editar"
                       className="event-item absolute left-1 right-1 rounded-lg bg-primary/90 backdrop-blur border border-primary text-white p-1.5 shadow-sm overflow-hidden cursor-grab active:cursor-grabbing hover:bg-blue-600 transition-colors z-10"
                       style={{ top: `${top}px`, height: `${height}px` }}

@@ -141,10 +141,10 @@ export default function PresentationLayout() {
           <span className="font-bold truncate max-w-[200px]">Ecosistema Jerusalén</span>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={toggleTheme} className="p-2 bg-gray-100 dark:bg-white/5 rounded-full">
+          <button type="button" aria-label="Cambiar tema" onClick={toggleTheme} className="p-2 bg-gray-100 dark:bg-white/5 rounded-full">
             {theme === 'dark' ? <Sun className="w-5 h-5 text-yellow-500" /> : <Moon className="w-5 h-5 text-indigo-500" />}
           </button>
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 bg-gray-100 dark:bg-white/5 rounded-full">
+          <button type="button" aria-label={sidebarOpen ? "Cerrar navegación" : "Abrir navegación"} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 bg-gray-100 dark:bg-white/5 rounded-full">
             {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
@@ -191,7 +191,7 @@ export default function PresentationLayout() {
 
         <div className="p-4 border-t border-gray-200 dark:border-white/10 hidden lg:flex justify-between items-center">
           <span className="text-xs text-gray-500 font-medium">Versión Interactiva 3.0</span>
-          <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+          <button type="button" aria-label="Cambiar tema" onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
             {theme === 'dark' ? <Sun className="w-4 h-4 text-yellow-500" /> : <Moon className="w-4 h-4 text-indigo-500" />}
           </button>
         </div>

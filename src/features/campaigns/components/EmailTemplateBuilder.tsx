@@ -319,7 +319,7 @@ export const EmailTemplateBuilder: React.FC = () => {
               <label className="block text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400 mb-1.5">
                 Categoría
               </label>
-              <select
+              <select aria-label="Categoría de la plantilla"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"

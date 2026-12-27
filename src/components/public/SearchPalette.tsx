@@ -174,40 +174,15 @@ export default function SearchPalette() {
   // Permiso para buscar miembros en el CRM
   const canSearchMembers = !isGuest && (isSuperAdminOrPastor || hasPermission('members', 'view'));
 
-  // Pre-cargar índice al montar o abrir
+  // Cargar el índice cuando el usuario abre el buscador.
   useEffect(() => {
+    if (!isOpen) return;
     let isMounted = true;
     preloadSearchIndex().then((items) => {
       if (isMounted) setPreloadedItems(items);
     });
     return () => { isMounted = false; };
   }, [isOpen]);
-
-  // Atajo universal Ctrl+K / ⌘K y escuchas de eventos (funciona en público, admin y toda la app)
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (isOpen) close(); else useSearchStore.getState().open();
-      }
-    };
-
-    const handleCustomOpen = () => {
-      useSearchStore.getState().open();
-    };
-
-    document.addEventListener('keydown', down);
-    window.addEventListener('open-command-palette', handleCustomOpen);
-    window.addEventListener('search:open', handleCustomOpen);
-    window.addEventListener('admin-command-menu:open', handleCustomOpen);
-
-    return () => {
-      document.removeEventListener('keydown', down);
-      window.removeEventListener('open-command-palette', handleCustomOpen);
-      window.removeEventListener('search:open', handleCustomOpen);
-      window.removeEventListener('admin-command-menu:open', handleCustomOpen);
-    };
-  }, [isOpen, close]);
 
   // Limpiar estado al cerrar
   useEffect(() => {

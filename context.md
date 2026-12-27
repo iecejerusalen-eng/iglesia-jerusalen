@@ -1,3 +1,7 @@
+## 27-dic-2026 — Accesibilidad, SEO y carga inicial
+
+Se ajustaron controles y contraste, metadatos y carga diferida. Se restringió la caché de imágenes públicas y la navegación desde notificaciones. Se conservan las protecciones de acceso y las funciones 3D existentes. La puntuación de rendimiento depende del dispositivo y queda pendiente de medición en producción.
+
 ## 20-dic-2026 — Estabilidad WebGL
 
 Se reprodujeron 390 advertencias de framebuffer sin tamaño durante la llegada al mapa. Se sincronizó el viewport de Three.js con el buffer de MapLibre y se añadieron comprobaciones de tamaño y ciclo de vida a bienvenida, planeta e Ink Background. QA Chrome móvil/escritorio, temas claro/oscuro, cambios de viewport, ocultación y retorno al planeta sin errores GPU.

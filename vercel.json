@@ -25,6 +25,15 @@
   ],
   "headers": [
     {
+      "source": "/:privateSection(admin|lms|checkout|order-success|mis-aportes|mis-compras|mi-horario|mi-iglesia|registro-miembro|cart)/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

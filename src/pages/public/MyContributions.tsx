@@ -129,6 +129,7 @@ export default function MyContributions() {
     <main className="mx-auto max-w-6xl space-y-7 px-4 py-12 text-slate-900 dark:text-white">
       <Helmet>
         <title>Mis aportes privados | Iglesia Jerusalén</title>
+        <meta name="description" content="Consulta tu historial privado de aportes en Iglesia Jerusalén." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <header className="flex flex-wrap justify-between gap-4">

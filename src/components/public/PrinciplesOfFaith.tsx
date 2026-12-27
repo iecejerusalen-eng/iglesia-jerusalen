@@ -598,7 +598,7 @@ export default function PrinciplesOfFaith() {
                       {currentCategory.description}
                     </p>
                   </div>
-                  <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest font-mono">
+                  <span className="text-[10px] font-bold text-gray-600 dark:text-slate-300 uppercase tracking-widest font-mono">
                     {currentCategory.principles.length} {currentCategory.principles.length === 1 ? 'doctrina' : 'doctrinas'}
                   </span>
                 </div>

@@ -1,3 +1,12 @@
+## [1.14.98] - 2026-12-27
+
+### Mejorado
+- Mejoramos la accesibilidad, los nombres de controles y el contraste en páginas públicas y del panel.
+- Optimizamos la carga inicial y la caché de la aplicación, y mejoramos la información para buscadores.
+
+### Corregido
+- Reforzamos la sanitización del contenido y los enlaces de notificaciones, y limitamos la caché de imágenes públicas al mismo sitio.
+
 ## [1.14.97] - 2026-12-20
 
 ### Nuevo

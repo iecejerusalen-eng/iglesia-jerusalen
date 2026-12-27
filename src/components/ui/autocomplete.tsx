@@ -371,6 +371,8 @@ export const AutocompleteInput = React.forwardRef<HTMLInputElement, Autocomplete
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? "Cerrar opciones" : "Abrir opciones"}
+              aria-expanded={isOpen}
               className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <ChevronDown

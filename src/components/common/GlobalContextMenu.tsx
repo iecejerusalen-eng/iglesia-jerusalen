@@ -75,6 +75,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
   const { hasPermission } = usePermissions();
   const [isRouteOpen, setIsRouteOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [hasOpenedMobileDrawer, setHasOpenedMobileDrawer] = useState(false);
   const isMobile = useIsMobile();
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -174,6 +175,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
     touchTimerRef.current = setTimeout(() => {
       touchTimerRef.current = null;
       if (window.getSelection()?.toString().trim()) return;
+      setHasOpenedMobileDrawer(true);
       setIsMobileDrawerOpen(true);
       navigator.vibrate?.(50);
     }, 550);
@@ -218,6 +220,7 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
             handleTouchEndOrMove();
             if (preservesNativeMenu) return;
             event.preventDefault();
+            setHasOpenedMobileDrawer(true);
             setIsMobileDrawerOpen(true);
             navigator.vibrate?.(50);
           }}
@@ -226,12 +229,12 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
         </div>
 
         <Suspense fallback={null}>
-          <MobileContextDrawer
+          {hasOpenedMobileDrawer && <MobileContextDrawer
             isOpen={isMobileDrawerOpen}
             onClose={() => setIsMobileDrawerOpen(false)}
             onOpenRoute={() => setIsRouteOpen(true)}
             onOpenSearch={handleOpenSearch}
-          />
+          />}
         </Suspense>
 
         {routeModal}

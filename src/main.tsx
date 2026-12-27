@@ -24,6 +24,24 @@ const queryClient = new QueryClient({
 
 import { Analytics } from "@vercel/analytics/react";
 
+// Register after the initial page has loaded so the PWA does not block rendering.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const registerServiceWorker = () => {
+    void navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((error: unknown) => {
+      console.warn('No se pudo registrar la aplicación sin conexión.', error)
+    })
+  }
+  const scheduleRegistration = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(registerServiceWorker, { timeout: 5000 })
+    } else {
+      window.setTimeout(registerServiceWorker, 1000)
+    }
+  }
+  if (document.readyState === 'complete') scheduleRegistration()
+  else window.addEventListener('load', scheduleRegistration, { once: true })
+}
+
 setWorkerUrl(maplibreWorkerUrl)
 
 createRoot(document.getElementById('root')!).render(
@@ -31,7 +49,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <FinanceSessionPrivacy />
       <App />
-      <Analytics />
+      {window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && <Analytics />}
       {ReactQueryDevtools && (
         <Suspense fallback={null}>
           <ReactQueryDevtools initialIsOpen={false} />

@@ -22,7 +22,7 @@ const AdminHeader = ({ title, description, action, children, eyebrow = 'Panel ad
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-gray-500 sm:text-sm">
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-gray-600 dark:text-gray-300 sm:text-sm">
             {description}
           </p>
         )}

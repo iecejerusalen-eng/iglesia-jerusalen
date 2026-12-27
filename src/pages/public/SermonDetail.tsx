@@ -351,7 +351,7 @@ const SermonDetail = () => {
                       <h4 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                         {sermon.speakers.first_name} {sermon.speakers.last_name}
                       </h4>
-                      <span className="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-primary/10 text-primary dark:text-blue-200 text-[10px] font-bold rounded-full uppercase tracking-wider">
                         {sermon.speakers.role}
                       </span>
                     </div>

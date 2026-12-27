@@ -1,0 +1,21 @@
+# Iglesia Jerusalén
+
+> Sitio público de la Iglesia del Evangelio Cuadrangular Jerusalén en Milagro, Guayas, Ecuador.
+
+Información institucional, horarios de culto, dirección, ministerios, eventos, enseñanzas bíblicas y recursos publicados de la comunidad.
+
+## Información institucional
+
+- [Inicio](https://www.iecejerusalen.com/): Presentación de la iglesia y actividades vigentes.
+- [Planifica tu visita](https://www.iecejerusalen.com/visita): Horarios, ubicación e información para visitantes.
+- [Nosotros](https://www.iecejerusalen.com/nosotros): Historia, identidad y fe Cuadrangular.
+- [Contacto](https://www.iecejerusalen.com/contacto): Canales oficiales de comunicación.
+
+## Recursos públicos
+
+- [Ministerios](https://www.iecejerusalen.com/ministerios): Áreas de servicio de la iglesia.
+- [Eventos](https://www.iecejerusalen.com/eventos): Actividades y encuentros publicados.
+- [Prédicas](https://www.iecejerusalen.com/predicas): Mensajes y enseñanzas.
+- [Programas](https://www.iecejerusalen.com/programas): Formación y discipulado.
+- [Biblia](https://www.iecejerusalen.com/recursos/biblia): Lector y recursos bíblicos.
+- [Sitemap](https://www.iecejerusalen.com/sitemap.xml): Índice de las páginas públicas.

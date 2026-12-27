@@ -836,7 +836,7 @@ export function ChurchRouteMap({
             href={wazeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-sky-600 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-sky-800 transition cursor-pointer"
           >
             <span>Waze</span>
             <ExternalLink className="h-3 w-3" />

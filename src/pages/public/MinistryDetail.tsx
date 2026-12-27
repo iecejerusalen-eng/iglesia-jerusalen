@@ -230,8 +230,7 @@ const MinistryDetail = () => {
       {/* Botón Volver */}
       <Link 
         to="/ministerios"
-        style={{ color: ministry.theme_color || '#1E3A8A' }}
-        className="inline-flex items-center gap-2 text-sm hover:opacity-80 font-semibold transition-opacity"
+        className="inline-flex items-center gap-2 text-sm text-blue-800 dark:text-blue-300 hover:underline font-semibold transition-opacity"
       >
         <ArrowLeft size={16} />
         Volver a Ministerios
@@ -492,13 +491,12 @@ const MinistryDetail = () => {
       <AnimeFadeUp>
         <div id="ministry_join" className="bg-gray-50/40 dark:bg-slate-800/40 rounded-2xl border border-gray-150 dark:border-slate-800 p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6 scroll-mt-28">
         <div className="space-y-2 text-center md:text-left">
-          <h3 
-            style={{ color: ministry.theme_color || '#1E3A8A' }}
-            className="font-serif font-bold text-xl flex items-center gap-2 justify-center md:justify-start"
+          <h2
+            className="font-serif font-bold text-xl text-blue-800 dark:text-blue-300 flex items-center gap-2 justify-center md:justify-start"
           >
             <Users size={20} />
             ¿Quieres ser parte de {ministry.name}?
-          </h3>
+          </h2>
           <p className="text-gray-500 dark:text-gray-400 text-xs md:text-sm">
             Si deseas unirte como colaborador o participar de este grupo, ¡nos encantaría recibirte!
           </p>
@@ -506,8 +504,7 @@ const MinistryDetail = () => {
         <MagneticButton>
           <Link 
             to="/contacto"
-            style={{ backgroundColor: ministry.theme_color || '#1E3A8A' }}
-            className="px-6 py-2.5 hover:opacity-95 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all text-xs inline-block"
+            className="px-6 py-2.5 bg-blue-800 hover:bg-blue-900 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all text-xs inline-block"
           >
             Contactar Líder
           </Link>
@@ -521,8 +518,7 @@ const MinistryDetail = () => {
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-gray-150 dark:border-slate-850 p-8 md:p-12 shadow-xs space-y-6">
           <div>
             <h2 
-              style={{ color: ministry.theme_color || '#1E3A8A' }}
-              className="text-2xl font-serif font-bold border-b border-gray-100 dark:border-slate-800 pb-4"
+              className="text-2xl font-serif font-bold text-blue-800 dark:text-blue-300 border-b border-gray-100 dark:border-slate-800 pb-4"
             >
               Nuestros Logos
             </h2>

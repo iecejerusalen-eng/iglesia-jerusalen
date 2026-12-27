@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import type { User, Subscription } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import type { UserRole } from '../types';
-import { checkSessionLogic, initializeAuthLogic, invalidateAuthRequests } from '../features/auth/services/authService';
 
 export interface AuthState {
   user: User | null;
@@ -79,6 +78,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   })),
 
   logout: async () => {
+    const { invalidateAuthRequests } = await import('../features/auth/services/authService');
     invalidateAuthRequests();
     try {
       const prefix = `jerusalen-recovery:${get().user?.id}:`;
@@ -100,6 +100,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return get().logout();
   },
 
-  checkSession: () => checkSessionLogic(set),
-  initializeAuth: () => initializeAuthLogic(set, get),
+  checkSession: async () => {
+    const { checkSessionLogic } = await import('../features/auth/services/authService');
+    await checkSessionLogic(set);
+  },
+  initializeAuth: () => {
+    void import('../features/auth/services/authService')
+      .then(({ initializeAuthLogic }) => initializeAuthLogic(set, get))
+      .catch((error: unknown) => {
+        console.error('No se pudo inicializar la autenticación.', error);
+        set({ ...SESSION_CLEARED_STATE, isLoading: false });
+      });
+  },
 }));

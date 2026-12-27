@@ -112,7 +112,7 @@ export default function MissionExplorer() {
   }, [records, section]);
 
   return <main className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
-    <Helmet><title>{config.title} | Misiones Jerusalén</title><meta name="description" content={config.description} /></Helmet>
+    <Helmet><title>{`${config.title} | Misiones Jerusalén`}</title><meta name="description" content={config.description} /></Helmet>
     <section className="px-4 pt-8 md:px-8 md:pt-12"><AnimeFadeUp className="mx-auto max-w-7xl rounded-[2.5rem] border border-white/10 bg-[#07152d] p-8 text-white shadow-2xl md:p-14">
       <Link to="/misiones" className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-amber-300"><ArrowLeft size={15} /> Centro de misiones</Link>
       <div className="mt-10 grid gap-6 md:grid-cols-[auto_1fr] md:items-end"><div className="grid h-16 w-16 place-items-center rounded-2xl bg-amber-400 text-slate-950"><Icon size={28} /></div><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-300">{config.eyebrow}</p><h1 className="mt-3 font-serif text-5xl font-black md:text-6xl">{config.title}</h1><p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">{config.description}</p></div></div>

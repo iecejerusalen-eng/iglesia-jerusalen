@@ -69,23 +69,26 @@ export const GamesHub = () => {
       <title>Juegos Bíblicos | Iglesia Jerusalén</title>
       <meta name="description" content="Aprende la Biblia mediante preguntas, parejas, pistas y desafíos para toda la familia." />
     </Helmet>
-    <main className="min-h-[80vh] bg-slate-50 px-4 pb-40 pt-5 dark:bg-slate-950 sm:px-16 lg:pt-8">
+    <div className="min-h-[80vh] bg-slate-50 px-4 pb-40 pt-5 dark:bg-slate-950 sm:px-16 lg:pt-8">
       <h1 className="sr-only">Biblioteca de juegos bíblicos</h1>
       <ul className="mx-auto grid max-w-7xl gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-6">
         <GameCard meta={senderos} />
         <GameCard meta={liveQuiz} />
         {games.map(game => <GameCard key={game.id} meta={GAME_META[game.slug]} />)}
-        <GameCard meta={GAME_META['el-codigo-de-las-parabolas']} />
         {loading && games.length === 0 && Array.from({ length: 4 }, (_, i) =>
-          <li key={i} aria-hidden="true" className="aspect-[4/3] rounded-3xl bg-slate-200 motion-safe:animate-pulse dark:bg-slate-800" />
+          <li key={i} aria-hidden="true" className="overflow-hidden rounded-3xl bg-slate-200 motion-safe:animate-pulse dark:bg-slate-800">
+            <div className="aspect-video" />
+            <div className="min-h-[104px]" />
+          </li>
         )}
+        <GameCard meta={GAME_META['el-codigo-de-las-parabolas']} />
       </ul>
       {loading && <p role="status" className="sr-only">Cargando más juegos…</p>}
       {failed && <div role="alert" className="mx-auto mt-6 max-w-xl text-center text-sm text-slate-800 dark:text-white">
         <p>No pudimos cargar los demás juegos.</p>
         <button onClick={fetchGames} className="inline-flex min-h-12 items-center gap-2 font-bold"><RefreshCw size={16} /> Reintentar</button>
       </div>}
-    </main>
+    </div>
   </>;
 };
 
@@ -106,7 +109,7 @@ function GameCard({ meta }: { meta: GameMeta }) {
         <div className="w-full aspect-video overflow-hidden bg-blue-950">
           <img src={meta.cover} alt="" className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
         </div>
-        <div className="flex grow items-center justify-between gap-3 p-5">
+        <div className="flex min-h-[104px] grow items-center justify-between gap-3 p-5">
           <div>
             <p className="mb-1 text-xs font-bold text-blue-700 dark:text-amber-300">{meta.activity}</p>
             <h2 className="text-balance text-xl font-extrabold leading-tight tracking-tight">{meta.title}</h2>

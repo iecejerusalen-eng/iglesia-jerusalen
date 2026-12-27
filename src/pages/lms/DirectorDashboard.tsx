@@ -1,3 +1,4 @@
+import "../../admin-utilities.css";
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Building2, CalendarDays, Settings2 } from 'lucide-react';

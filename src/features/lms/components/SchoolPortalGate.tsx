@@ -59,17 +59,6 @@ export function SchoolPortalGate({ mode, children }: SchoolPortalGateProps) {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[75vh] items-center justify-center bg-slate-950 px-4 pt-24 text-white">
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-8 text-center shadow-2xl backdrop-blur-xl">
-          <Loader2 className="mx-auto mb-4 animate-spin text-amber-300" size={34} />
-          <p className="font-semibold text-slate-300">Verificando tus escuelas...</p>
-        </div>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <div className="flex min-h-[75vh] items-center justify-center bg-slate-950 px-4 pt-24 text-white">
@@ -106,7 +95,12 @@ export function SchoolPortalGate({ mode, children }: SchoolPortalGateProps) {
           </p>
         </header>
 
-        {schools.length === 0 ? (
+        {isLoading ? (
+          <section role="status" className="mx-auto mt-10 min-h-44 max-w-xl rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
+            <Loader2 className="mx-auto mb-4 animate-spin text-amber-300 motion-reduce:animate-none" size={34} />
+            <p className="font-semibold text-slate-300">Verificando tus escuelas...</p>
+          </section>
+        ) : schools.length === 0 ? (
           <section className="mx-auto mt-10 max-w-xl rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
             <School className="mx-auto text-slate-400" size={34} />
             <h2 className="mt-4 text-xl font-bold">Aún no hay escuelas activas</h2>

@@ -1,3 +1,4 @@
+import '../../admin-utilities.css';
 import { useState } from 'react';
 import { BookOpen, LayoutDashboard, Settings, Edit3 } from 'lucide-react';
 import { LMSLandingEditor } from '../../features/lms/components/LMSLandingEditor';

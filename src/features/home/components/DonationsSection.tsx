@@ -1,6 +1,6 @@
 import { ArrowUpRight, HandHeart } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import BlockRenderer from '../../../components/public/BlockRenderer';
+import BlockRenderer from '../../../components/public/DeferredBlockRenderer';
 import type { PageSection } from '../types';
 import { Milagro } from './Milagro';
 import './donationsSection.css';

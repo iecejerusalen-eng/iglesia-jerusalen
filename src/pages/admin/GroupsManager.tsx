@@ -177,7 +177,7 @@ export default function GroupsManager() {
                   <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">
                     Categoría
                   </label>
-                  <select
+                  <select aria-label="Categoría del grupo"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-white/10 rounded-xl text-sm"

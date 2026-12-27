@@ -104,7 +104,7 @@ export const DashboardStats = ({ stats, loading, access }: DashboardStatsProps) 
           ) : (
             <div>
               <span className="text-xl font-extrabold text-gray-800 dark:text-gray-100 tracking-tight sm:text-2xl">
-                <NumberTicker value={stats.inventoryCount} /> <span className="text-sm font-medium text-gray-500">uds</span>
+                <NumberTicker value={stats.inventoryCount} /> <span className="text-sm font-medium text-gray-600 dark:text-gray-300">uds</span>
               </span>
               <span className="text-[9px] text-emerald-600 dark:text-emerald-400 block font-bold mt-0.5">
                 Valor estimado: {currencyFormatter.format(stats.inventoryValue)}

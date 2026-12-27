@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ArrowUpRight, Clock3, MapPin } from 'lucide-react';
 import './welcomeEditorial.css';
 import { Link } from 'react-router-dom';
-import fachadaImage from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.jpg';
-import BlockRenderer from '../../../components/public/BlockRenderer';
+import fachadaImage from '../../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.webp';
+import BlockRenderer from '../../../components/public/DeferredBlockRenderer';
 import type { PageSection } from '../types';
 interface PremiumHeroVisualProps {
   title?: PageSection['title'];

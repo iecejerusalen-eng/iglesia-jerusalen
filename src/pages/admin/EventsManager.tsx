@@ -263,6 +263,8 @@ const EventsManager = () => {
             </button>
 
             <button
+              type="button"
+              aria-label="Exportar PDF"
               onClick={() => setShowPdfDialog(true)}
               className="bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-300 px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm border border-slate-200 dark:border-white/10"
             >
@@ -271,6 +273,8 @@ const EventsManager = () => {
             </button>
             
             <button
+              type="button"
+              aria-label="Nuevo evento"
               onClick={handleOpenCreate}
               className="bg-primary hover:bg-blue-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all cursor-pointer"
             >
@@ -316,6 +320,7 @@ const EventsManager = () => {
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Filter size={16} className="text-gray-400 hidden sm:block" />
             <select
+              aria-label="Filtrar por estado"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as 'all' | 'upcoming' | 'past')}
               className="w-full sm:w-auto px-4 py-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-gray-700 dark:text-gray-300 font-medium"
@@ -328,6 +333,7 @@ const EventsManager = () => {
           
           <div className="w-full sm:w-auto">
             <select
+              aria-label="Filtrar por ministerio"
               value={filterMinistry}
               onChange={(e) => setFilterMinistry(e.target.value)}
               className="w-full sm:w-auto px-4 py-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-gray-700 dark:text-gray-300 font-medium"

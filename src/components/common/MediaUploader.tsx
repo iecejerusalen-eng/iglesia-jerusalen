@@ -198,7 +198,7 @@ export default function MediaUploader({
     event.target.value = '';
   }, [uploadSelectedFile]);
 
-  const handleClipboardPaste = useCallback(async (event: React.ClipboardEvent<HTMLButtonElement>) => {
+  const handleClipboardPaste = useCallback(async (event: React.ClipboardEvent<HTMLElement>) => {
     const imageItem = Array.from(event.clipboardData.items).find((item) => item.type.startsWith('image/'));
     const file = imageItem?.getAsFile();
     if (!file) return;

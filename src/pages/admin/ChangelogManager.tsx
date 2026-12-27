@@ -371,7 +371,7 @@ export default function ChangelogManager() {
                     )}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <select
+                    <select aria-label="Tipo de cambio"
                       value={change.tipo}
                       onChange={(e) =>
                         updateChange(

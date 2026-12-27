@@ -275,7 +275,7 @@ export default function PluginManager() {
           <span className="sr-only">Buscar extensiones</span>
           <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Buscar por nombre o descripción..." className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 dark:border-white/10 dark:bg-slate-950/50 dark:text-white" />
         </label>
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | PluginItem['status'])} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-primary dark:border-white/10 dark:bg-slate-950/50 dark:text-white">
+        <select aria-label="Filtrar extensiones por estado" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | PluginItem['status'])} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-primary dark:border-white/10 dark:bg-slate-950/50 dark:text-white">
           <option value="all">Todos los estados</option><option value="active">Activas</option><option value="inactive">Inactivas</option>
         </select>
       </div>
@@ -478,7 +478,7 @@ export default function PluginManager() {
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">Tipo de Extensión</label>
-                <select
+                <select aria-label="Tipo de extensión"
                   value={newPluginType}
                   onChange={(e) => {
                     const value = e.target.value;

@@ -484,7 +484,7 @@ const InventoryManager = () => {
             <span>Filtros:</span>
           </div>
           
-          <select
+          <select aria-label="Filtrar por categoría"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-xs bg-white dark:bg-slate-800 focus:outline-none font-semibold text-gray-650 dark:text-gray-200"
@@ -499,7 +499,7 @@ const InventoryManager = () => {
           </select>
 
           {/* Status filter */}
-          <select
+          <select aria-label="Filtrar por estado"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="px-3 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-xs bg-white dark:bg-slate-800 focus:outline-none font-semibold text-gray-650 dark:text-gray-200"
@@ -871,7 +871,7 @@ const InventoryManager = () => {
                 {/* Category Selection */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 dark:text-gray-450 uppercase tracking-wide mb-1">Categoría *</label>
-                  <select
+                  <select aria-label="Categoría del producto"
                     {...register('category_id')}
                     className="w-full border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   >
@@ -888,7 +888,7 @@ const InventoryManager = () => {
                 {/* Status Selection */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 dark:text-gray-450 uppercase tracking-wide mb-1">Estado de Conservación *</label>
-                  <select
+                  <select aria-label="Estado del producto"
                     {...register('status')}
                     className="w-full border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   >

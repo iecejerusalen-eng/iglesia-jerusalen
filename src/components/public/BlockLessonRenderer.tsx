@@ -44,6 +44,7 @@ const BlockLessonRenderer = ({ content, lessonId }: Props) => {
   if (!isJson) {
     return (
       <RichTextRenderer 
+        headingLevel={2}
         className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed"
         html={DOMPurify.sanitize(content || '<p class="text-gray-400 italic">Sin contenido</p>')}
       />
@@ -218,6 +219,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
       {/* 1. TEXT BLOCK */}
       {block.type === 'text' && (
         <RichTextRenderer 
+          headingLevel={2}
           className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed"
           html={DOMPurify.sanitize(block.text || '')}
         />
@@ -242,6 +244,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
       {/* 3. HTML CODE EMBED */}
       {block.type === 'html' && block.html && (
         <RichTextRenderer 
+          headingLevel={2}
           className="w-full overflow-hidden rounded-xl bg-slate-950 dark:bg-slate-900 p-2 shadow-inner border border-slate-900 dark:border-white/10"
           html={DOMPurify.sanitize(block.html || '')}
         />
@@ -250,10 +253,10 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
       {/* 4. SECTION TITLE */}
       {block.type === 'section' && block.title && (
         <div className="pt-6 pb-2 border-b border-gray-150 dark:border-white/10">
-          <h3 className="text-xl font-serif font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
+          <h2 className="text-xl font-serif font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
             <BookOpen size={18} className="text-indigo-600 dark:text-indigo-400" />
             {block.title}
-          </h3>
+          </h2>
         </div>
       )}
 
@@ -275,7 +278,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
             />
             
             <div className="flex justify-between items-center">
-              <span className="text-[10px] text-gray-400 dark:text-gray-500 font-semibold italic">
+              <span className="text-[10px] text-gray-600 dark:text-gray-300 font-semibold italic">
                 * Tu respuesta se guarda de forma privada en este dispositivo.
               </span>
               <button
@@ -437,6 +440,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
                 >
                   <input
                     type="checkbox"
+                    aria-label={option || `Opción ${idx + 1}`}
                     checked={isSelected}
                     onChange={() => togglePollOption(idx)}
                     className="mt-0.5 shrink-0 w-4 h-4 text-pink-600 focus:ring-pink-500 border-gray-300 dark:border-gray-600 rounded cursor-pointer"
@@ -454,6 +458,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
                 }`}>
                   <input
                     type="checkbox"
+                    aria-label="Otra respuesta"
                     checked={pollSelection.includes(-1)}
                     onChange={() => togglePollOption(-1)}
                     className="mt-0.5 shrink-0 w-4 h-4 text-pink-600 focus:ring-pink-500 border-gray-300 dark:border-gray-600 rounded cursor-pointer"
@@ -475,7 +480,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
             )}
           </div>
           <div className="flex justify-end pt-2">
-            <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium flex gap-1 items-center">
+            <span className="text-[10px] text-gray-600 dark:text-gray-300 font-medium flex gap-1 items-center">
                Puedes elegir múltiples opciones
             </span>
           </div>
@@ -520,6 +525,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
 
             <input
               type="range"
+              aria-label={block.title || 'Nivel de valoración'}
               min="1"
               max="10"
               value={sliderVal}
@@ -552,7 +558,7 @@ const BlockItem = ({ block, lessonId }: { block: LessonBlock; lessonId: string }
           />
 
           <div className="flex justify-between items-center pt-1">
-            <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium flex items-center gap-1">
+            <span className="text-[10px] text-gray-600 dark:text-gray-300 font-medium flex items-center gap-1">
               <HeartHandshake size={12} /> Se guarda automáticamente en tu dispositivo
             </span>
             {noteText && (

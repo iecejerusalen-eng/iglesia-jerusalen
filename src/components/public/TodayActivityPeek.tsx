@@ -35,6 +35,7 @@ export default function TodayActivityPeek() {
   const { data: events = [], isLoading, isError } = useQuery({
     queryKey: ['publicTodayActivity', getLocalDateKey(new Date())],
     queryFn: getTodayEvents,
+    enabled: isOpen,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });

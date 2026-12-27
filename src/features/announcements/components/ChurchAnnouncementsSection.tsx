@@ -27,7 +27,9 @@ const formatEventDate = (announcement: ChurchAnnouncement) => {
   return `${date}${time}`;
 };
 
-export const AnnouncementCard = ({ announcement }: { announcement: ChurchAnnouncement }) => (
+export const AnnouncementCard = ({ announcement, headingLevel = 3 }: { announcement: ChurchAnnouncement; headingLevel?: 2 | 3 }) => {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  return (
   <article id={announcement.id} className="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white/85 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.05]">
     <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#081735] via-[#102b61] to-[#1d4ed8]">
       {announcement.image_url ? (
@@ -42,7 +44,7 @@ export const AnnouncementCard = ({ announcement }: { announcement: ChurchAnnounc
       {announcement.is_featured && <span className="absolute right-4 top-4 rounded-full bg-amber-300 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950">Destacado</span>}
     </div>
     <div className="flex flex-1 flex-col p-5">
-      <h3 className="font-serif text-xl font-black text-slate-950 dark:text-white">{announcement.title}</h3>
+      <Heading className="font-serif text-xl font-black text-slate-950 dark:text-white">{announcement.title}</Heading>
       <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{announcement.summary || announcement.body}</p>
       {announcement.event && (
         <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/80 p-3 dark:border-blue-400/15 dark:bg-blue-400/[0.08]">
@@ -60,7 +62,8 @@ export const AnnouncementCard = ({ announcement }: { announcement: ChurchAnnounc
       </div>
     </div>
   </article>
-);
+  );
+};
 
 export const ChurchAnnouncementsSection = ({
   announcements,

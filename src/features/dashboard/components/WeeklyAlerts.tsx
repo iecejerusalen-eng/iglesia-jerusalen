@@ -38,14 +38,14 @@ export const WeeklyAlerts = ({ alerts }: WeeklyAlertsProps) => {
               </div>
               <div className="min-w-0 flex-1 space-y-1 text-left">
                 <span className="font-bold text-xs text-gray-800 dark:text-gray-100 block leading-tight">{alert.name}</span>
-                <span className="text-[10px] font-bold text-gray-400 block">
+                <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300 block">
                   {alert.type === 'birthday' ? `Cumpleaños: ${alert.dateLabel}` : `Conversión: ${alert.dateLabel} (${alert.years})`}
                 </span>
               </div>
             </div>
           ))
         ) : (
-          <div className="text-center py-8 text-xs text-gray-400 dark:text-gray-500 font-semibold bg-slate-50/50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-white/10">
+          <div className="text-center py-8 text-xs text-gray-600 dark:text-gray-300 font-semibold bg-slate-50/50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-white/10">
             No hay celebraciones registradas para los próximos siete días.
           </div>
         )}

@@ -1,5 +1,5 @@
 import { AnimeFadeUp } from '../../../components/animations/AnimeWrappers';
-import BlockRenderer from '../../../components/public/BlockRenderer';
+import BlockRenderer from '../../../components/public/DeferredBlockRenderer';
 import type { PageSection } from '../types';
 
 interface GenericSectionProps {

@@ -129,7 +129,7 @@ export default function EditorialDocumentPage() {
                   ? "Página"
                   : "Publicación"}
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300">
                 <Clock size={13} />
                 {Math.max(1, Math.ceil(JSON.stringify(result.document.content_blocks || []).length / 1200))} min de lectura
               </span>
@@ -137,7 +137,7 @@ export default function EditorialDocumentPage() {
             <h1 className="mt-3 font-serif text-4xl font-bold leading-tight sm:text-5xl">
               {result.document.title}
             </h1>
-            <p className="mt-4 text-base leading-7 text-slate-500 dark:text-slate-300">
+            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
               {result.document.excerpt}
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function EditorialDocumentPage() {
             <h2 className="mt-5 font-serif text-2xl font-bold">
               Contenido reservado
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {result.lock_reason === "members"
                 ? "Inicia sesión con una cuenta integrante del grupo para continuar."
                 : result.lock_reason === "editors"
@@ -212,7 +212,7 @@ export default function EditorialDocumentPage() {
                   href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${result.document.title}\n${window.location.href}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm"
                 >
                   WhatsApp
                 </a>

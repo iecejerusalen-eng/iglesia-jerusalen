@@ -298,7 +298,7 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
                 </NavLink>
               ))
             ) : (
-              <div className="text-center py-8 text-xs text-gray-400 dark:text-gray-500 font-semibold bg-white/5 rounded-xl border border-dashed border-white/10 mx-2">
+              <div className="text-center py-8 text-xs text-gray-600 dark:text-gray-300 font-semibold bg-white/5 rounded-xl border border-dashed border-white/10 mx-2">
                 Sin coincidencias
               </div>
             )}

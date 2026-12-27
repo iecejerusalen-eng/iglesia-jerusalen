@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { ShoppingCart, User, LogOut, ChevronDown, ShoppingBag, Heart, LayoutDashboard, Upload, MapPin, Radio, HandHeart } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCartStore } from '../../store/useCartStore';
@@ -7,9 +7,10 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
-import NotificationTray from './NotificationTray';
 import { uploadMediaFile } from '../../lib/mediaService';
 import { useSiteFeature } from '../../store/useSiteFeatureVisibilityStore';
+
+const NotificationTray = lazy(() => import('./NotificationTray'));
 
 const TopBar = () => {
   const storeVisible = useSiteFeature('store');
@@ -133,7 +134,7 @@ const TopBar = () => {
         </Link>
         
         <div className="flex items-center gap-1 sm:gap-2">
-          <NotificationTray />
+          {user && <Suspense fallback={null}><NotificationTray /></Suspense>}
 
           {/* Cart Icon Link */}
           {storeVisible && <Link

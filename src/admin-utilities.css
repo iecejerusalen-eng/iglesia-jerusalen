@@ -1,0 +1,67 @@
+/* Load the administrative utility set with its route layout. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./theme.css";
+@source "./pages/admin";
+
+@source "./components/admin";
+@source "./features/analytics";
+@source "./features/budgets";
+@source "./features/campaigns";
+@source "./features/checkin";
+@source "./features/crm-pipeline";
+@source "./features/dashboard";
+@source "./features/giving-reports";
+@source "./features/ideas";
+@source "./features/ministry-budgets";
+@source "./features/page-editor";
+@source "./features/production";
+@source "./features/strategic-map";
+@source "./features/workflows";
+@source "./features/worshipPlanner";
+
+/* Keep secondary text readable on dark administrative surfaces. Preserve
+   explicitly styled light previews and existing dark text choices. */
+:where(.dark .admin-surface) :where(
+  [class~="text-slate-500"]:not([class*="dark:text-"]),
+  [class~="text-gray-500"]:not([class*="dark:text-"]),
+  [class~="text-slate-600"]:not([class*="dark:text-"]),
+  [class~="text-slate-700"]:not([class*="dark:text-"]),
+  [class~="text-gray-600"]:not([class*="dark:text-"])
+):not(:where(
+  [class*="bg-white"]:not([class*="dark:bg-"]),
+  [class*="bg-slate-50"]:not([class*="dark:bg-"]),
+  [class~="bg-slate-100"]:not([class*="dark:bg-"]),
+  [class*="bg-white"]:not([class*="dark:bg-"]) *,
+  [class*="bg-slate-50"]:not([class*="dark:bg-"]) *,
+  [class~="bg-slate-100"]:not([class*="dark:bg-"]) *
+)) {
+  color: var(--color-slate-300);
+}
+
+:where(.dark .admin-surface) .text-gold:not([class*="dark:text-"]) {
+  color: #f5cf83;
+}
+
+/* White text on the brighter accent buttons needs a darker surface. */
+.admin-surface [class~="text-white"][class~="bg-amber-600"] {
+  background-color: var(--color-amber-700);
+}
+.admin-surface [class~="text-white"][class~="bg-emerald-600"] {
+  background-color: var(--color-emerald-700);
+}
+.admin-surface [class~="text-white"][class~="bg-rose-500"] {
+  background-color: var(--color-rose-700);
+}
+.admin-surface [class~="text-white"][class~="bg-[#b88a3b]"] {
+  color: #0f172a;
+}
+.admin-surface [class~="text-white"][class~="bg-amber-600"]:hover {
+  background-color: var(--color-amber-800);
+}
+.admin-surface [class~="text-white"][class~="bg-emerald-600"]:hover {
+  background-color: var(--color-emerald-800);
+}
+.admin-surface [class~="text-white"][class~="bg-rose-500"]:hover {
+  background-color: var(--color-rose-800);
+}

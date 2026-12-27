@@ -157,7 +157,7 @@ export const Podcast = () => {
             />
           </div>
 
-          <p className="text-xs text-slate-500">Busca por título o descripción</p>
+          <p className="text-xs text-slate-300">Busca por título o descripción</p>
         </div>
 
         {/* EPISODES GRID */}
@@ -169,7 +169,7 @@ export const Podcast = () => {
         ) : filteredEpisodes.length === 0 ? (
           <div className="py-20 text-center bg-slate-900/50 rounded-2xl border border-white/5">
             <Headphones className="w-12 h-12 mx-auto text-slate-600 mb-3" />
-            <h3 className="text-base font-bold text-white">{loadError ? 'No pudimos cargar los episodios' : 'No se encontraron episodios'}</h3>
+            <h2 className="text-base font-bold text-white">{loadError ? 'No pudimos cargar los episodios' : 'No se encontraron episodios'}</h2>
             <p className="text-xs text-slate-400 mt-1">{loadError || 'Intenta buscar con otros términos.'}</p>
           </div>
         ) : (

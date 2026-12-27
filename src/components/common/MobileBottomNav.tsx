@@ -343,7 +343,7 @@ const MobileBottomNav: React.FC = () => {
             <motion.button
               type="button"
               onClick={handleCtaSearch}
-              aria-label="Abrir buscador inteligente (Ctrl+K)"
+              aria-label="Buscar (Ctrl+K)"
               aria-expanded={isSearchOpen}
               whileTap={{ scale: 0.9 }}
               className="group flex h-full w-full flex-col items-center justify-center rounded-xl py-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary"

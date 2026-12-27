@@ -66,8 +66,8 @@ function loadCachedPublicData<T>(cache: PublicRequestCache<T>, load: () => Promi
   return cache.current ?? Promise.resolve(null);
 }
 
-export default function ChurchAssistantWidget() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function ChurchAssistantWidget({ initialOpen = false }: { initialOpen?: boolean }) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [messages, setMessages] = useState<ChatMessage[]>([{ id: 0, role: 'assistant', text: HELLO }]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);

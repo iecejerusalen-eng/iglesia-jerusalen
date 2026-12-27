@@ -165,7 +165,7 @@ const Login = () => {
             <div className="w-full border-t border-gray-100 dark:border-gray-700" />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className="bg-white dark:bg-gray-800 px-3 text-gray-400 dark:text-gray-500 font-semibold">O ingresa con tu correo</span>
+            <span className="bg-white dark:bg-gray-800 px-3 text-gray-600 dark:text-gray-300 font-semibold">O ingresa con tu correo</span>
           </div>
         </div>
         
@@ -177,7 +177,7 @@ const Login = () => {
               setErrorMsg('');
             }}
             className={`flex-1 pb-3 text-sm font-semibold text-center transition-colors cursor-pointer ${
-              !isRegister ? 'text-primary border-b-2 border-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+              !isRegister ? 'text-primary dark:text-blue-300 border-b-2 border-primary dark:border-blue-300' : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
             }`}
           >
             Ingresar
@@ -188,7 +188,7 @@ const Login = () => {
               setErrorMsg('');
             }}
             className={`flex-1 pb-3 text-sm font-semibold text-center transition-colors cursor-pointer ${
-              isRegister ? 'text-primary border-b-2 border-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+              isRegister ? 'text-primary dark:text-blue-300 border-b-2 border-primary dark:border-blue-300' : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
             }`}
           >
             Registrarse

@@ -1,0 +1,36 @@
+@theme {
+  --color-surface: #F8FAFC;
+  --color-primary: #1E3A8A;
+  --color-accent-red: #DC2626;
+  --color-gold: #D97706;
+  --color-accent-purple: #7C3AED;
+  --color-accent-blue: #0EA5E9;
+
+  /* Dorado oficial de la Iglesia Jerusalén (detectado del logo) */
+  --color-church-gold-dark: #9D660E;
+  --color-church-gold-medium: #AE8333;
+  --color-church-gold-light: #C79D3F;
+  --color-church-gold-bright: #FFD679;
+  --color-church-gold-pale: #EECF92;
+  --color-church-gold: #C79D3F;
+
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Inter", sans-serif;
+
+  --animate-slow-pan: slow-pan 25s ease-in-out infinite;
+  @keyframes slow-pan {
+    0% { transform: translate3d(-5%, -5%, 0) scale(1); }
+    33% { transform: translate3d(5%, 5%, 0) scale(1.05); }
+    66% { transform: translate3d(-2%, 8%, 0) scale(0.95); }
+    100% { transform: translate3d(-5%, -5%, 0) scale(1); }
+  }
+}
+
+@custom-variant dark (&:is(.dark *));
+/* Additional shades used by the administrative interface. */
+@theme {
+  --color-slate-350: #b4c2d5;
+  --color-slate-850: #18243a;
+  --color-gray-450: #aab4c4;
+  --color-gray-455: #aab4c4;
+}

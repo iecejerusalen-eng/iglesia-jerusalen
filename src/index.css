@@ -1,4 +1,27 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
+@import "./theme.css";
+@source "../index.html";
+@source not "./assets";
+@source not "./data";
+@source not "./**/*.test.*";
+@source not "./**/*.spec.*";
+@source not "./**/__tests__/**";
+@source not "./pages/admin";
+@source not "./components/admin";
+@source not "./features/analytics";
+@source not "./features/budgets";
+@source not "./features/campaigns";
+@source not "./features/checkin";
+@source not "./features/crm-pipeline";
+@source not "./features/dashboard";
+@source not "./features/giving-reports";
+@source not "./features/ideas";
+@source not "./features/ministry-budgets";
+@source not "./features/page-editor";
+@source not "./features/production";
+@source not "./features/strategic-map";
+@source not "./features/workflows";
+@source not "./features/worshipPlanner";
 @import "./components/ui/magicui/public-collection-components.css";
 
 .bulletin-preview {
@@ -63,34 +86,6 @@
   }
 }
 
-@theme {
-  --color-surface: #F8FAFC;
-  --color-primary: #1E3A8A;
-  --color-accent-red: #DC2626;
-  --color-gold: #D97706;
-  --color-accent-purple: #7C3AED;
-  --color-accent-blue: #0EA5E9;
-
-  /* Dorado oficial de la Iglesia Jerusalén (detectado del logo) */
-  --color-church-gold-dark: #9D660E;
-  --color-church-gold-medium: #AE8333;
-  --color-church-gold-light: #C79D3F;
-  --color-church-gold-bright: #FFD679;
-  --color-church-gold-pale: #EECF92;
-  --color-church-gold: #C79D3F;
-
-  --font-serif: "Playfair Display", serif;
-  --font-sans: "Inter", sans-serif;
-
-  --animate-slow-pan: slow-pan 25s ease-in-out infinite;
-  @keyframes slow-pan {
-    0% { transform: translate3d(-5%, -5%, 0) scale(1); }
-    33% { transform: translate3d(5%, 5%, 0) scale(1.05); }
-    66% { transform: translate3d(-2%, 8%, 0) scale(0.95); }
-    100% { transform: translate3d(-5%, -5%, 0) scale(1); }
-  }
-}
-
 /* Glassmorphism 2.0 & Luxury Design Tokens */
 .glass-panel {
   background: rgba(15, 23, 42, 0.8);
@@ -108,7 +103,6 @@
   box-shadow: 0 25px 50px -12px rgba(199, 157, 63, 0.15);
 }
 
-@custom-variant dark (&:is(.dark *));
 
 @layer base {
   :root {
@@ -637,4 +631,18 @@
 @keyframes timer-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
+}
+
+/* Keep editorial accents and imported dark text readable on dark surfaces. */
+.editorial-accent {
+  color: #1e3a8a;
+  color: color-mix(in srgb, var(--editorial-accent, #1e3a8a) 65%, black);
+}
+.dark .editorial-accent {
+  color: #dbeafe;
+  color: color-mix(in srgb, var(--editorial-accent, #1e3a8a) 35%, white);
+}
+.dark .rich-text-content :is(span, p, strong, em)[style*="color: rgb(55, 65, 81)"],
+.dark .rich-text-content :is(span, p, strong, em)[style*="color: rgb(31, 31, 31)"] {
+  color: #e2e8f0 !important;
 }

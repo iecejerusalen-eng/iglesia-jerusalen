@@ -118,7 +118,7 @@ export default function PremiumContactHero({ phoneLink, facadeImage }: PremiumCo
               href={`https://wa.me/${phoneLink.replace('+', '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-emerald-600 px-5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(5,150,105,0.24)] transition duration-300 hover:-translate-y-1 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-400/30"
+              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(5,150,105,0.24)] transition duration-300 hover:-translate-y-1 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-400/30"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Escríbenos por WhatsApp

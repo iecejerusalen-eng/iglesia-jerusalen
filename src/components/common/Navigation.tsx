@@ -126,7 +126,7 @@ const Navigation = () => {
       style={{ willChange: 'transform' }}
       className={`fixed left-0 right-0 w-full z-[70] transition-[top] duration-300 ease-out ${
         isScrolled ? 'top-0' : 'top-[46px]'
-      } ${isTransparent ? 'bg-transparent border-transparent' : 'glass-nav'}`}
+      } ${isTransparent ? 'bg-slate-950/95 border-transparent' : 'glass-nav'}`}
     >
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
         <Link 

@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import {
   DEFAULT_DRUM_STYLES,
   mergeDrumStyles,
@@ -55,7 +56,7 @@ export function chordToNashville(chord: string, originalKey: string | null): str
 export function htmlToBracketText(html: string): string {
   if (!html) return '';
   const temp = document.createElement('div');
-  temp.innerHTML = html;
+  temp.innerHTML = DOMPurify.sanitize(html);
   
   temp.querySelectorAll('span.chord-node-wrapper, span.chord-node, span.chord-annotation').forEach(el => {
     const chord = el.getAttribute('data-chord');

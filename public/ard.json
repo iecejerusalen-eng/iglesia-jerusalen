@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:www.iecejerusalen.com:skills:public-site-navigation",
+      "displayName": "Navegación pública de Iglesia Jerusalén",
+      "type": "application/ai-skill+md",
+      "url": "https://www.iecejerusalen.com/skills/navegacion-publica/SKILL.md",
+      "description": "Guía para localizar información institucional y recursos públicos de Iglesia Jerusalén.",
+      "representativeQueries": [
+        "¿Dónde encuentro los horarios y la ubicación de Iglesia Jerusalén?",
+        "¿Cómo consulto los ministerios y las actividades públicas?",
+        "¿Dónde están las enseñanzas y los recursos bíblicos?"
+      ]
+    }
+  ]
+}

@@ -79,6 +79,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const loadingLabelId = React.useId();
     const isCompSlot = asChild || Boolean(render);
     const Comp = isCompSlot ? Slot : "button";
 
@@ -93,6 +94,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         disabled={disabled || loading}
         aria-disabled={disabled || loading || undefined}
+        aria-labelledby={loading && !props['aria-label'] && !props['aria-labelledby'] ? loadingLabelId : undefined}
         data-loading={loading ? "true" : undefined}
         {...slotProps}
         {...props}
@@ -102,10 +104,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             data-slot="button-loading-indicator"
             className="absolute inset-0 flex items-center justify-center z-10"
           >
-            <Loader2 className="w-4 h-4 animate-spin text-current" />
+            <Loader2 className="w-4 h-4 animate-spin text-current" aria-hidden="true" />
           </span>
         )}
         <span
+          id={loadingLabelId}
           className={cn(
             "inline-flex items-center justify-center gap-[inherit] w-full",
             loading && "opacity-0 invisible"

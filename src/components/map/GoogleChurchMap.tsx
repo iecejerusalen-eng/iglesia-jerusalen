@@ -91,7 +91,7 @@ export const GoogleChurchMap = ({ height = '500px', className = '' }: GoogleChur
             href={CHURCH_LOCATION.wazeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white shadow-md transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-md transition"
             title="Navegar con Waze"
           >
             <Car className="w-4 h-4" />

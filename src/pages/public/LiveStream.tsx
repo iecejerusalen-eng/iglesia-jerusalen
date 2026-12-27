@@ -715,6 +715,7 @@ export default function LiveStream() {
                     />
                     <button
                       type="submit"
+                      aria-label="Enviar mensaje al chat"
                       disabled={!liveSession || !inputMsg.trim()}
                       className="h-10 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold flex items-center justify-center hover:bg-amber-400 transition"
                     >

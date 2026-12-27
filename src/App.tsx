@@ -1,8 +1,8 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { GlobalErrorBoundary, RouteErrorBoundary } from './components/common/ErrorBoundary';
 import { AppLoadingFallback } from './components/common/AppLoadingFallback';
-import { GlobalPointer } from './components/common/GlobalPointer';
+const GlobalPointer = lazy(() => import('./components/common/GlobalPointer').then(module => ({ default: module.GlobalPointer })));
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import UnsavedNavigationGuard from './components/admin/UnsavedNavigationGuard';
 import { useAuthStore } from './store/useAuthStore';
@@ -19,29 +19,93 @@ import { supabase } from './config/supabase';
 import { initLocalDatabase } from './config/localDb';
 import { usePluginStore } from './store/usePluginStore';
 import { useSiteFeatureVisibilityStore } from './store/useSiteFeatureVisibilityStore';
-import { useToolboxStore } from './store/useToolboxStore';
+import { useSearchStore } from './store/useSearchStore';
 
 const GlobalContextMenu = lazy(() => import('./components/common/GlobalContextMenu'));
 const GlobalToolbox = lazy(() => import('./components/common/GlobalToolbox'));
 const MobileRefreshButton = lazy(() => import('./components/common/MobileRefreshButton'));
 import { I18nProvider } from './i18n/i18nContext';
 const SearchPalette = lazy(() => import('./components/public/SearchPalette'));
+function SearchPaletteGate() {
+  const isOpen = useSearchStore((state) => state.isOpen);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        useSearchStore.getState().toggle();
+      }
+    };
+    const open = () => useSearchStore.getState().open();
+    const openEvents = ['open-command-palette', 'search:open', 'admin-command-menu:open'];
+    document.addEventListener('keydown', handleShortcut);
+    openEvents.forEach((event) => window.addEventListener(event, open));
+    return () => {
+      document.removeEventListener('keydown', handleShortcut);
+      openEvents.forEach((event) => window.removeEventListener(event, open));
+    };
+  }, []);
+  return isOpen ? <SearchPalette /> : null;
+}
+
+function AccountPrompts() {
+  const user = useAuthStore((state) => state.user);
+  return user ? <>
+    <Suspense fallback={null}><CRMRegistrationPrompt /></Suspense>
+    <Suspense fallback={null}><BirthdayCelebrationModal /></Suspense>
+  </> : null;
+}
+
 function GlobalToolboxGate() {
   const enabled = useSiteFeatureVisibilityStore((state) => state.visibility.toolbox);
+  const wasEnabled = useRef(false);
   useEffect(() => {
-    if (enabled) return;
-    const toolbox = useToolboxStore.getState();
-    toolbox.setPlaying(false);
-    toolbox.setTimerIsRunning(false);
-    toolbox.setActivePanel('hub');
-    toolbox.close();
+    if (enabled) { wasEnabled.current = true; return; }
+    if (!wasEnabled.current) return;
+    wasEnabled.current = false;
+    void import('./store/useToolboxStore').then(({ useToolboxStore }) => {
+      if (useSiteFeatureVisibilityStore.getState().visibility.toolbox) return;
+      const toolbox = useToolboxStore.getState();
+      toolbox.setPlaying(false);
+      toolbox.setTimerIsRunning(false);
+      toolbox.setActivePanel('hub');
+      toolbox.close();
+    });
   }, [enabled]);
   return enabled ? <GlobalToolbox /> : null;
 }
-const router=createBrowserRouter([{path:'*',errorElement:<RouteErrorBoundary/>,element:<Suspense fallback={<AppLoadingFallback/>}><GlobalContextMenu><ScrollToTop/><UnsavedNavigationGuard/><SearchPalette/><CRMRegistrationPrompt/><BirthdayCelebrationModal/><AppRouter/><GlobalToolboxGate/><MobileRefreshButton/></GlobalContextMenu></Suspense>}]);
+
+function PointerGate() {
+  const query = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)';
+  const [enabled, setEnabled] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setEnabled(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return enabled ? <Suspense fallback={null}><GlobalPointer /></Suspense> : null;
+}
+const router = createBrowserRouter([{
+  path: '*',
+  errorElement: <RouteErrorBoundary />,
+  element: (
+    <Suspense fallback={<AppLoadingFallback />}>
+    <GlobalContextMenu>
+      <ScrollToTop />
+      <UnsavedNavigationGuard />
+      <Suspense fallback={<AppLoadingFallback />}><AppRouter /></Suspense>
+      <Suspense fallback={null}><SearchPaletteGate /></Suspense>
+      <AccountPrompts />
+      <Suspense fallback={null}><GlobalToolboxGate /></Suspense>
+      <Suspense fallback={null}><MobileRefreshButton /></Suspense>
+    </GlobalContextMenu>
+    </Suspense>
+  ),
+}]);
 
 export default function App() {
-  const { initializeAuth } = useAuthStore();
+  const initializeAuth = useAuthStore((state) => state.initializeAuth);
   const loadSiteVisibility = useSiteFeatureVisibilityStore((state) => state.load);
 
   useEffect(() => {
@@ -98,7 +162,7 @@ export default function App() {
   return (
     <I18nProvider>
       <HelmetProvider>
-        <GlobalPointer />
+        <PointerGate />
         <GlobalErrorBoundary>
           <SonnerToaster
             position="bottom-center"

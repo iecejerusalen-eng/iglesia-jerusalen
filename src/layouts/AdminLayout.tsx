@@ -1,3 +1,4 @@
+import '../admin-utilities.css';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Globe, LogOut, Menu, Search, Settings, ShieldCheck } from 'lucide-react';
@@ -116,7 +117,7 @@ const AdminLayout = () => {
 
   return (
     <div
-      className="min-h-[100dvh] overflow-x-hidden bg-[#eef0f6] font-sans text-slate-800 transition-colors duration-300 dark:bg-[#060d1f] dark:text-slate-100"
+      className="admin-surface min-h-[100dvh] overflow-x-hidden bg-[#eef0f6] font-sans text-slate-800 transition-colors duration-300 dark:bg-[#060d1f] dark:text-slate-100"
       style={accentStyle}
     >
       <a
@@ -152,7 +153,7 @@ const AdminLayout = () => {
                 <img src={soloLogoBlanco} alt="Iglesia Jerusalén" className="h-5 w-auto" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Panel administrativo</p>
+                <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">Panel administrativo</p>
                 <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{activeModule?.name ?? 'Resumen'}</p>
               </div>
             </div>
@@ -274,7 +275,7 @@ const AdminLayout = () => {
           type="button"
           onClick={() => openNavigation()}
           className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-          aria-label="Ver todas las herramientas"
+          aria-label="Más herramientas"
         >
           <Menu size={18} />
           <span>Más</span>

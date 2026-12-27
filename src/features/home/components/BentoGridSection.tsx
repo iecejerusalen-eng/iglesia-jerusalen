@@ -50,7 +50,6 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
             <div className="ij-life-grid">
               <Link
                 to={latestSermon ? '/predicas/' + latestSermon.id : '/predicas'}
-                aria-label={latestSermon ? `Escuchar prédica: ${latestSermon.title}` : 'Explorar las últimas prédicas'}
                 className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 ij-life-sermon rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-slate-900 "
               >
                 <div className="relative h-full overflow-hidden rounded-[1.5rem] bg-[#081630] p-4 text-white md:p-5">
@@ -99,7 +98,7 @@ export const BentoGridSection = ({ latestSermon, nextEvent }: BentoGridSectionPr
                 </div>
               </Link>
 
-              <Link to="/eventos" aria-label={nextEvent ? `Ver evento: ${nextEvent.title}` : 'Consultar el calendario de eventos'} className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 ij-life-event rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-amber-300 dark:focus-visible:ring-offset-slate-900 ">
+              <Link to="/eventos" className="group motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 ij-life-event rounded-[1.5rem] outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-amber-300 dark:focus-visible:ring-offset-slate-900 ">
                 <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[1.5rem] border border-amber-200/70 bg-amber-50/90 p-3 dark:border-amber-500/15 dark:bg-amber-950/25">
                   <div className="absolute -right-12 -top-10 h-24 w-36 rounded-full bg-amber-300/30 blur-3xl" />
                   <div className="relative flex items-start justify-between">

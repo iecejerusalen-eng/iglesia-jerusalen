@@ -45,7 +45,7 @@ export const QuickLinks = () => {
                 <span className="block truncate text-xs font-bold text-gray-800 transition-colors group-hover:text-primary dark:text-gray-200 dark:group-hover:text-gold">
                   {module.name}
                 </span>
-                <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-gray-400 dark:text-gray-500">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-gray-600 dark:text-gray-300">
                   Abrir herramienta
                 </span>
               </div>

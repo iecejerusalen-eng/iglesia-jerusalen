@@ -256,10 +256,12 @@ export default function SvgEditorModal({ editingLogo, onClose }: SvgEditorModalP
         grad.setAttribute('x2', x2);
         grad.setAttribute('y2', y2);
         
-        grad.innerHTML = `
-          <stop offset="0%" stop-color="${gradStartColor}" />
-          <stop offset="100%" stop-color="${gradEndColor}" />
-        `;
+        for (const [offset, color] of [['0%', gradStartColor], ['100%', gradEndColor]]) {
+          const stop = doc.createElementNS('http://www.w3.org/2000/svg', 'stop');
+          stop.setAttribute('offset', offset);
+          stop.setAttribute('stop-color', color);
+          grad.appendChild(stop);
+        }
         defs.appendChild(grad);
         
         elements.forEach((el) => {

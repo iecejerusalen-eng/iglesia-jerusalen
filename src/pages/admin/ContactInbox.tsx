@@ -210,7 +210,7 @@ const ContactInbox = () => {
       <section className="grid gap-3 sm:grid-cols-2">
         <label className="sm:col-span-2 text-sm font-semibold">Seguimiento<select className="ml-2 min-h-11 rounded-xl border bg-white px-3 dark:border-white/15 dark:bg-slate-950" value={followupFilter} onChange={e => {setFollowupFilter(e.target.value);setPage(1);}}><option value="all">Todos</option><option value="visits">Visitas</option><option value="mine">Asignados a mí</option><option value="due">Recordatorios vencidos</option></select></label>
         <div className="rounded-2xl border border-slate-200/80 bg-white/75 p-4 shadow-sm dark:border-white/10 dark:bg-slate-900/65">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Mensajes encontrados</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Mensajes encontrados</p>
           <p className="mt-2 text-3xl font-black text-slate-900 dark:text-white">{total}</p>
         </div>
         <div className="rounded-2xl border border-amber-200/80 bg-amber-50/75 p-4 shadow-sm dark:border-amber-400/20 dark:bg-amber-500/10">
@@ -274,7 +274,7 @@ const ContactInbox = () => {
           <div className="px-6 py-16 text-center">
             <Inbox className="mx-auto text-slate-300 dark:text-slate-600" size={46} />
             <h2 className="mt-4 font-serif text-xl font-bold text-slate-800 dark:text-white">No hay mensajes en esta vista</h2>
-            <p className="mt-1 text-sm text-slate-500">Prueba otro filtro o una búsqueda diferente.</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Prueba otro filtro o una búsqueda diferente.</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-white/5">
@@ -295,7 +295,7 @@ const ContactInbox = () => {
                   </div>
                   <p className="mt-1 truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{message.subject || 'Sin asunto'}</p>
                   <p className="mt-1 text-xs text-blue-700 dark:text-blue-300">{followupLabels[message.followup_stage]}{message.followup_due_at && ` · recordar ${formatDate(message.followup_due_at)}`}</p>
-                  <p className="mt-1 truncate text-xs text-slate-500">{message.message}</p>
+                  <p className="mt-1 truncate text-xs text-slate-600 dark:text-slate-300">{message.message}</p>
                 </button>
                 <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
                   <time className="text-xs text-slate-400" dateTime={message.created_at}>{formatDate(message.created_at)}</time>
@@ -316,7 +316,7 @@ const ContactInbox = () => {
         )}
 
         <footer className="flex flex-col gap-3 border-t border-slate-200/80 p-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-semibold text-slate-500">{pageRange}</p>
+          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{pageRange}</p>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))}>
               <ChevronLeft size={16} /> Anterior

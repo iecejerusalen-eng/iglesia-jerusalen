@@ -747,7 +747,7 @@ export default function MiGrillaAnimeJS() {
                   </div>
 
                   {/* Category Dropdown Selector */}
-                  <select
+                  <select aria-label="Grupo de animaciones CSS"
                     value={selectedCssGroupIndex}
                     onChange={(e) => {
                       const idx = parseInt(e.target.value);
@@ -835,7 +835,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{duration}s</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Duración"
                     min="0.2"
                     max="3.0"
                     step="0.1"
@@ -855,7 +855,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{delay}s</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Retraso"
                     min="0"
                     max="2.0"
                     step="0.1"
@@ -880,7 +880,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{distance}px</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Distancia"
                     min="10"
                     max="150"
                     step="5"
@@ -982,7 +982,7 @@ export default function MiGrillaAnimeJS() {
                       <span className="text-amber-500">{staggerChildren}s</span>
                     </div>
                     <input
-                      type="range"
+                      type="range" aria-label="Retraso entre hijos"
                       min="0.05"
                       max="0.8"
                       step="0.05"
@@ -1007,7 +1007,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{delay}s</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Retraso"
                     min="0"
                     max="2.0"
                     step="0.1"
@@ -1027,7 +1027,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{staggerChildren}s</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Retraso entre hijos"
                     min="0.05"
                     max="0.8"
                     step="0.05"
@@ -1088,7 +1088,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{textStagger}s</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Retraso secuencial"
                     min="0.01"
                     max="0.25"
                     step="0.01"
@@ -1112,7 +1112,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{parallaxScrollSim}%</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Desplazamiento simulado"
                     min="0"
                     max="100"
                     step="1"
@@ -1129,7 +1129,7 @@ export default function MiGrillaAnimeJS() {
                     <span className="text-amber-500">{distance}px</span>
                   </div>
                   <input
-                    type="range"
+                    type="range" aria-label="Distancia"
                     min="10"
                     max="120"
                     step="5"

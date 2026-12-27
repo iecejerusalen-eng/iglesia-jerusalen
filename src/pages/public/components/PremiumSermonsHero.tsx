@@ -195,7 +195,7 @@ export default function PremiumSermonsHero({ latestSermon, sermonCount }: Premiu
                 </div>
               </div>
 
-              <div className="relative z-10 mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              <div className="relative z-10 mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
                 <span className="inline-flex items-center gap-2"><Waves size={14} className="text-blue-300" /> Fe que se escucha</span>
                 <span>{sermonCount} {sermonCount === 1 ? 'mensaje' : 'mensajes'}</span>
               </div>

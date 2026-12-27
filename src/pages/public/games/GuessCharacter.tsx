@@ -318,7 +318,7 @@ export const GuessCharacter = () => {
       const hasEnoughPublished = remoteCharacters.length >= 10;
       const pool = hasEnoughPublished ? remoteCharacters : charactersDb;
       setContentNotice(hasEnoughPublished
-        ? ''
+        ? 'La colección publicada está lista para jugar.'
         : `Hay ${remoteCharacters.length} personajes publicados y se necesitan 10 para una partida completa. Se usa la colección integrada mientras se completa el catálogo.`);
       setAvailableCharacters(pool);
       resetGame(pool);
@@ -416,7 +416,7 @@ export const GuessCharacter = () => {
           </motion.div>
         </div>
 
-        {contentNotice && <p role="status" aria-live="polite" className="mb-5 rounded-2xl border border-amber-300 bg-amber-50/90 p-4 text-sm leading-6 text-amber-950 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100">{contentNotice}</p>}
+        {contentNotice && <p role="status" aria-live="polite" className="mb-5 flex min-h-28 items-center rounded-2xl border border-amber-300 bg-amber-50/90 p-4 text-sm leading-6 text-amber-950 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100 sm:min-h-20">{contentNotice}</p>}
 
         {!gameOver && <section aria-labelledby="character-how-to-play" className="mb-6 rounded-2xl border border-indigo-200 bg-white/80 p-4 shadow-sm dark:border-white/10 dark:bg-slate-900/70 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

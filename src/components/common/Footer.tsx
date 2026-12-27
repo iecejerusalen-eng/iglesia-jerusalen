@@ -114,7 +114,7 @@ const Footer = () => {
             
             <p className="max-w-sm border-l-2 border-indigo-200 pl-4 text-[13px] leading-6 text-slate-600 dark:border-indigo-900/50 dark:text-slate-400 md:text-sm md:leading-relaxed italic">
               "Jesucristo es el mismo ayer, hoy y por los siglos."
-              <span className="block not-italic font-semibold text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-2">— Hebreos 13:8</span>
+              <span className="block not-italic font-semibold text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-300 mt-2">— Hebreos 13:8</span>
             </p>
 
             <div className="flex gap-2 pt-1 md:gap-3 md:pt-2">
@@ -138,11 +138,11 @@ const Footer = () => {
 
           {/* Explorar Inteligente (Col Span 5) */}
           <div className="hidden md:col-span-5 md:block">
-            <h4 className="font-serif font-bold text-slate-900 dark:text-white mb-6 text-lg tracking-tight">Explorar</h4>
+            <h2 className="font-serif font-bold text-slate-900 dark:text-white mb-6 text-lg tracking-tight">Explorar</h2>
             <div className="grid grid-cols-2 gap-6">
               {exploreCategories.map((category) => (
                 <div key={category.title}>
-                  <h5 className="text-[10px] font-bold uppercase tracking-wider text-indigo-500/80 dark:text-indigo-400/80 mb-4">{category.title}</h5>
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-4">{category.title}</h3>
                   <ul className="space-y-4">
                     {category.links.filter((link) => isPublicPathVisible(link.path, featureVisibility)).map((link) => {
                       const Icon = link.icon;
@@ -171,7 +171,7 @@ const Footer = () => {
           {/* Contacto & Legal (Col Span 3) */}
           <div className="md:col-span-3 flex flex-col space-y-6 md:space-y-8">
             <div>
-              <h4 className="mb-4 font-serif text-lg font-bold tracking-tight text-slate-900 dark:text-white md:mb-6">Contacto</h4>
+              <h2 className="mb-4 font-serif text-lg font-bold tracking-tight text-slate-900 dark:text-white md:mb-6">Contacto</h2>
               <div className="space-y-3 text-[13px] text-slate-600 dark:text-slate-400 md:space-y-4 md:text-sm">
                 <div className="flex items-start gap-3 group">
                   <MapPin size={18} className="text-indigo-500 shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200" />
@@ -220,7 +220,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar: Copyright & Developer Note */}
-        <div className="mt-4 flex flex-col items-center gap-4 border-t border-slate-200/80 pt-6 text-center text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-500 md:mt-4 md:flex-row md:justify-between md:gap-6 md:pt-8 md:text-left md:text-xs">
+        <div className="mt-4 flex flex-col items-center gap-4 border-t border-slate-200/80 pt-6 text-center text-[11px] text-slate-600 dark:border-white/10 dark:text-slate-300 md:mt-4 md:flex-row md:justify-between md:gap-6 md:pt-8 md:text-left md:text-xs">
           <p className="font-medium">
             &copy; {currentYear} Iglesia Jerusalén. Todos los derechos reservados.
           </p>

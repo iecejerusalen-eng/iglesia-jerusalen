@@ -1,4 +1,5 @@
 import { useCallback, useState, useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -109,7 +110,7 @@ const INSTRUMENTS = [
 function htmlToBracketText(html: string): string {
   if (!html) return '';
   const temp = document.createElement('div');
-  temp.innerHTML = html;
+  temp.innerHTML = DOMPurify.sanitize(html);
   
   // Replace chord spans with [Chord]
   temp.querySelectorAll('span.chord-node-wrapper, span.chord-node, span.chord-annotation').forEach(el => {
@@ -190,7 +191,7 @@ function compileBlocksToHtml(blocks: SongStructureBlock[]): string {
 
 function convertHtmlToBlocks(html: string): SongStructureBlock[] {
   const temp = document.createElement('div');
-  temp.innerHTML = html;
+  temp.innerHTML = DOMPurify.sanitize(html);
   
   const blocks: SongStructureBlock[] = [];
   let currentBlock: Partial<SongStructureBlock> | null = null;

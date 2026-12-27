@@ -87,7 +87,7 @@ export default function ComponentStylesManager() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button onClick={resetToDefaults} variant="outline" size="sm" className="gap-2">
+          <Button onClick={resetToDefaults} variant="outline" size="sm" className="gap-2 bg-slate-900 text-slate-200 hover:bg-slate-800">
             <RotateCcw className="w-4 h-4" />
             <span>Restablecer Todo</span>
           </Button>
@@ -104,7 +104,7 @@ export default function ComponentStylesManager() {
           onClick={() => setActiveTab("global")}
           variant={activeTab === "global" ? "glass-primary" : "ghost"}
           size="sm"
-          className="gap-2"
+          className="gap-2 text-slate-200 hover:bg-slate-800"
         >
           <Sliders className="w-4 h-4" />
           <span>Glassmorphism General</span>
@@ -114,7 +114,7 @@ export default function ComponentStylesManager() {
           onClick={() => setActiveTab("variants")}
           variant={activeTab === "variants" ? "glass-primary" : "ghost"}
           size="sm"
-          className="gap-2"
+          className="gap-2 text-slate-200 hover:bg-slate-800"
         >
           <Layers className="w-4 h-4" />
           <span>Ajustes por Variantes</span>
@@ -124,7 +124,7 @@ export default function ComponentStylesManager() {
           onClick={() => setActiveTab("catalog")}
           variant={activeTab === "catalog" ? "glass-primary" : "ghost"}
           size="sm"
-          className="gap-2"
+          className="gap-2 text-slate-200 hover:bg-slate-800"
         >
           <Palette className="w-4 h-4" />
           <span>Catálogo de Botones</span>
@@ -138,10 +138,10 @@ export default function ComponentStylesManager() {
           {activeTab === "global" && (
             <div className="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-xl space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <Sliders className="w-5 h-5 text-blue-400" />
                   <span>Settings</span>
-                </h3>
+                </h2>
                 <span className="text-xs px-2.5 py-1 bg-blue-500/10 text-blue-400 rounded-full font-mono">
                   Valores Globales
                 </span>
@@ -155,6 +155,7 @@ export default function ComponentStylesManager() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Desenfoque"
                   min="0"
                   max="40"
                   value={globalSettings.blur}
@@ -171,6 +172,7 @@ export default function ComponentStylesManager() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Opacidad del fondo"
                   min="0.02"
                   max="0.80"
                   step="0.01"
@@ -188,6 +190,7 @@ export default function ComponentStylesManager() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Profundidad del resplandor"
                   min="0"
                   max="20"
                   value={globalSettings.depth}
@@ -204,6 +207,7 @@ export default function ComponentStylesManager() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Opacidad del borde"
                   min="0.05"
                   max="0.90"
                   step="0.05"
@@ -221,6 +225,7 @@ export default function ComponentStylesManager() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Radio del borde"
                   min="4"
                   max="32"
                   value={globalSettings.borderRadius}
@@ -248,11 +253,12 @@ export default function ComponentStylesManager() {
 
           {activeTab === "variants" && (
             <div className="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-xl space-y-6">
-              <h3 className="text-lg font-bold text-white">Personalizar Variante</h3>
+              <h2 className="text-lg font-bold text-white">Personalizar Variante</h2>
               
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-300">Seleccionar Variante</label>
                 <select
+                  aria-label="Seleccionar variante"
                   value={selectedVariant}
                   onChange={(e) => setSelectedVariant(e.target.value)}
                   className="w-full p-3 rounded-xl bg-slate-800 text-white border border-slate-700 text-sm font-medium"
@@ -287,7 +293,7 @@ export default function ComponentStylesManager() {
 
           {activeTab === "catalog" && (
             <div className="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-xl space-y-4">
-              <h3 className="text-lg font-bold text-white">Resumen de la Biblioteca</h3>
+              <h2 className="text-lg font-bold text-white">Resumen de la Biblioteca</h2>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Todos los componentes de botones utilizan la API estándar Shadcn (`Button`), con soporte completo para prop `loading`, variantes `glass-*`, y tamaños desde `xs` hasta `xl`.
               </p>
@@ -371,7 +377,7 @@ export default function ComponentStylesManager() {
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xl font-bold tracking-tight">Efecto Cristal Vivo</h4>
+                <h3 className="text-xl font-bold tracking-tight">Efecto Cristal Vivo</h3>
                 <p className="text-xs opacity-80 leading-relaxed">
                   Refracción de luz, resplandor interno y bordes especulares activos en tiempo real.
                 </p>
@@ -386,9 +392,9 @@ export default function ComponentStylesManager() {
 
             {/* Showcase of Glass Button Variants */}
             <div className="w-full max-w-lg space-y-4 pt-4 z-10">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 text-center">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 text-center">
                 Variantes de Botones Glassmorphism
-              </h4>
+              </h3>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button variant="glass-gold">
@@ -416,9 +422,9 @@ export default function ComponentStylesManager() {
                 </Button>
               </div>
 
-              <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 text-center pt-2">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 text-center pt-2">
                 Estados de Carga (`loading` prop) & Tamaños
-              </h4>
+              </h3>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button variant="glass-gold" size="xs" loading>

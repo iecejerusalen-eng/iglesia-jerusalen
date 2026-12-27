@@ -153,8 +153,9 @@ const LMSLandingEditor = () => {
           
           <div className="p-6 space-y-4">
             <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Subtítulo (Ej: Ecosistema Educativo)</label>
+              <label htmlFor="lms-hero-subtitle" className="block text-xs font-bold text-gray-400 uppercase mb-1">Subtítulo (Ej: Ecosistema Educativo)</label>
               <input
+                id="lms-hero-subtitle"
                 type="text"
                 value={heroContent.subtitle}
                 onChange={(e) => setHeroContent({...heroContent, subtitle: e.target.value})}
@@ -163,8 +164,9 @@ const LMSLandingEditor = () => {
             </div>
             
             <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Título Principal</label>
+              <label htmlFor="lms-hero-title" className="block text-xs font-bold text-gray-400 uppercase mb-1">Título Principal</label>
               <input
+                id="lms-hero-title"
                 type="text"
                 value={heroContent.title}
                 onChange={(e) => setHeroContent({...heroContent, title: e.target.value})}
@@ -173,8 +175,9 @@ const LMSLandingEditor = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Descripción</label>
+              <label htmlFor="lms-hero-description" className="block text-xs font-bold text-gray-400 uppercase mb-1">Descripción</label>
               <textarea
+                id="lms-hero-description"
                 rows={4}
                 value={heroContent.description}
                 onChange={(e) => setHeroContent({...heroContent, description: e.target.value})}
@@ -200,7 +203,7 @@ const LMSLandingEditor = () => {
               <Layout className="text-emerald-500" />
               <h2 className="font-bold font-serif text-lg">Características</h2>
             </div>
-            <button 
+            <button type="button" aria-label="Añadir característica"
               onClick={addFeature}
               className="p-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-lg hover:bg-emerald-200 transition-colors cursor-pointer"
             >

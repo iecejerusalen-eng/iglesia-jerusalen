@@ -675,7 +675,7 @@ export function ComponentLibrary() {
                     <span className="font-mono text-amber-400 font-bold">{progressVal}%</span>
                   </label>
                   <input
-                    type="range"
+                    type="range" aria-label="Progreso de la demostración"
                     min="0"
                     max="100"
                     value={progressVal}

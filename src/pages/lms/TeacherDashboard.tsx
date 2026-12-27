@@ -1,3 +1,4 @@
+import "../../admin-utilities.css";
 import { useState, useEffect } from 'react';
 import { Users, BookOpen, MessageSquare, Award, BookMarked, MonitorPlay, LayoutTemplate, Calendar as CalendarIcon, AlertTriangle, CheckSquare, School } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';

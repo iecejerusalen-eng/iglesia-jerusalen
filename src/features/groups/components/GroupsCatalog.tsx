@@ -55,6 +55,7 @@ export const GroupsCatalog: React.FC<GroupsCatalogProps> = ({ groups, onJoinGrou
           </div>
 
           <select
+            aria-label="Filtrar por categoría del grupo"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm capitalize"

@@ -281,7 +281,7 @@ export const BiblionarioEditor = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Opción Correcta</label>
-            <select
+            <select aria-label="Opción correcta"
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-transparent text-gray-900 dark:text-white"
               value={formData.correct_option || 'a'}
               onChange={(e) => setFormData({ ...formData, correct_option: e.target.value as Question['correct_option'] })}
@@ -294,7 +294,7 @@ export const BiblionarioEditor = () => {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nivel de Dificultad (1-15)</label>
-            <select
+            <select aria-label="Nivel de dificultad"
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-transparent text-gray-900 dark:text-white"
               value={formData.difficulty_level || 1}
               onChange={(e) => setFormData({ ...formData, difficulty_level: parseInt(e.target.value) })}
@@ -376,7 +376,7 @@ export const BiblionarioEditor = () => {
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50 dark:bg-gray-800/50">
           <div className="flex items-center gap-2 w-full md:w-auto">
             <Search className="h-5 w-5 text-gray-400" />
-            <select
+            <select aria-label="Filtrar por nivel"
               className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5"
               value={filterLevel}
               onChange={(e) => setFilterLevel(e.target.value === 'all' ? 'all' : parseInt(e.target.value))}

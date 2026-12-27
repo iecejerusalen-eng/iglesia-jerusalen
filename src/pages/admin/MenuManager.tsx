@@ -140,8 +140,8 @@ export default function MenuManager() {
         } ${!item.is_visible ? 'opacity-50' : ''}`}
       >
         <div className="flex flex-col gap-1 text-gray-400">
-          <button disabled={isFirst} onClick={() => moveItem(item, 'up')} className="hover:text-primary disabled:opacity-30"><ArrowUp size={16} /></button>
-          <button disabled={isLast} onClick={() => moveItem(item, 'down')} className="hover:text-primary disabled:opacity-30"><ArrowDown size={16} /></button>
+          <button aria-label={`Subir ${item.label}`} disabled={isFirst} onClick={() => moveItem(item, 'up')} className="min-h-6 min-w-6 hover:text-primary disabled:opacity-30"><ArrowUp size={16} /></button>
+          <button aria-label={`Bajar ${item.label}`} disabled={isLast} onClick={() => moveItem(item, 'down')} className="min-h-6 min-w-6 hover:text-primary disabled:opacity-30"><ArrowDown size={16} /></button>
         </div>
         
         <div className="flex-grow min-w-0">
@@ -152,6 +152,7 @@ export default function MenuManager() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => toggleVisibility(item)}
+            aria-label={`${item.is_visible ? 'Ocultar' : 'Mostrar'} ${item.label}`}
             className={`p-2 rounded-lg transition-colors ${item.is_visible ? 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}
             title={item.is_visible ? "Ocultar" : "Mostrar"}
           >
@@ -159,11 +160,13 @@ export default function MenuManager() {
           </button>
           <button
             onClick={() => startEdit(item)}
+            aria-label={`Editar ${item.label}`}
             className="p-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
           >
             <Edit2 size={18} />
           </button>
           <button
+            aria-label={`Eliminar ${item.label}`}
             onClick={async () => {
               const accepted = await confirm({
                 title: 'Eliminar elemento del menú',

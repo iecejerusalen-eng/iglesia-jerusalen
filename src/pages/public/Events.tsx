@@ -339,7 +339,7 @@ const Events = () => {
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-black">{event.emoji} {event.title}</span>
-                            <span className="mt-1 block truncate text-xs text-slate-500">{event.ministries?.name || 'Iglesia Jerusalén'}</span>
+                            <span className="mt-1 block truncate text-xs text-slate-600 dark:text-slate-300">{event.ministries?.name || 'Iglesia Jerusalén'}</span>
                           </span>
                         </button>
                       );

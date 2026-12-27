@@ -187,9 +187,9 @@ const MinistriesOverview = () => {
                     {/* Contenido */}
                     <div className={`flex flex-col flex-grow ${viewMode === 'list' ? 'justify-center p-8' : ''}`}>
                       <div className={`p-6 sm:p-8 space-y-3 ${viewMode === 'grid' ? 'flex-grow' : ''}`}>
-                        <h3 className="font-serif font-black text-2xl text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                        <h2 className="font-serif font-black text-2xl text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
                           {min.name}
-                        </h3>
+                        </h2>
                         <p className={`text-slate-500 dark:text-slate-400 leading-relaxed font-medium ${viewMode === 'grid' ? 'text-sm line-clamp-3' : 'text-base line-clamp-2 md:line-clamp-3'}`}>
                           {stripHtmlAndTruncate(min.description, viewMode === 'list' ? 180 : 120)}
                         </p>

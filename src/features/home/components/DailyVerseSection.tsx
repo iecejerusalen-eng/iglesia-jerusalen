@@ -29,6 +29,7 @@ export const DailyVerseSection = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const [videoUnavailable, setVideoUnavailable] = useState(false);
+  const [videoInView, setVideoInView] = useState(false);
   const [backgroundIndex, setBackgroundIndex] = useState(0);
   const background = backgroundVideos[backgroundIndex];
 
@@ -119,6 +120,26 @@ export const DailyVerseSection = () => {
   const bibleHref = parsed?.bookId
     ? `/recursos/biblia?libro=${parsed.bookId}&capitulo=${parsed.chapter}${parsed.verses ? `&versiculo=${parsed.verses.replace(/\s+/g, '')}` : ''}`
     : '/recursos/biblia';
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVideoInView(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (videoInView && !reducedMotion && !videoUnavailable) {
+      void video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+  }, [videoInView, reducedMotion, videoUnavailable, background.src]);
 
   const handleCopy = async () => {
     if (!verseData?.text) return;

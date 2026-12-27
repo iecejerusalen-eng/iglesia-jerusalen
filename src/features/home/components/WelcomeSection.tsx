@@ -1,4 +1,4 @@
-import BlockRenderer from '../../../components/public/BlockRenderer';
+import BlockRenderer from '../../../components/public/DeferredBlockRenderer';
 import ChurchJourneySection from '../../../components/public/ChurchJourneySection';
 import MarqueeText from '../../../components/public/MarqueeText';
 import { AnimeFadeUp } from '../../../components/animations/AnimeWrappers';

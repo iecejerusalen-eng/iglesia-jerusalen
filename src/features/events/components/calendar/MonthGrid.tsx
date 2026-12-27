@@ -122,9 +122,9 @@ export default function MonthGrid({ currentDate, events, onSelectRange, onEditEv
                     draggable
                     onDragStart={(e) => { e.dataTransfer.setData('text/event-id', event.id); e.dataTransfer.effectAllowed = 'move'; }}
                     onClick={() => onEditEvent(event)}
-                    aria-label={`Editar ${event.title}; arrastra para moverlo de fecha`}
+                    aria-label={`${event.start_time || ""} ${event.emoji || ""} ${event.title}; editar evento`.trim()}
                     title="Arrastra para cambiar de fecha; haz clic para editar"
-                    className="event-item block w-full cursor-grab truncate rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1 text-left text-[10px] text-primary transition-all hover:border-indigo-300 hover:shadow-sm active:cursor-grabbing dark:border-indigo-800/50 dark:bg-indigo-900/30 dark:text-indigo-300"
+                    className="event-item block w-full cursor-grab truncate rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1 text-left text-[10px] text-primary transition-all hover:border-indigo-300 hover:shadow-sm active:cursor-grabbing dark:border-indigo-800/50 dark:bg-indigo-900/30 dark:text-indigo-100"
                   >
                     <span className="font-semibold">{event.start_time ? event.start_time : ''}</span> {event.emoji} {event.title}
                   </button>

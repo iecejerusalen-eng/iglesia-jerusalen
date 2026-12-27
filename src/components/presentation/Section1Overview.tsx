@@ -56,11 +56,11 @@ export default function Section1Overview({ onNext }: { onNext: () => void }) {
           { val: '24/7', label: 'Disponibilidad', color: 'border-l-green-500', bg: 'bg-green-500', icon: <Zap className="w-6 h-6" /> },
         ].map((m, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.08 }}
-            className={`glass-panel p-5 rounded-2xl flex items-center gap-4 border-l-4 ${m.color}`}>
+            className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-5 rounded-2xl flex items-center gap-4 border-l-4 ${m.color}`}>
             <div className={`p-3 rounded-xl ${m.bg} text-white shadow-lg flex-shrink-0`}>{m.icon}</div>
             <div>
               <div className="text-2xl font-extrabold text-gray-900 dark:text-white">{m.val}</div>
-              <div className="text-xs font-medium text-gray-500 uppercase tracking-wider">{m.label}</div>
+              <div className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">{m.label}</div>
             </div>
           </motion.div>
         ))}
