@@ -1,3 +1,8 @@
+## [1.14.101] - 2026-12-27
+
+### Mejorado
+- La página de visita adapta las fotografías al tamaño de pantalla y presenta antes la fachada.
+
 ## [1.14.100] - 2026-12-27
 
 ### Mejorado

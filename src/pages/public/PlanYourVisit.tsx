@@ -277,6 +277,8 @@ export default function PlanYourVisit() {
               <div className="visit-photo relative overflow-hidden rounded-[2rem] p-2">
                 <img
                   src="/images/cuadrangular/fachada-iglesia-jerusalen-milagro.webp"
+                srcSet="/images/cuadrangular/fachada-iglesia-jerusalen-milagro-480.webp 480w, /images/cuadrangular/fachada-iglesia-jerusalen-milagro-800.webp 800w, /images/cuadrangular/fachada-iglesia-jerusalen-milagro-1200.webp 1200w, /images/cuadrangular/fachada-iglesia-jerusalen-milagro.webp 1800w"
+                sizes="(max-width: 767px) calc(100vw - 58px), (max-width: 1279px) 50vw, 600px"
                   alt="Fachada de la Iglesia del Evangelio Cuadrangular Jerusalén en Milagro, Guayas"
                   width="1800"
                   height="1200"
@@ -331,6 +333,8 @@ export default function PlanYourVisit() {
             <figure className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-slate-950">
               <img
                 src="/images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro.webp"
+                srcSet="/images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro-480.webp 480w, /images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro-800.webp 800w, /images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro-1200.webp 1200w, /images/cuadrangular/interior-auditorio-iglesia-jerusalen-milagro.webp 1280w"
+                sizes="(max-width: 767px) calc(100vw - 58px), (max-width: 1279px) 50vw, 600px"
                 alt="Interior del auditorio de Iglesia Jerusalén en Milagro, con filas de asientos frente a la plataforma del templo"
                 width="1280"
                 height="720"

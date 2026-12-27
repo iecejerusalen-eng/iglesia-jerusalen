@@ -1,3 +1,7 @@
+## 27-dic-2026 — Imágenes adaptables en Visita
+
+Las fotografías de fachada y auditorio ofrecen tamaños adaptados. La precarga de la fachada se limita a /visita y conserva los originales. Se verificó la descarga única de la imagen elegida en móvil y escritorio.
+
 ## 27-dic-2026 — Mapa de rutas bajo demanda
 
 El modal de rutas se carga al pulsar el botón correspondiente. Se verificó apertura y cierre y que el mapa no se descargue al abrir Inicio.
