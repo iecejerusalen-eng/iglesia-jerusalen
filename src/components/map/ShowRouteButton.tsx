@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { RouteModal } from './RouteModal';
+import React, { lazy, Suspense, useState } from 'react';
+
+const RouteModal = lazy(() => import('./RouteModal').then((module) => ({ default: module.RouteModal })));
 import type { RoutePoint } from './ChurchRouteMap';
 import { Navigation } from 'lucide-react';
 
@@ -51,6 +52,7 @@ export function ShowRouteButton({
         <span>{label}</span>
       </button>
 
+      {isOpen && <Suspense fallback={<p role="status">Cargando mapa…</p>}>
       <RouteModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
@@ -58,6 +60,7 @@ export function ShowRouteButton({
         origin={origin}
         title={title}
       />
+      </Suspense>}
     </>
   );
 }

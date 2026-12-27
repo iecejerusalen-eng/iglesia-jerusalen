@@ -1,3 +1,7 @@
+## 27-dic-2026 — Mapa de rutas bajo demanda
+
+El modal de rutas se carga al pulsar el botón correspondiente. Se verificó apertura y cierre y que el mapa no se descargue al abrir Inicio.
+
 ## 27-dic-2026 — Rendimiento inicial
 
 La biblioteca de mapas se carga con las pantallas que la necesitan. La imagen de portada ofrece tamaños adaptados. La validación local y las mediciones de producción constan en la auditoría Lighthouse.

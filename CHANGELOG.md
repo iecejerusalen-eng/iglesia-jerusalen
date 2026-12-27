@@ -1,3 +1,8 @@
+## [1.14.100] - 2026-12-27
+
+### Mejorado
+- El mapa de rutas se descarga solo cuando se solicita, reduciendo la carga inicial de eventos e Inicio.
+
 ## [1.14.99] - 2026-12-27
 
 ### Mejorado
