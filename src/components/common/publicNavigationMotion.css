@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .public-nav-motion { transition: top 300ms ease-out, transform 320ms cubic-bezier(.22,1,.36,1); }
+  .public-nav-reveal { animation: public-nav-reveal 150ms ease-out both; }
+  .public-theme-button { transition: transform 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out; }
+  .public-theme-button:hover { transform: scale(1.05); }
+  .public-theme-button:active { transform: scale(.95); }
+  .public-theme-icon { animation: public-theme-icon 200ms ease-out both; }
+}
+@keyframes public-nav-reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes public-theme-icon { from { opacity: 0; transform: translateY(-20px) rotate(-90deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }

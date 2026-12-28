@@ -1,3 +1,7 @@
+## 27-dic-2026 — Transiciones de navegación ligeras
+
+La barra de navegación y los menús de tema y perfil usan transiciones CSS ligeras; respetan movimiento reducido. Se verificaron navegación, menús, tema y desplazamiento en móvil y escritorio.
+
 ## 27-dic-2026 — Subida de fotos bajo demanda
 
 El módulo para cargar fotos de perfil se descarga al seleccionar un archivo. Se probaron el flujo correcto y el manejo de errores con datos simulados, además de la carga pública en móvil.

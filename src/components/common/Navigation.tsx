@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import './publicNavigationMotion.css';
 import soloLogoColorido from '../../assets/Jerusalén/nueva-identidad/emblema-iglesia-jerusalen.svg';
 import soloLogoBlanco from '../../assets/Jerusalén/nueva-identidad/emblema-iglesia-jerusalen.svg';
 import ThemeToggle from './ThemeToggle';
@@ -115,16 +115,9 @@ const Navigation = () => {
   };
 
   return (
-    <motion.nav 
-      variants={{
-        visible: { y: 0 },
-        hidden: { y: "-100%" }
-      }}
-      animate={(isMobileViewport ? mobileNavHidden : hidden) ? "hidden" : "visible"}
-      initial={false}
-      transition={{ type: "tween", duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-      style={{ willChange: 'transform' }}
-      className={`fixed left-0 right-0 w-full z-[70] transition-[top] duration-300 ease-out ${
+    <nav
+      style={{ transform: (isMobileViewport ? mobileNavHidden : hidden) ? 'translateY(-100%)' : 'translateY(0)', willChange: 'transform' }}
+      className={`public-nav-motion fixed left-0 right-0 w-full z-[70] ${
         isScrolled ? 'top-0' : 'top-[46px]'
       } ${isTransparent ? 'bg-slate-950/95 border-transparent' : 'glass-nav'}`}
     >
@@ -201,16 +194,11 @@ const Navigation = () => {
                   {item.label}
                   <ChevronDown size={14} className={`transition-transform duration-200 ${hoveredItemId === item.id ? 'rotate-180' : ''}`} />
                 </button>
-                <AnimatePresence>
                   {(hoveredItemId === item.id || openMenuId === item.id) && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      transition={{ duration: 0.15 }}
+                    <div
                       role="menu"
                       aria-label={`Opciones de ${item.label}`}
-                      className={`absolute left-0 mt-2 w-60 rounded-2xl py-3 z-50 transition-all duration-300 shadow-2xl ${
+                      className={`public-nav-reveal absolute left-0 mt-2 w-60 rounded-2xl py-3 z-50 transition-all duration-300 shadow-2xl ${
                         isTransparent 
                           ? 'bg-slate-950/95 backdrop-blur-2xl border border-white/15 text-white/90 transform-gpu' 
                           : 'bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-200 shadow-slate-900/10'
@@ -234,9 +222,8 @@ const Navigation = () => {
                           {child.label}
                         </Link>
                       ))}
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
               </li>
             );
           })}
@@ -271,7 +258,7 @@ const Navigation = () => {
           <ThemeToggle />
         </div>
       </div>
-    </motion.nav>
+    </nav>
   );
 };
 

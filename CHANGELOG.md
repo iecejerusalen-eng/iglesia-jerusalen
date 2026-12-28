@@ -1,3 +1,8 @@
+## [1.14.107] - 2026-12-27
+
+### Mejorado
+- Optimizamos las transiciones de navegación y de los menús para reducir el código inicial.
+
 ## [1.14.106] - 2026-12-27
 
 ### Mejorado

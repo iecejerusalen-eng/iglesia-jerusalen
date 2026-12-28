@@ -1,4 +1,3 @@
-import { motion, AnimatePresence } from 'framer-motion';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useThemeStore } from '../../store/useThemeStore';
 import { useState, useRef, useEffect } from 'react';
@@ -23,34 +22,17 @@ export default function ThemeToggle() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+      <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors shadow-sm"
+        className="public-theme-button w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors shadow-sm"
         aria-label="Cambiar tema"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={effectiveTheme}
-            initial={{ y: -20, opacity: 0, rotate: -90 }}
-            animate={{ y: 0, opacity: 1, rotate: 0 }}
-            exit={{ y: 20, opacity: 0, rotate: 90 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Icon size={18} />
-          </motion.div>
-        </AnimatePresence>
-      </motion.button>
+        <span key={effectiveTheme} className="public-theme-icon"><Icon size={18} /></span>
+      </button>
 
-      <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-900 border border-gray-150 dark:border-white/10 rounded-xl shadow-xl overflow-hidden z-50 transform-gpu"
+          <div
+            className="public-nav-reveal absolute right-0 mt-2 w-36 bg-white dark:bg-slate-900 border border-gray-150 dark:border-white/10 rounded-xl shadow-xl overflow-hidden z-50 transform-gpu"
           >
             <div className="py-1">
               <button
@@ -72,9 +54,8 @@ export default function ThemeToggle() {
                 <Monitor size={14} /> Sistema
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }
