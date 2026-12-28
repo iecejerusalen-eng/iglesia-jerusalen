@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Dialog } from '@base-ui-components/react/dialog';
 import { useSearchStore } from '../../store/useSearchStore';
 import { supabase } from '../../config/supabase';
@@ -235,18 +234,19 @@ const MobileBottomNav: React.FC = () => {
   // Mantener visible si hay una hoja o el buscador abierto
   // Las cuentas autorizadas conservan su acceso directo a Admin mientras navegan.
   const shouldShowNav = canAccessAdmin || isScrollVisible || isPanelOpen || isSearchOpen;
+  const indicatorIndex = isSearchOpen ? 2 : isPanelOpen ? (activeSheet === 'explorar' ? 1 : (canAccessAdmin ? 5 : 4)) : isHomeActive ? 0 : isResourcesActive ? 1 : isAdminActive && canAccessAdmin ? 3 : isEventsActive ? (canAccessAdmin ? 4 : 3) : isCommunityActive ? (canAccessAdmin ? 5 : 4) : -1;
+  const slotCount = canAccessAdmin ? 6 : 5;
 
   return (
     <>
       {/* BARRA DE NAVEGACIÓN INFERIOR PRINCIPAL (Mobile Only con Scroll-Awareness) */}
-      <motion.nav
+      <nav
         aria-label="Navegación principal móvil"
-        initial={{ y: 0 }}
-        animate={{ y: shouldShowNav ? 0 : '110%' }}
-        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-        className="fixed inset-x-0 bottom-0 z-40 xl:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-white/10 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)] pb-safe transition-colors duration-300"
+        style={{ transform: shouldShowNav ? 'translateY(0)' : 'translateY(110%)' }}
+        className="public-mobile-nav fixed inset-x-0 bottom-0 z-40 xl:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-white/10 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)] pb-safe transition-colors duration-300"
       >
-        <div className="mx-auto flex h-16 max-w-md items-center justify-between px-2">
+        <div className="relative mx-auto flex h-16 max-w-md items-center justify-between px-2">
+          <span aria-hidden="true" className="public-mobile-indicator pointer-events-none absolute bottom-[3px] h-1 w-4 rounded-full bg-primary shadow-sm shadow-primary/40 dark:bg-gold dark:shadow-gold/40" style={{ left: indicatorIndex < 0 ? '50%' : `calc(0.5rem + (100% - 1rem) * ${(indicatorIndex + 0.5) / slotCount})`, opacity: indicatorIndex < 0 ? 0 : 1, transform: 'translateX(-50%)' }} />
           {/* 1. INICIO */}
           <Link
             to="/"
@@ -257,9 +257,8 @@ const MobileBottomNav: React.FC = () => {
             aria-label="Ir a Inicio"
             className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
-            <motion.div
-              whileTap={{ scale: 0.88 }}
-              className="relative flex flex-col items-center justify-center"
+            <div
+              className="public-mobile-tap relative flex flex-col items-center justify-center"
             >
               <div
                 className={`relative p-1 rounded-xl transition-all duration-300 ${
@@ -273,13 +272,6 @@ const MobileBottomNav: React.FC = () => {
                   strokeWidth={isHomeActive ? 2.5 : 2}
                   className={`transition-transform duration-300 ${isHomeActive ? 'scale-110' : ''}`}
                 />
-                {isHomeActive && (
-                  <motion.span
-                    layoutId="bottomNavActiveIndicator"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full bg-primary dark:bg-gold shadow-sm shadow-primary/40 dark:shadow-gold/40"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </div>
               <span
                 className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
@@ -290,7 +282,7 @@ const MobileBottomNav: React.FC = () => {
               >
                 Inicio
               </span>
-            </motion.div>
+            </div>
           </Link>
 
           {/* 2. RECURSOS (Bottom Sheet) */}
@@ -302,9 +294,8 @@ const MobileBottomNav: React.FC = () => {
             aria-controls="mobile-explore-dialog"
             className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
-            <motion.div
-              whileTap={{ scale: 0.88 }}
-              className="relative flex flex-col items-center justify-center"
+            <div
+              className="public-mobile-tap relative flex flex-col items-center justify-center"
             >
               <div
                 className={`relative p-1 rounded-xl transition-all duration-300 ${
@@ -318,13 +309,6 @@ const MobileBottomNav: React.FC = () => {
                   strokeWidth={isResourcesActive ? 2.5 : 2}
                   className={`transition-transform duration-300 ${isResourcesActive ? 'scale-110' : ''}`}
                 />
-                {isResourcesActive && (
-                  <motion.span
-                    layoutId="bottomNavActiveIndicator"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full bg-primary dark:bg-gold shadow-sm shadow-primary/40 dark:shadow-gold/40"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </div>
               <span
                 className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
@@ -335,33 +319,25 @@ const MobileBottomNav: React.FC = () => {
               >
                 Explorar
               </span>
-            </motion.div>
+            </div>
           </button>
 
           {/* 3. CTA CENTRAL ELEVADO - BUSCAR */}
           <div className={`relative flex-1 ${navItemWidth} h-full flex items-center justify-center`}>
-            <motion.button
+            <button
               type="button"
               onClick={handleCtaSearch}
               aria-label="Buscar (Ctrl+K)"
               aria-expanded={isSearchOpen}
-              whileTap={{ scale: 0.9 }}
               className="group flex h-full w-full flex-col items-center justify-center rounded-xl py-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span className={`relative rounded-xl p-1 transition-colors duration-300 ${isSearchOpen ? 'text-primary dark:text-gold' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'}`}>
                 <Search size={22} strokeWidth={isSearchOpen ? 2.5 : 2} aria-hidden="true" />
-                {isSearchOpen && (
-                  <motion.span
-                    layoutId="bottomNavActiveIndicator"
-                    className="absolute -bottom-1 left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-primary shadow-sm shadow-primary/40 dark:bg-gold dark:shadow-gold/40"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </span>
               <span className={`mt-0.5 ${navLabelSize} tracking-tight transition-colors duration-200 ${isSearchOpen ? 'font-bold text-primary dark:text-gold' : 'font-medium text-slate-500 dark:text-slate-400'}`}>
                 Buscar
               </span>
-            </motion.button>
+            </button>
           </div>
 
           {canAccessAdmin && (
@@ -372,13 +348,12 @@ const MobileBottomNav: React.FC = () => {
               title="Panel de administración"
               className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 rounded-xl outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${isAdminActive ? 'text-primary dark:text-gold' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-gold'}`}
             >
-              <motion.div whileTap={{ scale: 0.9 }} className="relative flex flex-col items-center justify-center">
+              <div className="public-mobile-tap relative flex flex-col items-center justify-center">
                 <span className={`grid size-8 place-items-center rounded-xl transition-colors ${isAdminActive ? 'bg-blue-900 text-amber-200 shadow-sm dark:bg-blue-950' : 'bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200'}`}>
                   <LayoutDashboard size={18} strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <span className={`${navLabelSize} mt-0.5 tracking-tight font-bold text-primary dark:text-gold`}>Admin</span>
-                {isAdminActive && <motion.span layoutId="bottomNavActiveIndicator" className="absolute -bottom-1 left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-primary shadow-sm shadow-primary/40 dark:bg-gold dark:shadow-gold/40" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
-              </motion.div>
+              </div>
             </Link>
           )}
 
@@ -392,9 +367,8 @@ const MobileBottomNav: React.FC = () => {
             aria-label="Ir a Eventos y Calendario"
             className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
-            <motion.div
-              whileTap={{ scale: 0.88 }}
-              className="relative flex flex-col items-center justify-center"
+            <div
+              className="public-mobile-tap relative flex flex-col items-center justify-center"
             >
               <div
                 className={`relative p-1 rounded-xl transition-all duration-300 ${
@@ -409,13 +383,6 @@ const MobileBottomNav: React.FC = () => {
                   className={`transition-transform duration-300 ${isEventsActive ? 'scale-110' : ''}`}
                 />
                 <NavBadge dot={hasTodayEvents} />
-                {isEventsActive && (
-                  <motion.span
-                    layoutId="bottomNavActiveIndicator"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full bg-primary dark:bg-gold shadow-sm shadow-primary/40 dark:shadow-gold/40"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </div>
               <span
                 className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
@@ -426,7 +393,7 @@ const MobileBottomNav: React.FC = () => {
               >
                 Eventos
               </span>
-            </motion.div>
+            </div>
           </Link>
 
           {/* 5. COMUNIDAD (abre el mismo explorador enfocado en su sección) */}
@@ -438,9 +405,8 @@ const MobileBottomNav: React.FC = () => {
             aria-controls="mobile-explore-dialog"
             className={`group relative flex-1 ${navItemWidth} h-full flex flex-col items-center justify-center py-1 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl`}
           >
-            <motion.div
-              whileTap={{ scale: 0.88 }}
-              className="relative flex flex-col items-center justify-center"
+            <div
+              className="public-mobile-tap relative flex flex-col items-center justify-center"
             >
               <div
                 className={`relative p-1 rounded-xl transition-all duration-300 ${
@@ -455,13 +421,6 @@ const MobileBottomNav: React.FC = () => {
                   className={`transition-transform duration-300 ${isCommunityActive ? 'scale-110' : ''}`}
                 />
                 <NavBadge dot={hasRecentAnnouncements} />
-                {isCommunityActive && (
-                  <motion.span
-                    layoutId="bottomNavActiveIndicator"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full bg-primary dark:bg-gold shadow-sm shadow-primary/40 dark:shadow-gold/40"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
               </div>
               <span
                 className={`${navLabelSize} mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
@@ -472,10 +431,10 @@ const MobileBottomNav: React.FC = () => {
               >
                 {canAccessAdmin ? 'Vida' : 'Comunidad'}
               </span>
-            </motion.div>
+            </div>
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
       <Dialog.Root
         open={isPanelOpen}

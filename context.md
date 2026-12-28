@@ -1,3 +1,7 @@
+## 27-dic-2026 — Navegación móvil ligera
+
+La barra móvil utiliza CSS para las transiciones y el indicador activo. Se verificaron la navegación, el explorador y el movimiento reducido en tres anchos de pantalla.
+
 ## 27-dic-2026 — Transiciones de navegación ligeras
 
 La barra de navegación y los menús de tema y perfil usan transiciones CSS ligeras; respetan movimiento reducido. Se verificaron navegación, menús, tema y desplazamiento en móvil y escritorio.

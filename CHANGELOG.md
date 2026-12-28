@@ -1,3 +1,8 @@
+## [1.14.108] - 2026-12-27
+
+### Mejorado
+- La navegación móvil usa transiciones CSS ligeras y respeta el movimiento reducido.
+
 ## [1.14.107] - 2026-12-27
 
 ### Mejorado
