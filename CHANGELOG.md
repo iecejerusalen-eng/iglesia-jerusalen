@@ -1,3 +1,8 @@
+## [1.14.105] - 2026-12-27
+
+### Mejorado
+- La página de donaciones reserva el espacio del contenido durante la carga para reducir los saltos visuales.
+
 ## [1.14.104] - 2026-12-27
 
 ### Mejorado

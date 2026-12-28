@@ -1,3 +1,7 @@
+## 27-dic-2026 — Carga estable de donaciones
+
+El marcador de carga conserva la estructura y el espacio aproximado del contenido, con estado accesible. Se verificaron la presentación móvil y de escritorio, el fallo de conexión y Lighthouse local.
+
 ## 27-dic-2026 — Validación de donaciones bajo demanda
 
 La validación del formulario se carga al necesitarse; conserva las reglas existentes. La compilación, ocho pruebas de validación y la carga al elegir un monto pasaron.

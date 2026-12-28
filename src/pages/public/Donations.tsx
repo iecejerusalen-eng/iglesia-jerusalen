@@ -134,7 +134,19 @@ export default function Donations() {
   };
 
   if (loading) {
-    return <div className="min-h-[70vh] bg-[#f6f7fb] px-4 py-16 dark:bg-slate-950"><div className="mx-auto h-[34rem] max-w-7xl animate-pulse rounded-[2.5rem] border border-white/70 bg-white/60 dark:border-white/10 dark:bg-slate-900/60" /></div>;
+    return (
+      <div className="relative overflow-hidden bg-[#f6f7fb] px-4 py-8 dark:bg-slate-950 md:px-8 md:py-10" role="status" aria-label="Cargando donaciones">
+        <div className="pointer-events-none absolute left-[-10rem] top-52 h-96 w-96 rounded-full bg-church-gold/10 blur-3xl" />
+        <div className="pointer-events-none absolute right-[-9rem] top-[42rem] h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl space-y-7" aria-hidden="true">
+          <div className="h-[35rem] rounded-[2.5rem] bg-primary/10 dark:bg-white/5 sm:h-96 lg:h-72" />
+          <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="h-96 rounded-[2rem] bg-white/75 dark:bg-slate-900/70" />
+            <div className="h-[44rem] rounded-[2rem] bg-white/80 dark:bg-slate-900/75" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (error || !settings || !config) {
