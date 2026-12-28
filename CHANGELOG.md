@@ -1,3 +1,8 @@
+## [1.14.104] - 2026-12-27
+
+### Mejorado
+- La validación de donaciones se carga al interactuar con el formulario para reducir la descarga inicial.
+
 ## [1.14.103] - 2026-12-27
 
 ### Corregido

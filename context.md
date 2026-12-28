@@ -1,3 +1,7 @@
+## 27-dic-2026 — Validación de donaciones bajo demanda
+
+La validación del formulario se carga al necesitarse; conserva las reglas existentes. La compilación, ocho pruebas de validación y la carga al elegir un monto pasaron.
+
 ## 27-dic-2026 — Contraste en páginas públicas
 
 Se aumentó el contraste de estados informativos en Culto en Vivo, Expositores y Escuela Dominical. Las tres páginas obtuvieron 100 en accesibilidad en las mediciones locales.

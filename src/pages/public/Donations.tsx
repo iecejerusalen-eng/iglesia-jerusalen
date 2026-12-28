@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import type { DonationForm } from './donationValidation';
 import {
   AlertCircle,
   ArrowRight,
@@ -33,24 +32,6 @@ import { formatWhatsAppLink } from '../../utils/whatsapp';
 import soloLogoColorido from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-sin-slogan.svg';
 import soloLogoBlanco from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-sin-slogan.svg';
 
-const donationSchema = z.object({
-  name: z.string().trim().max(120, 'El nombre es demasiado largo').optional(),
-  email: z.string().trim().email('Ingresa un correo electrónico válido').max(180),
-  amount: z.string().min(1, 'Ingresa un monto').refine((value) => {
-    const amount = Number(value);
-    return Number.isFinite(amount) && amount >= 1 && amount <= 100000;
-  }, 'El monto debe estar entre $1 y $100.000'),
-  categoryId: z.string().uuid('Selecciona un destino válido'),
-  isAnonymous: z.boolean(),
-  privacyAccepted: z.boolean().refine((accepted) => accepted, 'Debes aceptar el tratamiento de datos'),
-}).superRefine((data, context) => {
-  if (!data.isAnonymous && !data.name) {
-    context.addIssue({ code: z.ZodIssueCode.custom, path: ['name'], message: 'Ingresa tu nombre o selecciona aporte anónimo' });
-  }
-});
-
-type DonationForm = z.infer<typeof donationSchema>;
-
 interface DonationReceipt {
   id: string;
   receiptNumber: string;
@@ -75,7 +56,10 @@ export default function Donations() {
   const [proofUrl, setProofUrl] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const { register, handleSubmit, setValue, reset, control, formState: { errors, isSubmitting } } = useForm<DonationForm>({
-    resolver: zodResolver(donationSchema),
+    resolver: async (values, context, options) => {
+      const { donationResolver } = await import('./donationValidation');
+      return donationResolver(values, context, options);
+    },
     defaultValues: { amount: '', categoryId: '', isAnonymous: false, privacyAccepted: false },
   });
   const amount = useWatch({ control, name: 'amount' });
