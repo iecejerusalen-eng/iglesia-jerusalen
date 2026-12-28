@@ -1,3 +1,8 @@
+## [1.14.109] - 2026-12-27
+
+### Mejorado
+- La portada precarga la imagen adaptable para iniciar su descarga antes de cargar la página.
+
 ## [1.14.108] - 2026-12-27
 
 ### Mejorado

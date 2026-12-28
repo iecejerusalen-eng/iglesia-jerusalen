@@ -5,6 +5,21 @@ import type { Plugin } from 'vite'
 export function publicRoutePreloads(): Plugin {
   return {
     name: 'public-route-preloads',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const html = bundle['index.html']
+        if (!html || html.type !== 'asset' || typeof html.source !== 'string') return
+        const assets = Object.values(bundle).filter(item => item.type === 'asset')
+        const small = assets.find(item => /(?:^|\/)Fachada Iglesia Jerusalén v03-480-[^/]+\.webp$/.test(item.fileName))?.fileName
+        const medium = assets.find(item => /(?:^|\/)Fachada Iglesia Jerusalén v03-800-[^/]+\.webp$/.test(item.fileName))?.fileName
+        const full = assets.find(item => /(?:^|\/)Fachada Iglesia Jerusalén v03-[^-/]+\.webp$/.test(item.fileName))?.fileName
+        if (!small || !medium || !full) return
+        const sourceSet = ['/' + encodeURI(small) + ' 480w', '/' + encodeURI(medium) + ' 800w', '/' + encodeURI(full) + ' 1448w'].join(', ')
+        const script = `<script>if(location.pathname==='/'){const h=document.createElement('link');h.rel='preload';h.as='image';h.fetchPriority='high';h.imageSrcset=${JSON.stringify(sourceSet)};h.imageSizes='100vw';document.head.appendChild(h)}</script>`
+        html.source = html.source.replace(/(<meta\s+name="viewport"[^>]+>)/i, tag => tag + script)
+      },
+    },
     transformIndexHtml: {
       order: 'post',
       handler(html, context) {

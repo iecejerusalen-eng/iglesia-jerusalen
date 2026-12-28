@@ -1,3 +1,7 @@
+## 27-dic-2026 — Precarga de portada
+
+La portada predeterminada precarga su imagen adaptable desde el documento inicial. Se comprobó que el navegador reutiliza una sola descarga. Si se configura una portada personalizada, la precarga predeterminada puede resultar innecesaria.
+
 ## 27-dic-2026 — Navegación móvil ligera
 
 La barra móvil utiliza CSS para las transiciones y el indicador activo. Se verificaron la navegación, el explorador y el movimiento reducido en tres anchos de pantalla.
