@@ -1,3 +1,8 @@
+## [1.14.110] - 2026-12-27
+
+### Mejorado
+- El catálogo público de recursos declara su versión y tipo de guía.
+
 ## [1.14.109] - 2026-12-27
 
 ### Mejorado

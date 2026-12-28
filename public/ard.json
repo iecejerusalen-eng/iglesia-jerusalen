@@ -1,9 +1,10 @@
 {
+  "specVersion": "1.0",
   "entries": [
     {
       "identifier": "urn:air:www.iecejerusalen.com:skills:public-site-navigation",
       "displayName": "Navegación pública de Iglesia Jerusalén",
-      "type": "application/ai-skill+md",
+      "type": "application/agent-skills+md",
       "url": "https://www.iecejerusalen.com/skills/navegacion-publica/SKILL.md",
       "description": "Guía para localizar información institucional y recursos públicos de Iglesia Jerusalén.",
       "representativeQueries": [

@@ -1,3 +1,7 @@
+## 27-dic-2026 — Catálogo público ARD
+
+El catálogo declara la versión 1.0 y el tipo de guía de navegación según la especificación ARD.
+
 ## 27-dic-2026 — Precarga de portada
 
 La portada predeterminada precarga su imagen adaptable desde el documento inicial. Se comprobó que el navegador reutiliza una sola descarga. Si se configura una portada personalizada, la precarga predeterminada puede resultar innecesaria.
