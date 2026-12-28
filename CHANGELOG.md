@@ -1,3 +1,8 @@
+## [1.14.106] - 2026-12-27
+
+### Mejorado
+- La subida de fotos de perfil se carga al seleccionarse un archivo, reduciendo la descarga inicial.
+
 ## [1.14.105] - 2026-12-27
 
 ### Mejorado

@@ -7,7 +7,6 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
-import { uploadMediaFile } from '../../lib/mediaService';
 import { useSiteFeature } from '../../store/useSiteFeatureVisibilityStore';
 
 const NotificationTray = lazy(() => import('./NotificationTray'));
@@ -29,6 +28,7 @@ const TopBar = () => {
 
     setUpdatingProfilePhoto(true);
     try {
+      const { uploadMediaFile } = await import('../../lib/mediaService');
       const newPhotoUrl = await uploadMediaFile(file, 'profiles', 'image');
 
       // Update in Supabase profiles table

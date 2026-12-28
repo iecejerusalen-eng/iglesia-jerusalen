@@ -1,3 +1,7 @@
+## 27-dic-2026 — Subida de fotos bajo demanda
+
+El módulo para cargar fotos de perfil se descarga al seleccionar un archivo. Se probaron el flujo correcto y el manejo de errores con datos simulados, además de la carga pública en móvil.
+
 ## 27-dic-2026 — Carga estable de donaciones
 
 El marcador de carga conserva la estructura y el espacio aproximado del contenido, con estado accesible. Se verificaron la presentación móvil y de escritorio, el fallo de conexión y Lighthouse local.
