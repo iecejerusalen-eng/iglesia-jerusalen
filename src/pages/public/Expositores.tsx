@@ -94,7 +94,7 @@ export default function Expositores() {
                           {speaker.bio}
                         </p>
                       ) : (
-                        <p className="text-slate-400 dark:text-slate-600 text-sm italic mb-6 flex-1">
+                        <p className="text-slate-600 dark:text-slate-300 text-sm italic mb-6 flex-1">
                           Sin biografía disponible.
                         </p>
                       )}

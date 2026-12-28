@@ -1,3 +1,8 @@
+## [1.14.103] - 2026-12-27
+
+### Corregido
+- Mejoramos el contraste de los textos en Culto en Vivo, Expositores y Escuela Dominical.
+
 ## [1.14.102] - 2026-12-27
 
 ### Mejorado

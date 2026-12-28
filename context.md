@@ -1,3 +1,7 @@
+## 27-dic-2026 — Contraste en páginas públicas
+
+Se aumentó el contraste de estados informativos en Culto en Vivo, Expositores y Escuela Dominical. Las tres páginas obtuvieron 100 en accesibilidad en las mediciones locales.
+
 ## 27-dic-2026 — Confirmaciones bajo demanda
 
 El diálogo de confirmación se carga al solicitarlo y conserva la respuesta de confirmar o cancelar. Se verificaron ambas acciones y la descarga inicial en pruebas locales.

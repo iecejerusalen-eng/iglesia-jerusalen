@@ -597,7 +597,7 @@ export default function LiveStream() {
                       <span className="flex min-w-0 items-center gap-2"><span className="font-mono text-[10px] text-slate-500">{String(item.position).padStart(2, '0')}</span><span className="truncate">{item.title}</span></span>
                       {item.duration_minutes && <span className="shrink-0 text-[10px] text-slate-500">{item.duration_minutes} min</span>}
                     </div>
-                  )) : <p className="rounded-xl bg-slate-950/60 p-3 text-xs text-slate-500">La agenda aparecerá cuando el equipo publique la sesión.</p>}
+                  )) : <p className="rounded-xl bg-slate-950/60 p-3 text-xs text-slate-300">La agenda aparecerá cuando el equipo publique la sesión.</p>}
                 </div>
               </section>
 
@@ -622,7 +622,7 @@ export default function LiveStream() {
             </section>}
 
             <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-5">
-              <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-violet-300">Preguntas</p><h2 className="mt-1 font-serif text-xl font-bold text-white">Participa en la prédica</h2></div><span className="text-xs text-slate-500">Moderadas por el equipo</span></div>
+              <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-violet-300">Preguntas</p><h2 className="mt-1 font-serif text-xl font-bold text-white">Participa en la prédica</h2></div><span className="text-xs text-slate-300">Moderadas por el equipo</span></div>
               {approvedQuestions.length > 0 && <div className="mt-4 space-y-3">{approvedQuestions.slice(0, 3).map((item) => <div key={item.id} className="rounded-2xl bg-slate-950/60 p-3"><p className="text-sm text-slate-200">{item.question}</p>{item.answer && <p className="mt-2 border-l-2 border-amber-400 pl-3 text-xs leading-5 text-amber-100">{item.answer}</p>}</div>)}</div>}
               <form onSubmit={(event) => void submitLiveQuestion(event)} className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
                 <input value={questionText} onChange={(event) => setQuestionText(event.target.value)} placeholder="Escribe una pregunta para el equipo..." aria-label="Pregunta para la prédica" className="min-h-10 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white outline-none focus:border-amber-400" />
@@ -668,7 +668,7 @@ export default function LiveStream() {
               <div className="flex-1 flex flex-col justify-between min-h-0 space-y-3">
                 <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
                   {messages.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/10 px-4 py-8 text-center text-slate-500">
+                    <div className="rounded-2xl border border-dashed border-white/10 px-4 py-8 text-center text-slate-300">
                       {liveSession ? 'Todavía no hay mensajes en este culto.' : 'El chat estará disponible cuando haya un culto activo.'}
                     </div>
                   )}

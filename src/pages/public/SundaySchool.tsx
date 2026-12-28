@@ -238,7 +238,7 @@ const SundaySchool = () => {
                               </span>
                             )}
                           </h3>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 leading-normal">{badge.description}</p>
+                          <p className="text-xs text-gray-700 dark:text-gray-300 leading-normal">{badge.description}</p>
                         </div>
                       </div>
                     </AnimePulseHover>
