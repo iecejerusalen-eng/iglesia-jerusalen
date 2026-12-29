@@ -1,3 +1,9 @@
+## [1.14.114] - 2026-12-28
+
+### Mejorado
+- Portadas de `/ministerios` y `/ministerios/:slug` seleccionadas visualmente una por una desde las carpetas reales de Drive (`2025`/`2026`), con revelado fotográfico natural (luz, contraste y nitidez sin alterar rostros ni vestimentas con IA) alojadas en Cloudinary CDN (`iglesia-jerusalen/portadas-ministerios-2026/`).
+- Cada departamento ahora muestra exactamente a su equipo real: Caballeros (Hno. Arturo Macías en el púlpito), Damas (grupo en vino tinto), Cadetes (brigada uniformada), Escuela Dominical (clausura EBV 2026), Evangelismo y Misiones (equipo con banderas en el 8.º Aniversario), Jóvenes, Alabanza, Adulto Mayor y Cuerpo de Apoyo Ministerial (Retiro de Líderes).
+
 ## [1.14.113] - 2026-12-28
 
 ### Mejorado

@@ -12,7 +12,7 @@ import MagneticButton from '../../components/animations/MagneticButton';
 import type { LessonBlock } from '../../components/admin/BlockEditor';
 import type { Logo, Ministry } from '../../types';
 import type { MinistryPage } from '../../types/ministryPages';
-import { getPhotosForMinistry, getPrimaryPhotoForMinistry } from '../../data/churchPhotos2026';
+import { getPhotosForMinistry, getPrimaryPhotoForMinistry, resolveMinistryCoverPhoto } from '../../data/churchPhotos2026';
 
 interface PublicMember {
   id: string;
@@ -192,13 +192,14 @@ const MinistryDetail = () => {
 
   const coverImageUrl = useMemo(() => {
     if (!ministry) return undefined;
+    const verifiedUrl = resolveMinistryCoverPhoto(ministry.name, ministry.slug, ministry.image_url);
     if (coverErrorStage === 'fallback') return undefined;
     if (coverErrorStage === 'db') {
-      return primaryPhoto2026?.url && primaryPhoto2026.url !== ministry.image_url
+      return verifiedUrl && verifiedUrl !== ministry.image_url
         ? ministry.image_url ?? undefined
         : undefined;
     }
-    return primaryPhoto2026?.url ?? ministry.image_url ?? undefined;
+    return verifiedUrl ?? primaryPhoto2026?.url ?? ministry.image_url ?? undefined;
   }, [ministry, coverErrorStage, primaryPhoto2026]);
 
   const mergedGalleryPhotos = useMemo(() => {

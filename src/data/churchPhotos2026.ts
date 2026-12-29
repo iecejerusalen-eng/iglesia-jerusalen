@@ -3757,11 +3757,30 @@ export function getPrimaryPhotoForMinistry(nameOrSlug: string | null | undefined
   return matches.find((photo) => photo.width >= photo.height) ?? matches[0];
 }
 
+// Portadas reales 100% verificadas visualmente (revelado natural sin IA, alojadas en Cloudinary CDN).
+export const MINISTRY_VERIFIED_COVERS_2026: ReadonlyArray<{ terms: string[]; url: string }> = [
+  { terms: ['caballero', 'varon', 'hombre'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520393/iglesia-jerusalen/portadas-ministerios-2026/caballeros.webp' },
+  { terms: ['dama', 'mujer', 'senora'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520395/iglesia-jerusalen/portadas-ministerios-2026/damas.webp' },
+  { terms: ['cadete', 'explorador'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520394/iglesia-jerusalen/portadas-ministerios-2026/cadetes.webp' },
+  { terms: ['escuela', 'nino', 'ninez', 'infantil', 'ebv', 'vacacional', 'dominical'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520396/iglesia-jerusalen/portadas-ministerios-2026/escuela-dominical.webp' },
+  { terms: ['evangelism', 'mision'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520397/iglesia-jerusalen/portadas-ministerios-2026/evangelismo-misiones.webp' },
+  { terms: ['joven', 'juventud', 'adolescent'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520397/iglesia-jerusalen/portadas-ministerios-2026/jovenes.webp' },
+  { terms: ['alabanza', 'music', 'adoracion', 'coro', 'danza', 'arte', 'multimedia', 'comunicacion', 'sonido', 'produccion'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520398/iglesia-jerusalen/portadas-ministerios-2026/alabanza.webp' },
+  { terms: ['adulto mayor', 'adultos mayores', 'tercera edad'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520399/iglesia-jerusalen/portadas-ministerios-2026/adulto-mayor.webp' },
+  { terms: ['apoyo', 'lider', 'pastor', 'directiva', 'diacon', 'ujier', 'servicio', 'protocolo'], url: 'https://res.cloudinary.com/degrlmvsq/image/upload/f_auto,q_auto/v1798520391/iglesia-jerusalen/portadas-ministerios-2026/cuerpo-de-apoyo.webp' },
+];
+
 export function resolveMinistryCoverPhoto(
   name: string | null | undefined,
   slug: string | null | undefined,
   dbImageUrl?: string | null | undefined
 ): string | undefined {
+  const target = normalize(`${name ?? ''} ${slug ?? ''}`);
+  for (const rule of MINISTRY_VERIFIED_COVERS_2026) {
+    if (rule.terms.some((term) => target.includes(term))) {
+      return rule.url;
+    }
+  }
   const realPhoto =
     getPrimaryPhotoForMinistry(name || slug) ??
     (slug ? getPrimaryPhotoForMinistry(slug) : null);
