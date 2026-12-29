@@ -9,11 +9,11 @@ test('el archivo del aniversario muestra información histórica y se adapta a v
   await expect(page.getByText('Archivo del aniversario · evento finalizado')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver próximos eventos' })).toHaveAttribute('href', '/eventos');
   await expect(page.getByRole('link', { name: /Compartir este recuerdo/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//);
-  await expect.poll(() => page.locator('main img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => page.locator('main figure img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   await page.getByRole('button', { name: 'Imagen siguiente' }).click();
-  await expect(page.getByText('2 de 2 · Una representación de nuestra fachada')).toBeVisible();
-  await expect.poll(() => page.locator('main img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.getByText(/^2 de 12 ·/)).toBeVisible();
+  await expect.poll(() => page.locator('main figure img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });

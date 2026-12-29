@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Church, FileText, Heart, Layers3, RefreshCw, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Camera, Church, FileText, Heart, Layers3, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { AnimeFadeUp, AnimeStaggerGrid } from '../../components/animations/AnimeWrappers';
 import { supabase } from '../../config/supabase';
+import { CHURCH_PHOTO_CATEGORIES_2026, getFallbackEventImage } from '../../data/churchPhotos2026';
 import { ChurchAnnouncementsSection } from '../../features/announcements/components/ChurchAnnouncementsSection';
 import { fetchPublicChurchAnnouncements } from '../../features/announcements/service';
 import type { ChurchAnnouncement } from '../../features/announcements/types';
@@ -77,12 +78,123 @@ export default function PublicationsHub() {
     <div className="mx-auto max-w-7xl space-y-16 px-4 pt-16 sm:px-6 lg:px-8">{error && <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">{error}</div>}{announcementsError ? <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">{announcementsError}</div> : <ChurchAnnouncementsSection announcements={announcements} loading={announcementsLoading} limit={3} />}
       <section><div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.18em] text-blue-700 dark:text-amber-300">Explora por comunidad</p><h2 className="mt-2 font-serif text-3xl font-black">Espacios editoriales</h2></div><span className="text-sm text-slate-500">{filteredSpaces.length} disponibles</span></div>{loading ? <SkeletonGrid /> : filteredSpaces.length ? <AnimeStaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{filteredSpaces.map((space) => <SpaceCard key={space.id} space={space} />)}</AnimeStaggerGrid> : <EmptyState label="No encontramos espacios con esos filtros." />}</section>
       <section><div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.18em] text-blue-700 dark:text-amber-300">Lo más reciente</p><h2 className="mt-2 font-serif text-3xl font-black">Publicaciones destacadas</h2></div><FileText className="text-amber-500" /></div>{loading ? <SkeletonGrid /> : filteredDocuments.length ? <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{filteredDocuments.map((document) => <DocumentCard key={document.id} document={document} />)}</div> : <EmptyState label="Aún no hay publicaciones públicas para mostrar." />}</section>
+
+      <section aria-labelledby="publications-recent-moments-title" className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60 sm:p-8">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A] dark:text-[#C79D3F]">
+              <Camera size={14} aria-hidden="true" /> Archivo fotográfico 2026
+            </p>
+            <h2 id="publications-recent-moments-title" className="mt-2 font-serif text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">
+              Momentos Recientes 2026
+            </h2>
+          </div>
+          <Link
+            to="/eventos#memoria-fotografica-2026"
+            className="group inline-flex min-h-10 items-center gap-2 self-start rounded-full border border-[#1E3A8A]/20 bg-[#1E3A8A]/5 px-4 py-2 text-xs font-black text-[#1E3A8A] transition hover:border-[#C79D3F] hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-[#C79D3F]/30 dark:bg-[#C79D3F]/10 dark:text-[#C79D3F] dark:hover:bg-[#C79D3F] dark:hover:text-slate-950 dark:focus-visible:ring-[#C79D3F] sm:self-auto"
+          >
+            Explorar memoria 2026
+            <ArrowRight size={14} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
+          {CHURCH_PHOTO_CATEGORIES_2026.slice(0, 8).map((category) => (
+            <Link
+              key={category.slug}
+              to="/eventos#memoria-fotografica-2026"
+              className="group relative flex min-w-[14.5rem] snap-start flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/85 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-slate-900/80 dark:focus-visible:ring-[#C79D3F] motion-reduce:transition-none md:min-w-0"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
+                <img
+                  src={category.coverUrl}
+                  alt={`${category.label} · ${category.dateLabel}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" aria-hidden="true" />
+                <span className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-bold text-[#C79D3F] backdrop-blur-md">
+                  {category.count} fotos
+                </span>
+                <div className="absolute inset-x-3 bottom-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-200/90">{category.dateLabel}</p>
+                  <h3 className="line-clamp-1 font-serif text-sm font-bold text-white">{category.label}</h3>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   </main>;
 }
 
 function Metric({ label, value }: { label: string; value: string | number }) { return <div className="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-xl"><span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</span><strong className="mt-1 block text-lg text-white">{value}</strong></div>; }
-function SpaceCard({ space }: { space: PublicSpace }) { const meta = ownerMeta[space.owner_type]; const Icon = meta.icon; return <Link to={`/publicaciones/${space.slug}`} className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-xl transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/5"><div className="relative aspect-[16/8] overflow-hidden bg-[#0b2a68]" style={{ backgroundColor: space.accent_color || meta.color }}>{space.cover_image_url ? <img src={space.cover_image_url} alt={space.name} className="h-full w-full object-cover opacity-75 transition duration-700 group-hover:scale-105" /> : <div className="grid h-full place-items-center"><Icon size={48} className="text-white/40" /> </div>}<div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" /><span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/50 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white backdrop-blur-xl"><Icon size={13} /> {meta.label}</span></div><div className="p-5"><h3 className="font-serif text-xl font-black text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-amber-300">{space.name}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{space.description || 'Un espacio para compartir el camino.'}</p><div className="mt-5 flex items-center justify-between text-xs font-bold text-blue-700 dark:text-amber-300"><span>{space.document_count} publicaciones</span><ArrowRight size={15} className="transition group-hover:translate-x-1" /></div></div></Link>; }
-function DocumentCard({ document }: { document: PublicDocument }) { const meta = ownerMeta[document.space.owner_type]; return <Link to={`/publicaciones/${document.space.slug}/${document.id}`} className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-xl transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/5"><div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-950 to-indigo-900">{document.cover_image_url ? <img src={document.cover_image_url} alt={document.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <div className="grid h-full place-items-center"><BookOpen size={42} className="text-white/30" /></div>}<div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />{document.is_featured && <span className="absolute right-4 top-4 rounded-full bg-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-950">Destacada</span>}</div><div className="p-5"><span className="text-[10px] font-black uppercase tracking-[.16em] editorial-accent" style={{ '--editorial-accent': document.space.accent_color || meta.color } as CSSProperties}>{document.space.name}</span><h3 className="mt-2 line-clamp-2 font-serif text-xl font-black text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-amber-300">{document.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{document.excerpt || 'Abre esta publicación para conocer todos los detalles.'}</p><div className="mt-5 flex items-center justify-between text-xs font-bold text-slate-400"><span>{formatDate(document.published_at)}</span><ArrowRight size={15} className="text-blue-700 transition group-hover:translate-x-1 dark:text-amber-300" /></div></div></Link>; }
+function SpaceCard({ space }: { space: PublicSpace }) {
+  const [imageError, setImageError] = useState(false);
+  const meta = ownerMeta[space.owner_type];
+  const Icon = meta.icon;
+  const hasCustomCover = Boolean(space.cover_image_url) && !imageError;
+  const coverSrc = hasCustomCover
+    ? space.cover_image_url!
+    : getFallbackEventImage(space.name, space.owner_type);
+
+  return (
+    <Link to={`/publicaciones/${space.slug}`} className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-xl transition motion-safe:hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none dark:border-white/10 dark:bg-white/5">
+      <div className="relative aspect-[16/8] overflow-hidden bg-[#0b2a68]" style={{ backgroundColor: space.accent_color || meta.color }}>
+        <img
+          src={coverSrc}
+          alt={space.name}
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            if (hasCustomCover) setImageError(true);
+          }}
+          className="h-full w-full object-cover opacity-80 motion-safe:transition motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/50 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white backdrop-blur-xl"><Icon size={13} /> {meta.label}</span>
+      </div>
+      <div className="p-5">
+        <h3 className="font-serif text-xl font-black text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-amber-300">{space.name}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{space.description || 'Un espacio para compartir el camino.'}</p>
+        <div className="mt-5 flex items-center justify-between text-xs font-bold text-blue-700 dark:text-amber-300"><span>{space.document_count} publicaciones</span><ArrowRight size={15} className="motion-safe:transition motion-safe:group-hover:translate-x-1" /></div>
+      </div>
+    </Link>
+  );
+}
+function DocumentCard({ document }: { document: PublicDocument }) {
+  const [imageError, setImageError] = useState(false);
+  const meta = ownerMeta[document.space.owner_type];
+  const hasCustomCover = Boolean(document.cover_image_url) && !imageError;
+  const coverSrc = hasCustomCover
+    ? document.cover_image_url!
+    : getFallbackEventImage(document.title, document.space.name);
+
+  return (
+    <Link to={`/publicaciones/${document.space.slug}/${document.id}`} className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-xl transition motion-safe:hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none dark:border-white/10 dark:bg-white/5">
+      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-950 to-indigo-900">
+        <img
+          src={coverSrc}
+          alt={document.title}
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            if (hasCustomCover) setImageError(true);
+          }}
+          className="h-full w-full object-cover motion-safe:transition motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+        {document.is_featured && <span className="absolute right-4 top-4 rounded-full bg-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-950">Destacada</span>}
+      </div>
+      <div className="p-5">
+        <span className="text-[10px] font-black uppercase tracking-[.16em] editorial-accent" style={{ '--editorial-accent': document.space.accent_color || meta.color } as CSSProperties}>{document.space.name}</span>
+        <h3 className="mt-2 line-clamp-2 font-serif text-xl font-black text-slate-900 group-hover:text-blue-700 dark:text-white dark:group-hover:text-amber-300">{document.title}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{document.excerpt || 'Abre esta publicación para conocer todos los detalles.'}</p>
+        <div className="mt-5 flex items-center justify-between text-xs font-bold text-slate-400"><span>{formatDate(document.published_at)}</span><ArrowRight size={15} className="text-blue-700 motion-safe:transition motion-safe:group-hover:translate-x-1 dark:text-amber-300" /></div>
+      </div>
+    </Link>
+  );
+}
 function SkeletonGrid() { return <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="h-72 animate-pulse rounded-3xl bg-slate-200 dark:bg-white/5" />)}</div>; }
 function EmptyState({ label }: { label: string }) { return <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white/50 p-12 text-center text-sm text-slate-500 dark:border-white/15 dark:bg-white/5"><Layers3 className="mx-auto text-slate-300" size={38} /><p className="mt-4">{label}</p></div>; }

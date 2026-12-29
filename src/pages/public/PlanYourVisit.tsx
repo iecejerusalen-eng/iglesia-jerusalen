@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import EventCover from '../../features/events/components/EventCover';
@@ -27,6 +28,7 @@ import { fireConfetti } from '../../components/ui/magicui/confetti';
 import { CHURCH_LOCATION } from '../../components/map/churchLocation';
 import type { Event as DbEvent, Schedule } from '../../types';
 import { formatEventDateRange, formatEventTime } from '../../features/events/utils/eventPresentation';
+import { getPhotosByCategory, type ChurchPhoto2026 } from '../../data/churchPhotos2026';
 import { toast } from 'sonner';
 import { ecuadorDateKey } from '../../utils/dateInEcuador';
 
@@ -97,6 +99,23 @@ const VISIT_STEPS: ReadonlyArray<{ number: string; title: string; description: s
     icon: HeartHandshake,
   },
 ];
+
+const VISIT_LIFE_SLUGS = [
+  'aniversario',
+  'confraternidad-familiar',
+  'noche-alabanza',
+  'escuela-biblica-vacacional',
+] as const;
+
+function pickVisitLandscapePhoto(slug: string): ChurchPhoto2026 | null {
+  const photos = getPhotosByCategory(slug);
+  if (photos.length === 0) return null;
+  return photos.find((photo) => photo.width > photo.height) ?? photos[0];
+}
+
+const VISIT_LIFE_PHOTOS: ChurchPhoto2026[] = VISIT_LIFE_SLUGS.map(pickVisitLandscapePhoto).filter(
+  (photo): photo is ChurchPhoto2026 => photo !== null,
+);
 
 function useVisitData() {
   const schedules = useQuery({
@@ -348,6 +367,66 @@ export default function PlanYourVisit() {
             </figure>
           </div>
         </section>
+
+        {VISIT_LIFE_PHOTOS.length > 0 && (
+          <section
+            aria-labelledby="visit-church-life-title"
+            className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20"
+          >
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9D660E] dark:text-[#C79D3F]">
+                  Vida en comunidad · 2026
+                </p>
+                <h2
+                  id="visit-church-life-title"
+                  className="mt-2 font-serif text-3xl font-black tracking-tight text-[#1E3A8A] dark:text-white sm:text-4xl"
+                >
+                  Así se vive nuestra iglesia
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                  Encuentros reales de adoración, compañerismo familiar y enseñanza para todas las edades
+                  durante este año.
+                </p>
+              </div>
+              <Link
+                to="/galeria-2026"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#1E3A8A]/20 bg-white px-5 py-2.5 text-sm font-bold text-[#1E3A8A] transition hover:border-[#C79D3F] hover:bg-[#1E3A8A] hover:text-white dark:border-[#C79D3F]/30 dark:bg-slate-900 dark:text-[#EECF92] dark:hover:border-[#C79D3F] dark:hover:bg-[#C79D3F] dark:hover:text-slate-950 sm:self-auto"
+              >
+                Explorar Galería 2026 <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {VISIT_LIFE_PHOTOS.map((photo) => (
+                <figure key={photo.id} className="group">
+                  <Link
+                    to={`/galeria-2026?categoria=${encodeURIComponent(photo.categorySlug)}`}
+                    className="block aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-slate-900"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.alt}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </Link>
+                  <figcaption className="mt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9D660E] dark:text-[#C79D3F]">
+                      {photo.category}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {photo.caption}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section
           id="horarios"

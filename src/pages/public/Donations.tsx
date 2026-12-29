@@ -28,6 +28,7 @@ import { todayInEcuador, currentMonth } from '../../features/finance/model';
 import { ProofButton } from '../../features/finance/MovementTable';
 import { useDonationPageData } from '../../features/donations/hooks/useDonationPageData';
 import { formatWhatsAppLink } from '../../utils/whatsapp';
+import { getPhotosByCategory } from '../../data/churchPhotos2026';
 
 import soloLogoColorido from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-sin-slogan.svg';
 import soloLogoBlanco from '../../assets/Jerusalén/nueva-identidad/logo-iglesia-jerusalen-sin-slogan.svg';
@@ -46,6 +47,36 @@ interface DonationReceipt {
 function cleanPhone(phone: string): string {
   return phone.replace(/[^\d+]/g, '');
 }
+
+const GENEROSITY_ACTION_ITEMS = [
+  {
+    photo:
+      getPhotosByCategory('misiones-bucay').find((item) => item.width >= item.height) ??
+      getPhotosByCategory('misiones-bucay')[0],
+    title: 'Misiones en Bucay',
+    description: 'Jornadas de servicio comunitario y acompañamiento espiritual fuera de la ciudad.',
+    to: '/misiones',
+    linkLabel: 'Conocer misiones',
+  },
+  {
+    photo:
+      getPhotosByCategory('escuela-biblica-vacacional').find((item) => item.width >= item.height) ??
+      getPhotosByCategory('escuela-biblica-vacacional')[0],
+    title: 'Escuela Bíblica Vacacional',
+    description: 'Formación bíblica, materiales y cuidado integral para la niñez de nuestra comunidad.',
+    to: '/galeria-2026?categoria=escuela-biblica-vacacional',
+    linkLabel: 'Ver en galería',
+  },
+  {
+    photo:
+      getPhotosByCategory('aniversario').find((item) => item.width >= item.height) ??
+      getPhotosByCategory('aniversario')[0],
+    title: '65.º Aniversario',
+    description: 'Celebración congregacional y mantenimiento de nuestra casa de oración en Milagro.',
+    to: '/galeria-2026?categoria=aniversario',
+    linkLabel: 'Ver en galería',
+  },
+].filter((item): item is typeof item & { photo: NonNullable<typeof item.photo> } => Boolean(item.photo));
 
 export default function Donations() {
   const { settings, categories, loading, error, refetch } = useDonationPageData();
@@ -404,6 +435,79 @@ export default function Donations() {
             <p className="mt-3 text-center text-[10px] leading-4 text-slate-400">Registrar un aporte no mueve dinero ni confirma un pago. La conciliación se realiza después de recibir el comprobante.</p>
           </form>
         </section>
+
+        {GENEROSITY_ACTION_ITEMS.length > 0 && (
+          <section
+            aria-labelledby="generosity-in-action-title"
+            className="border-t border-slate-200/80 pt-8 dark:border-white/10"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C79D3F]">
+                  Obra y comunidad 2026
+                </p>
+                <h2
+                  id="generosity-in-action-title"
+                  className="mt-1 font-serif text-2xl font-bold text-[#1E3A8A] dark:text-white sm:text-3xl"
+                >
+                  Tu generosidad en acción
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
+                <Link
+                  to="/misiones"
+                  className="inline-flex items-center gap-1 text-[#1E3A8A] transition-colors hover:text-[#C79D3F] dark:text-slate-200 dark:hover:text-[#C79D3F] motion-reduce:transition-none"
+                >
+                  <span>Explorar misiones</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/galeria-2026"
+                  className="inline-flex items-center gap-1 text-[#1E3A8A] transition-colors hover:text-[#C79D3F] dark:text-[#C79D3F] dark:hover:text-amber-300 motion-reduce:transition-none"
+                >
+                  <span>Galería 2026</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {GENEROSITY_ACTION_ITEMS.map((item) => (
+                <Link
+                  key={item.photo.id}
+                  to={item.to}
+                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:focus-visible:ring-[#C79D3F]"
+                >
+                  <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-slate-900">
+                    <img
+                      src={item.photo.url}
+                      alt={item.photo.alt}
+                      width={item.photo.width}
+                      height={item.photo.height}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                  <div className="mt-3 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C79D3F]">
+                      {item.photo.dateLabel}
+                    </p>
+                    <h3 className="font-serif text-lg font-bold text-slate-900 transition-colors group-hover:text-[#1E3A8A] dark:text-white dark:group-hover:text-[#C79D3F] motion-reduce:transition-none">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {item.description}
+                    </p>
+                    <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#1E3A8A] dark:text-[#C79D3F]">
+                      <span>{item.linkLabel}</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {settings.phone && <section className="flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-slate-200/70 bg-white/55 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:flex-row sm:items-center"><div><strong className="text-sm text-slate-800 dark:text-white">¿Necesitas ayuda?</strong><p className="mt-0.5 text-xs text-slate-400">Comunícate con {config.whatsapp_label} para resolver dudas sobre tu aporte.</p></div><a href={formatWhatsAppLink(cleanPhone(settings.phone), undefined, 'Hola, necesito ayuda con una aportación a la Iglesia Jerusalén.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"><MessageCircle size={15} /> Contactar por WhatsApp</a></section>}
       </main>

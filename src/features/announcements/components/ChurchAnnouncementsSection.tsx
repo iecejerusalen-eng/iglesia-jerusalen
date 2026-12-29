@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { ArrowRight, CalendarDays, Megaphone, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getFallbackEventImage } from '../../../data/churchPhotos2026';
 import type { ChurchAnnouncement } from '../types';
 
 interface ChurchAnnouncementsSectionProps {
@@ -28,15 +30,28 @@ const formatEventDate = (announcement: ChurchAnnouncement) => {
 };
 
 export const AnnouncementCard = ({ announcement, headingLevel = 3 }: { announcement: ChurchAnnouncement; headingLevel?: 2 | 3 }) => {
+  const [imageError, setImageError] = useState(false);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const hasCustomImage = Boolean(announcement.image_url) && !imageError;
+  const imageSrc = hasCustomImage
+    ? announcement.image_url!
+    : getFallbackEventImage(announcement.title, announcement.event?.title);
+
   return (
-  <article id={announcement.id} className="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white/85 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.05]">
+  <article id={announcement.id} className="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white/85 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none dark:border-white/10 dark:bg-white/[0.05]">
     <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#081735] via-[#102b61] to-[#1d4ed8]">
-      {announcement.image_url ? (
-        <img src={announcement.image_url} alt={announcement.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-      ) : (
-        <div className="grid h-full place-items-center text-white/50"><Megaphone size={48} /></div>
-      )}
+      <img
+        src={imageSrc}
+        alt={announcement.title}
+        loading="lazy"
+        decoding="async"
+        onError={() => {
+          if (hasCustomImage) {
+            setImageError(true);
+          }
+        }}
+        className="h-full w-full object-cover motion-safe:transition motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+      />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
       <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-slate-950/60 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.14em] text-amber-200 backdrop-blur-xl">
         <Megaphone size={13} /> Anuncio importante

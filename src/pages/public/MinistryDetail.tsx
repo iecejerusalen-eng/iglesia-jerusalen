@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, User, Calendar, Users, AlertCircle, ChevronRight, FileText, LockKeyhole } from 'lucide-react';
@@ -12,6 +12,7 @@ import MagneticButton from '../../components/animations/MagneticButton';
 import type { LessonBlock } from '../../components/admin/BlockEditor';
 import type { Logo, Ministry } from '../../types';
 import type { MinistryPage } from '../../types/ministryPages';
+import { getPhotosForMinistry, getPrimaryPhotoForMinistry } from '../../data/churchPhotos2026';
 
 interface PublicMember {
   id: string;
@@ -50,6 +51,7 @@ const MinistryDetail = () => {
   const [error, setError] = useState<string | null>(null);
   const [ministryPages, setMinistryPages] = useState<MinistryPage[]>([]);
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryImage[]>([]);
+  const [coverErrorStage, setCoverErrorStage] = useState<'none' | 'db' | 'fallback'>('none');
 
   // Estados para la visualización de miembros en Cuerpo de Apoyo y Directiva
   const [members, setMembers] = useState<PublicMember[]>([]);
@@ -61,6 +63,7 @@ const MinistryDetail = () => {
     const fetchMinistryDetail = async () => {
       setIsLoading(true);
       setError(null);
+      setCoverErrorStage('none');
       try {
         const { data, error: apiError } = await supabase
           .from('ministries')
@@ -179,6 +182,52 @@ const MinistryDetail = () => {
     return fullName.includes(memberSearch.toLowerCase());
   });
 
+  const primaryPhoto2026 = useMemo(() => {
+    if (!ministry) return null;
+    return (
+      getPrimaryPhotoForMinistry(ministry.name || ministry.slug) ??
+      (ministry.slug ? getPrimaryPhotoForMinistry(ministry.slug) : null)
+    );
+  }, [ministry]);
+
+  const coverImageUrl = useMemo(() => {
+    if (!ministry) return undefined;
+    if (ministry.image_url && coverErrorStage === 'none') {
+      return ministry.image_url;
+    }
+    if (coverErrorStage !== 'fallback') {
+      return primaryPhoto2026?.url;
+    }
+    return undefined;
+  }, [ministry, coverErrorStage, primaryPhoto2026]);
+
+  const mergedGalleryPhotos = useMemo(() => {
+    if (!ministry) return galleryPhotos;
+    const directMatches = getPhotosForMinistry(ministry.name || ministry.slug);
+    const matched2026 =
+      directMatches.length > 0
+        ? directMatches
+        : ministry.slug
+          ? getPhotosForMinistry(ministry.slug)
+          : [];
+    const photos2026Slides: GalleryImage[] = matched2026.map((photo) => ({
+      id: photo.id,
+      url: photo.url,
+      alt: photo.alt,
+      caption: photo.caption,
+      category: photo.category,
+    }));
+    const seenUrls = new Set<string>();
+    const combined: GalleryImage[] = [];
+    for (const item of [...galleryPhotos, ...photos2026Slides]) {
+      const normalizedUrl = item.url.trim();
+      if (!normalizedUrl || seenUrls.has(normalizedUrl)) continue;
+      seenUrls.add(normalizedUrl);
+      combined.push(item);
+    }
+    return combined;
+  }, [galleryPhotos, ministry]);
+
 
   if (isLoading) {
     return (
@@ -240,11 +289,16 @@ const MinistryDetail = () => {
       <AnimeZoomIn>
         <div id="ministry_hero" className="relative rounded-3xl overflow-hidden shadow-xl text-white min-h-[300px] md:min-h-[380px] flex flex-col justify-end scroll-mt-28">
         {/* Imagen de Fondo o Degradado */}
-        {ministry.image_url ? (
+        {coverImageUrl ? (
           <>
             <img loading="eager" fetchPriority="high" decoding="async"
-              src={ministry.image_url} 
-              alt={ministry.name} 
+              src={coverImageUrl} 
+              alt={ministry.name}
+              onError={() => {
+                setCoverErrorStage((prev) =>
+                  ministry.image_url && prev === 'none' ? 'db' : 'fallback'
+                );
+              }}
               className="absolute inset-0 w-full h-full object-cover"
             />
             {/* Capa oscura para contraste */}
@@ -334,11 +388,11 @@ const MinistryDetail = () => {
       </div>
       </AnimeFadeUp>
 
-      {galleryPhotos.length > 0 && <AnimeFadeUp delay={60}>
+      {mergedGalleryPhotos.length > 0 && <AnimeFadeUp delay={60}>
         <ImageGallerySection
-          title={`Momentos de ${ministry.name}`}
-          subtitle="Fotos y recuerdos compartidos por este departamento o ministerio."
-          slides={galleryPhotos}
+          title={`Galería 2026 · ${ministry.name}`}
+          subtitle="Momentos compartidos, eventos especiales y vida ministerial en Iglesia Jerusalén."
+          slides={mergedGalleryPhotos}
           showMinistryCollections={false}
         />
       </AnimeFadeUp>}

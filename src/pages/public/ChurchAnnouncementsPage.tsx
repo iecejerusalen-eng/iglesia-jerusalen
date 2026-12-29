@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Megaphone, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Camera, Megaphone, RefreshCw } from 'lucide-react';
 import { fetchPublicChurchAnnouncements } from '../../features/announcements/service';
 import { AnnouncementCard } from '../../features/announcements/components/ChurchAnnouncementsSection';
 import type { ChurchAnnouncement } from '../../features/announcements/types';
@@ -42,6 +43,29 @@ export default function ChurchAnnouncementsPage() {
       <section id="announcements_list" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         {error && <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200"><span>{error}</span><button type="button" onClick={() => { void load(); }} className="inline-flex items-center gap-2 rounded-xl bg-rose-700 px-3 py-2 text-xs font-bold text-white"><RefreshCw size={14} /> Reintentar</button></div>}
         {loading ? <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="h-[28rem] animate-pulse rounded-[1.6rem] bg-slate-200 dark:bg-white/5" />)}</div> : announcements.length > 0 ? <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{announcements.map((announcement) => <AnnouncementCard key={announcement.id} announcement={announcement} headingLevel={2} />)}</div> : <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white/60 p-14 text-center text-slate-600 dark:border-white/15 dark:bg-white/5">Todavía no hay anuncios publicados.</div>}
+
+        <aside aria-labelledby="announcements-gallery-cta" className="mt-12 rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div className="space-y-2">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A] dark:text-[#C79D3F]">
+                <Camera size={14} aria-hidden="true" /> Archivo visual 2026
+              </p>
+              <h2 id="announcements-gallery-cta" className="font-serif text-2xl font-black text-slate-950 dark:text-white">
+                Memoria Fotográfica de Eventos 2026
+              </h2>
+              <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Revive los momentos más significativos de nuestros cultos, aniversarios, retiros y actividades en comunidad.
+              </p>
+            </div>
+            <Link
+              to="/eventos#memoria-fotografica-2026"
+              className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1E3A8A] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:bg-[#C79D3F] dark:text-slate-950 dark:hover:bg-amber-400 dark:focus-visible:ring-[#C79D3F]"
+            >
+              Explorar galería 2026
+              <ArrowRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
       </section>
     </main>
   );

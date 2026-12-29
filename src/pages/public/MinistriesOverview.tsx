@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
-import { Users, Award, LayoutGrid, List as ListIcon, Calendar, User as UserIcon, Search } from 'lucide-react';
+import { Users, Award, LayoutGrid, List as ListIcon, Calendar, User as UserIcon, Search, Camera } from 'lucide-react';
 import { AnimeFadeUp, AnimeZoomIn } from '../../components/animations/AnimeWrappers';
 import { motion, AnimatePresence } from 'framer-motion';
 import MagneticButton from '../../components/animations/MagneticButton';
 import type { Ministry } from '../../types';
 import { Marquee } from '../../components/ui/magicui/marquee';
 import { MagicCard } from '../../components/ui/magicui/magic-card';
+import { getPrimaryPhotoForMinistry, getPhotosForMinistry } from '../../data/churchPhotos2026';
 
 const stripHtmlAndTruncate = (html: string | null | undefined, maxLength: number = 120) => {
   if (!html) return '';
@@ -20,6 +21,7 @@ const MinistriesOverview = () => {
   const [ministries, setMinistries] = useState<Ministry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filterQuery, setFilterQuery] = useState('');
+  const [imageErrors, setImageErrors] = useState<Record<string, 'db' | 'fallback'>>({});
 
   // Persist view mode preference
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
@@ -147,7 +149,26 @@ const MinistriesOverview = () => {
             }
           >
             <AnimatePresence>
-              {filteredMinistries.map((min, i) => (
+              {filteredMinistries.map((min, i) => {
+                const directPhotos2026 = getPhotosForMinistry(min.name || min.slug);
+                const photos2026 =
+                  directPhotos2026.length > 0
+                    ? directPhotos2026
+                    : min.slug
+                      ? getPhotosForMinistry(min.slug)
+                      : [];
+                const fallbackPhoto =
+                  getPrimaryPhotoForMinistry(min.name || min.slug) ??
+                  (min.slug ? getPrimaryPhotoForMinistry(min.slug) : null);
+                const errorStage = imageErrors[min.id];
+                const displayImageUrl =
+                  min.image_url && errorStage !== 'db' && errorStage !== 'fallback'
+                    ? min.image_url
+                    : errorStage !== 'fallback'
+                      ? fallbackPhoto?.url
+                      : undefined;
+
+                return (
                 <motion.div
                   layout
                   initial={{ opacity: 0, y: 20 }}
@@ -163,10 +184,16 @@ const MinistriesOverview = () => {
                   >
                     {/* Banner de Imagen */}
                     <div className={`relative overflow-hidden shrink-0 ${viewMode === 'grid' ? 'h-52 w-full' : 'h-52 sm:h-auto sm:w-72'}`}>
-                      {min.image_url ? (
+                      {displayImageUrl ? (
                         <img loading="lazy" 
-                          src={min.image_url} 
-                          alt={min.name} 
+                          src={displayImageUrl} 
+                          alt={min.name}
+                          onError={() => {
+                            setImageErrors((prev) => ({
+                              ...prev,
+                              [min.id]: min.image_url && prev[min.id] !== 'db' ? 'db' : 'fallback',
+                            }));
+                          }}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                         />
                       ) : (
@@ -175,7 +202,14 @@ const MinistriesOverview = () => {
                         </div>
                       )}
                       {/* Gradiente sutil inferior */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+                      {photos2026.length > 0 && (
+                        <span className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#1E3A8A]/80 px-3 py-1 text-[10px] font-bold tracking-wide text-white shadow-md backdrop-blur-md">
+                          <Camera size={12} className="text-[#C79D3F]" aria-hidden="true" />
+                          <span>{photos2026.length} {photos2026.length === 1 ? 'foto' : 'fotos'} 2026</span>
+                        </span>
+                      )}
                       
                       <span className={`absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full text-white shadow-sm ${
                         min.category === 'departamento' ? 'bg-amber-500/90 backdrop-blur-md' : 'bg-indigo-500/90 backdrop-blur-md'
@@ -215,7 +249,8 @@ const MinistriesOverview = () => {
                   </Link>
                   </MagicCard>
                 </motion.div>
-              ))}
+                );
+              })}
             </AnimatePresence>
           </motion.div>
         )}

@@ -68,27 +68,46 @@ const CategoryCard = ({
   coverUrl?: string | null;
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
+  const cardRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const imageCount = images.length;
 
-  // Keep the cover still for people who prefer reduced motion.
   useEffect(() => {
-    if (imageCount <= 1 || prefersReducedMotion) return;
+    const node = cardRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Keep the cover still when off-screen or when reduced motion is preferred.
+  useEffect(() => {
+    if (imageCount <= 1 || prefersReducedMotion || !isVisible) return;
     const intervalId = setInterval(() => {
       setCurrentIdx((prev) => (prev + 1) % imageCount);
     }, 5200);
 
     return () => clearInterval(intervalId);
-  }, [imageCount, prefersReducedMotion]);
+  }, [imageCount, prefersReducedMotion, isVisible]);
 
   const activeImage = imageCount > 0 ? images[currentIdx % imageCount] : undefined;
 
   return (
     <button
+      ref={cardRef}
       type="button"
       data-cursor-media="photo"
       onClick={onClick}
-      className="group relative block aspect-[1.12/1] h-full w-full cursor-pointer overflow-hidden rounded-[1.75rem] border border-white/60 bg-slate-950 text-left shadow-[0_16px_38px_rgba(15,23,42,0.12)] transition duration-500 motion-safe:hover:-translate-y-1 hover:shadow-[0_24px_52px_rgba(15,23,42,0.2)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400/70 dark:border-white/10 dark:shadow-none motion-reduce:transition-none sm:aspect-[4/3] lg:aspect-auto"
+      className="group relative block aspect-[4/3] h-full w-full cursor-pointer overflow-hidden rounded-[1.75rem] border border-white/60 bg-slate-950 text-left shadow-[0_16px_38px_rgba(15,23,42,0.12)] transition duration-500 motion-safe:hover:-translate-y-1 hover:shadow-[0_24px_52px_rgba(15,23,42,0.2)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400/70 dark:border-white/10 dark:shadow-none motion-reduce:transition-none lg:aspect-auto"
     >
       {/* Animated background slides */}
       <div className="absolute inset-0 w-full h-full select-none">
@@ -105,10 +124,10 @@ const CategoryCard = ({
               animate={{ opacity: 1, scale: prefersReducedMotion ? 1 : 1.06 }}
               exit={{ opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 1.2, ease: 'easeInOut' }}
-              className="pointer-events-none h-full w-full select-none object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.08] motion-reduce:transition-none"
+              className="pointer-events-none h-full w-full select-none object-cover object-[50%_25%] transition-transform duration-700 motion-safe:group-hover:scale-[1.08] motion-reduce:transition-none"
             />
           ) : coverUrl ? (
-            <motion.img key={coverUrl} src={getImageSrc({ id: `cover:${categoryName}`, url: coverUrl, category: categoryName })} onError={() => onImageError({ id: `cover:${categoryName}`, url: coverUrl, category: categoryName }, categoryName)} alt="" loading="lazy" decoding="async" initial={prefersReducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="h-full w-full object-cover" />
+            <motion.img key={coverUrl} src={getImageSrc({ id: `cover:${categoryName}`, url: coverUrl, category: categoryName })} onError={() => onImageError({ id: `cover:${categoryName}`, url: coverUrl, category: categoryName }, categoryName)} alt="" loading="lazy" decoding="async" initial={prefersReducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="h-full w-full object-cover object-[50%_25%]" />
           ) : (
             <div className="relative flex h-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_75%_20%,rgba(199,157,63,0.28),transparent_30%),linear-gradient(135deg,#0b1736,#172554_60%,#7c4a16)]"><div aria-hidden="true" className="absolute -right-12 -top-12 size-48 rounded-full border border-white/10" /><div aria-hidden="true" className="absolute -right-3 -top-3 size-28 rounded-full border border-white/10" /><ImageIcon size={42} className="text-white/50" /></div>
           )}
@@ -464,14 +483,10 @@ export const ImageGallerySection = ({
             </p>
           </div>
 
-          <p className="flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:hidden">
-            <span>Desliza para explorar</span><ChevronRight size={14} aria-hidden="true" />
-          </p>
-
           {visibleGalleryCards.length > 0 ? (
-            <div className="flex w-full snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible lg:auto-rows-[15rem] lg:grid-cols-3 lg:gap-6">
+            <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:auto-rows-[15rem] lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
               {visibleGalleryCards.map((card, index) => (
-                <div key={card.key} className={`h-full min-w-[84%] max-w-[22rem] snap-center sm:min-w-0 sm:max-w-none ${index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''}`}>
+                <div key={card.key} className={`h-full min-w-0 ${index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''}`}>
                   <GalleryReveal className="h-full">
                     <CategoryCard
                       categoryName={card.categoryName}
@@ -511,6 +526,7 @@ export const ImageGallerySection = ({
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={prefersReducedMotion ? { duration: 0 } : undefined}
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 md:p-8"
             onMouseDown={(event) => { if (event.target === event.currentTarget) handleClose(); }}
           >
@@ -654,6 +670,7 @@ export const ImageGallerySection = ({
                           }`}
                         >
                           <img loading="lazy"
+                            decoding="async"
                             src={getImageSrc(img)}
                             onError={() => handleImageError(img, selectedCategory)}
                             alt=""

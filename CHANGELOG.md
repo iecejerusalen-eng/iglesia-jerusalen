@@ -1,3 +1,16 @@
+## [1.14.112] - 2026-12-28
+
+### Añadido
+- Archivo fotográfico real de 2026 con **400 fotografías optimizadas servidas desde Cloudinary CDN (`f_auto,q_auto`)** en 20 categorías de la iglesia (65.º Aniversario, Retrospectiva 2026, Aniversarios de Caballeros/Damas/Jóvenes/Evangelismo y Misiones, Ascenso y Graduación de Cadetes, Misiones Bucay, Noche de Alabanza, Retiro de Líderes, Escuela Bíblica Vacacional, Desfile de la Biblia, Día del Adulto Mayor, Viernes Santo, Vigilia de Febrero, Confraternidad Familiar, Cena Navideña y Boda Erickson y Roxana).
+- Nueva página interactiva `/galeria-2026` con carga bajo demanda desde `/data/galeria-2026.json` (326 KB), carrusel 3D **CoverflowPhotoShowcase** (arrastre y física de resorte), **ChurchPhotoMarquee** de doble fila infinita, contadores animados **GalleryNumberTicker**, búsqueda en tiempo real sin tildes, filtros por grupo/carpeta, vista Masonry/Cuadrícula y visor modal **PhotoLightbox2026** con zoom interactivo.
+- Cobertura fotográfica real 2026 en `/eventos` (*Memoria Fotográfica de Eventos 2026*), `/misiones` (*En el Campo Misionero 2026*), `/aniversario-65` (*Recuerdos del 65.º Aniversario*), ministerios/departamentos, `/visita`, `/escuela-dominical`, `/contacto`, `/comunidad/culto-en-vivo`, `/recursos/alabanzas`, `/peticiones`, `/donaciones` (*Tu generosidad en acción*), y acceso directo **"Galería 2026"** en el índice de navegación.
+
+### Mejorado
+- Se reemplazaron las imágenes de stock de Unsplash en *El Viaje de la Fe* por fotografías reales 2026 de la iglesia.
+- Portadas de respaldo automáticas 2026 en Ministerios, Misiones, Eventos, Publicaciones y Anuncios cuando falta `image_url` o falla su carga.
+- Pulido visual *anti-vibecode* con `unslop-anything`: botón accesible para cerrar el fondo de `PhotoLightbox2026`, eliminación de `transition-all` y sombras coloreadas, y tipografía más legible en etiquetas.
+- `vite.config.ts` excluye `**/images/galeria-2026/**` del precache PWA para mantener la carga inicial ligera.
+
 ## [1.14.111] - 2026-12-27
 
 ### Mejorado

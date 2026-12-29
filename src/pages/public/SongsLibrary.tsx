@@ -1,6 +1,6 @@
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Download, Guitar, KeyboardMusic, Loader2, Music2, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Download, Guitar, KeyboardMusic, Loader2, Music2, RefreshCw, Sparkles, X } from 'lucide-react';
 import { useSongDetails, useSongs } from '../../features/songs/hooks/useSongs';
 import { SongsHero } from '../../features/songs/components/SongsHero';
 import { SongsFilters, type ChordsFilter, type SongSort, type SongViewMode } from '../../features/songs/components/SongsFilters';
@@ -8,11 +8,15 @@ import { SongsList } from '../../features/songs/components/SongsList';
 import type { Song } from '../../types';
 import { slugifySongTitle } from '../../features/songs/utils/musicEngine';
 import { useDrumStyles } from '../../features/songs/services/drumStylesService';
+import { getPhotosByCategory } from '../../data/churchPhotos2026';
 
 const SongViewer = lazy(() => import('../../features/songs/components/SongViewer').then((module) => ({ default: module.SongViewer })));
 
 const INITIAL_VISIBLE_SONGS = 18;
 const SONGS_INCREMENT = 18;
+const WORSHIP_HIGHLIGHT_PHOTO =
+  getPhotosByCategory('noche-alabanza').find((photo) => photo.width >= photo.height) ??
+  getPhotosByCategory('noche-alabanza')[0];
 
 const SongsLibrary = () => {
   const navigate = useNavigate();
@@ -117,6 +121,45 @@ const SongsLibrary = () => {
       </div>
 
       <main className="relative mx-auto max-w-6xl space-y-8 px-4 py-8 md:py-12">
+        {WORSHIP_HIGHLIGHT_PHOTO && (
+          <section
+            aria-labelledby="songs-worship-highlight-title"
+            className="grid items-center gap-5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900/70 sm:p-5 md:grid-cols-[240px_1fr_auto]"
+          >
+            <div className="aspect-[16/10] overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-950">
+              <img
+                src={WORSHIP_HIGHLIGHT_PHOTO.url}
+                alt={WORSHIP_HIGHLIGHT_PHOTO.alt}
+                width={WORSHIP_HIGHLIGHT_PHOTO.width}
+                height={WORSHIP_HIGHLIGHT_PHOTO.height}
+                loading="lazy"
+                className="h-full w-full object-cover object-[50%_25%]"
+              />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C79D3F]">
+                {WORSHIP_HIGHLIGHT_PHOTO.category} · {WORSHIP_HIGHLIGHT_PHOTO.dateLabel}
+              </p>
+              <h2
+                id="songs-worship-highlight-title"
+                className="font-serif text-lg font-bold text-[#1E3A8A] dark:text-white sm:text-xl"
+              >
+                Adoración viva de nuestra congregación
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Cada canto del repertorio acompaña los tiempos reales de encuentro y alabanza de Iglesia Jerusalén.
+              </p>
+            </div>
+            <Link
+              to="/galeria-2026?categoria=noche-alabanza"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#1E3A8A] transition-colors hover:text-[#C79D3F] dark:text-[#C79D3F] dark:hover:text-amber-300 motion-reduce:transition-none"
+            >
+              <span>Ver galería</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
+
         <div id="songs_search" className="scroll-mt-28">
           <SongsFilters
             search={search}

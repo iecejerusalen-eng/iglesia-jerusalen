@@ -2,10 +2,11 @@ import {MiniMonth} from '../../features/events/components/MiniMonth';
 import {eventInfo,matchesEvent} from '../../features/events/utils/eventInfo';
 import {ecuadorDateKey} from '../../utils/dateInEcuador';
 import {parseLocalDate} from '../../features/events/utils/eventPresentation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   CalendarRange,
+  Camera,
   ChevronLeft,
   ChevronRight,
   FileDown,
@@ -13,10 +14,19 @@ import {
   List,
   Search,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Event as DbEvent } from '../../types';
+import {
+  CHURCH_PHOTOS_2026,
+  EVENT_PHOTO_GROUPS,
+  TOTAL_PHOTOS_2026,
+  getPhotosByEventGroup,
+  type ChurchPhoto2026,
+  type EventPhotoGroup,
+} from '../../data/churchPhotos2026';
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
 import { AnimatedList } from '../../components/ui/magicui/animated-list';
 import CalendarPdfDialog from '../../components/common/CalendarPdfDialog';
@@ -68,6 +78,12 @@ const Events = () => {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showPdfDialog, setShowPdfDialog] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [photoGroup, setPhotoGroup] = useState<EventPhotoGroup>('all');
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [lightboxPhotoIndex, setLightboxPhotoIndex] = useState<number | null>(null);
+  const lightboxDialogRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
@@ -167,6 +183,93 @@ const Events = () => {
       filterLabel: `${getMonthTitle(currentDate)} · ${filteredEvents.length} actividades`,
     });
   };
+
+  const groupPhotos: ChurchPhoto2026[] = useMemo(
+    () => getPhotosByEventGroup(photoGroup),
+    [photoGroup],
+  );
+  const initialPhotoLimit = 16;
+  const isLimitedAllView = photoGroup === 'all' && !showAllPhotos && groupPhotos.length > initialPhotoLimit;
+  const visiblePhotos: ChurchPhoto2026[] = useMemo(
+    () => (isLimitedAllView ? groupPhotos.slice(0, initialPhotoLimit) : groupPhotos),
+    [groupPhotos, isLimitedAllView],
+  );
+  const activeLightboxPhoto: ChurchPhoto2026 | null =
+    lightboxPhotoIndex !== null ? groupPhotos[lightboxPhotoIndex] ?? null : null;
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxPhotoIndex(null);
+  }, []);
+
+  const handlePrevLightbox = useCallback(() => {
+    if (groupPhotos.length <= 1) return;
+    setLightboxPhotoIndex((current) =>
+      current === null ? null : (current === 0 ? groupPhotos.length - 1 : current - 1),
+    );
+  }, [groupPhotos.length]);
+
+  const handleNextLightbox = useCallback(() => {
+    if (groupPhotos.length <= 1) return;
+    setLightboxPhotoIndex((current) =>
+      current === null ? null : (current + 1) % groupPhotos.length,
+    );
+  }, [groupPhotos.length]);
+
+  useEffect(() => {
+    if (loading || window.location.hash !== '#memoria-fotografica-2026') return;
+    const target = document.getElementById('memoria-fotografica-2026');
+    if (!target) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+  }, [loading]);
+
+  useEffect(() => {
+    if (lightboxPhotoIndex === null) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const frameId = window.requestAnimationFrame(() => lightboxCloseBtnRef.current?.focus());
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleCloseLightbox();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrevLightbox();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNextLightbox();
+      } else if (event.key === 'Tab' && lightboxDialogRef.current) {
+        const focusable = Array.from(
+          lightboxDialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((element) => element.getClientRects().length > 0);
+        if (focusable.length === 0) {
+          event.preventDefault();
+          lightboxDialogRef.current.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !lightboxDialogRef.current.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !lightboxDialogRef.current.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      window.requestAnimationFrame(() => previousFocusRef.current?.focus());
+    };
+  }, [lightboxPhotoIndex, handleCloseLightbox, handlePrevLightbox, handleNextLightbox]);
 
   return (
     <main className="min-h-screen bg-slate-50 pb-24 pt-24 text-slate-950 dark:bg-slate-950 dark:text-white">
@@ -351,6 +454,212 @@ const Events = () => {
           </>
         )}
       </div>
+
+      {!loading && (
+        <section
+          id="memoria-fotografica-2026"
+          aria-labelledby="memoria-fotografica-2026-heading"
+          className="mx-auto max-w-7xl scroll-mt-24 px-5 pb-8 sm:px-8"
+        >
+          <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60 sm:p-8 lg:p-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-72 bg-[radial-gradient(circle_at_top_left,rgba(30,58,138,0.12),transparent_42%),radial-gradient(circle_at_top_right,rgba(199,157,63,0.14),transparent_40%)]"
+            />
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl space-y-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#C79D3F]/35 bg-[#C79D3F]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A] dark:text-[#C79D3F]">
+                  <Camera size={13} aria-hidden="true" /> Archivo 2026 · {CHURCH_PHOTOS_2026.length} fotografías
+                </span>
+                <h2 id="memoria-fotografica-2026-heading" className="font-serif text-3xl font-black text-slate-950 dark:text-white sm:text-4xl">
+                  Memoria Fotográfica de Eventos 2026
+                </h2>
+                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  Recorre los momentos reales vividos por nuestra congregación durante 2026 en cultos, aniversarios, retiros y servicio comunitario.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <p aria-live="polite" className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  Mostrando {visiblePhotos.length} de {groupPhotos.length} fotografías
+                </p>
+                <Link
+                  to="/galeria-2026"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#1E3A8A] px-4 text-xs font-black text-white shadow-sm transition hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79D3F]"
+                >
+                  Explorar las {TOTAL_PHOTOS_2026} fotos →
+                </Link>
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filtrar fotografías de eventos 2026 por categoría"
+              className="mt-6 flex flex-wrap gap-2 border-y border-slate-200/80 py-4 dark:border-white/10"
+            >
+              {EVENT_PHOTO_GROUPS.map((group) => {
+                const isActive = photoGroup === group.id;
+                const count = getPhotosByEventGroup(group.id).length;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setPhotoGroup(group.id);
+                      setShowAllPhotos(false);
+                      setLightboxPhotoIndex(null);
+                    }}
+                    className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:focus-visible:ring-[#C79D3F] ${
+                      isActive
+                        ? 'bg-[#1E3A8A] text-white shadow-md dark:bg-[#C79D3F] dark:text-slate-950'
+                        : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-[#C79D3F]/60 hover:text-[#1E3A8A] dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-[#C79D3F]/50 dark:hover:text-[#C79D3F]'
+                    }`}
+                  >
+                    <span>{group.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                        isActive
+                          ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950'
+                          : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {visiblePhotos.map((photo, index) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setLightboxPhotoIndex(index)}
+                  aria-label={`Abrir fotografía ${photo.title} de ${photo.category}`}
+                  className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/70 bg-slate-900 text-left shadow-sm transition duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-white/10 dark:focus-visible:ring-[#C79D3F]"
+                >
+                  <img
+                    src={photo.url}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"
+                  />
+                  <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/20 bg-slate-950/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C79D3F] backdrop-blur-md">
+                    {photo.category}
+                  </span>
+                  <div className="absolute inset-x-3 bottom-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200/90">
+                      {photo.dateLabel}
+                    </span>
+                    <span className="mt-0.5 block line-clamp-1 font-serif text-sm font-bold text-white">
+                      {photo.title}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {photoGroup === 'all' && groupPhotos.length > initialPhotoLimit && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllPhotos((current) => !current)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#1E3A8A]/25 bg-white px-6 py-2.5 text-sm font-bold text-[#1E3A8A] shadow-sm transition hover:border-[#C79D3F] hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-[#C79D3F]/35 dark:bg-slate-900 dark:text-[#C79D3F] dark:hover:bg-[#C79D3F] dark:hover:text-slate-950 dark:focus-visible:ring-[#C79D3F]"
+                >
+                  {showAllPhotos ? 'Mostrar menos fotografías' : `Ver todas (${groupPhotos.length})`}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {activeLightboxPhoto && lightboxPhotoIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) handleCloseLightbox();
+          }}
+        >
+          <div
+            ref={lightboxDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-photo-lightbox-title"
+            tabIndex={-1}
+            className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-xl focus:outline-none sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-[#C79D3F]/40 bg-[#C79D3F]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C79D3F]">
+                    {activeLightboxPhoto.category}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-300">{activeLightboxPhoto.dateLabel}</span>
+                </div>
+                <h3 id="event-photo-lightbox-title" className="font-serif text-lg font-bold text-white sm:text-2xl">
+                  {activeLightboxPhoto.title}
+                </h3>
+              </div>
+              <button
+                ref={lightboxCloseBtnRef}
+                type="button"
+                onClick={handleCloseLightbox}
+                aria-label="Cerrar visor de fotografía"
+                className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79D3F]"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="relative my-4 flex min-h-0 flex-1 items-center justify-center px-10 sm:px-14">
+              {groupPhotos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handlePrevLightbox}
+                  aria-label="Fotografía anterior"
+                  className="absolute left-0 z-10 grid size-10 place-items-center rounded-xl border border-white/15 bg-slate-900/80 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79D3F] sm:size-11"
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+              )}
+
+              <img
+                src={activeLightboxPhoto.url}
+                alt={activeLightboxPhoto.alt}
+                className="max-h-[60dvh] max-w-full rounded-2xl border border-white/10 object-contain shadow-xl"
+              />
+
+              {groupPhotos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleNextLightbox}
+                  aria-label="Fotografía siguiente"
+                  className="absolute right-0 z-10 grid size-10 place-items-center rounded-xl border border-white/15 bg-slate-900/80 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79D3F] sm:size-11"
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-4 sm:flex-row">
+              <p className="text-center text-sm text-slate-200 sm:text-left">{activeLightboxPhoto.caption}</p>
+              <span
+                aria-live="polite"
+                className="shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold tabular-nums text-[#C79D3F]"
+              >
+                {lightboxPhotoIndex + 1} / {groupPhotos.length}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {selectedEvent && <EventDetailsDialog event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
       {showPdfDialog && <CalendarPdfDialog title="Exportar calendario" onClose={() => setShowPdfDialog(false)} onExport={handleExportPdf} />}

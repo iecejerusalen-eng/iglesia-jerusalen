@@ -1,4 +1,3 @@
-import EventCover from '../../events/components/EventCover';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { Event as DbEvent } from '../../../types';
+import { getFallbackEventImage } from '../../../data/churchPhotos2026';
 import type { PageSection } from '../types';
 import { ecuadorDateKey } from '../../../utils/dateInEcuador';
 import { MiniMonth } from '../../events/components/MiniMonth';
@@ -44,6 +44,7 @@ export const EventsSection = ({ sectionData, events, loading, error }: EventsSec
   const [query, setQuery] = useState('');
   const [preview, setPreview] = useState<DbEvent | null>(null);
   const [limit, setLimit] = useState(6);
+  const [failedEventCovers, setFailedEventCovers] = useState<Record<string, boolean>>({});
   const reduced = useReducedMotion();
   const tags = [...new Set(events.flatMap((e) => eventInfo(e).tags))];
   const filtered = events.filter((e) => matchesEvent(e, query) && (!tag || eventInfo(e).tags.includes(tag)));
@@ -200,6 +201,10 @@ export const EventsSection = ({ sectionData, events, loading, error }: EventsSec
                 <div className="ha-cards" key={monthKey + day + tag + query}>
                   {visible.slice(0, limit).map((event, i) => {
                     const info = eventInfo(event);
+                    const hasCustomCover = Boolean(event.cover_image_url) && !failedEventCovers[event.id];
+                    const coverSrc = hasCustomCover
+                      ? event.cover_image_url!
+                      : getFallbackEventImage(event.title, event.ministries?.name);
                     return (
                       <button
                         key={event.id}
@@ -209,7 +214,17 @@ export const EventsSection = ({ sectionData, events, loading, error }: EventsSec
                         aria-label={'Vista previa de ' + event.title}
                       >
                         <span className="ha-image">
-                          <EventCover url={event.cover_image_url} loading="lazy" decoding="async" />
+                          <img
+                            src={coverSrc}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => {
+                              if (hasCustomCover) {
+                                setFailedEventCovers((current) => ({ ...current, [event.id]: true }));
+                              }
+                            }}
+                          />
                           <span>
                             <b>{event.start_date.slice(-2)}</b>
                             {parseLocalDate(event.start_date)

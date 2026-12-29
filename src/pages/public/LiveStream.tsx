@@ -3,10 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import {
-  MessageSquare, Send, Sparkles, BookOpen, ShieldCheck, UserCheck, Copy, HandHeart, Flame, Radio, MonitorPlay, Video, Megaphone
+  MessageSquare, Send, Sparkles, BookOpen, ShieldCheck, UserCheck, Copy, HandHeart, Flame, Radio, MonitorPlay, Video, Megaphone, ArrowRight
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../config/supabase';
+import { getPhotosByCategory } from '../../data/churchPhotos2026';
 
 interface LiveSession {
   id: string;
@@ -161,6 +162,11 @@ const createReaction = (emoji: string) => ({
   emoji,
   left: Math.floor(Math.random() * 80) + 10,
 });
+
+const WORSHIP_MOMENTS_2026 = [
+  ...getPhotosByCategory('noche-alabanza').filter((photo) => photo.width >= photo.height).slice(0, 3),
+  ...getPhotosByCategory('viernes-santo').filter((photo) => photo.width >= photo.height).slice(0, 1),
+];
 
 export default function LiveStream() {
   const [activeTab, setActiveTab] = useState<'chat' | 'notes' | 'prayer'>('chat');
@@ -804,6 +810,64 @@ export default function LiveStream() {
             )}
           </div>
         </div>
+
+        {/* MOMENTOS DE ADORACIÓN 2026 */}
+        {WORSHIP_MOMENTS_2026.length > 0 && (
+          <section
+            aria-labelledby="live-worship-moments-title"
+            className="border-t border-white/10 pt-10"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C79D3F]">
+                  Archivo congregacional 2026
+                </p>
+                <h2
+                  id="live-worship-moments-title"
+                  className="mt-1 font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl"
+                >
+                  Momentos de adoración 2026
+                </h2>
+              </div>
+              <Link
+                to="/galeria-2026?categoria=noche-alabanza"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C79D3F] transition-colors hover:text-amber-300 motion-reduce:transition-none"
+              >
+                <span>Ver galería de alabanza</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {WORSHIP_MOMENTS_2026.map((photo) => (
+                <Link
+                  key={photo.id}
+                  to="/galeria-2026?categoria=noche-alabanza"
+                  className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79D3F] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 rounded-2xl"
+                >
+                  <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+                    <img
+                      src={photo.url}
+                      alt={photo.alt}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                  <div className="mt-2.5 space-y-0.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C79D3F]">
+                      {photo.category} · {photo.dateLabel}
+                    </p>
+                    <p className="text-sm font-medium leading-snug text-slate-200 group-hover:text-white">
+                      {photo.caption}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* SALVATION / FAITH DECISION MODAL */}

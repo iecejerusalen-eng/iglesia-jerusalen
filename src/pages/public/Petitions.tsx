@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { useAuthStore } from '../../store/useAuthStore';
 import type { Petition, PetitionCategory } from '../../types';
-import { Send, Clock, BookOpen, CheckCircle, Flame, Plus, Globe, Lock, Heart, Users, MessageCircle } from 'lucide-react';
+import { Send, Clock, BookOpen, CheckCircle, Flame, Plus, Globe, Lock, Heart, Users, MessageCircle, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { AnimeStaggerGrid } from '../../components/animations/AnimeWrappers';
 import { useForm, useWatch } from 'react-hook-form';
@@ -10,6 +11,54 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import PetitionsHeroPremium from './components/PetitionsHeroPremium';
+import { CHURCH_PHOTO_CATEGORIES_2026, getPhotosByCategory } from '../../data/churchPhotos2026';
+
+const VIGILIA_CATEGORY = CHURCH_PHOTO_CATEGORIES_2026.find((category) => category.slug === 'vigilia-febrero');
+const VIGILIA_PHOTO = getPhotosByCategory('vigilia-febrero')[0];
+const VIGILIA_BANNER_URL = VIGILIA_CATEGORY?.coverUrl ?? VIGILIA_PHOTO?.url ?? '';
+
+function PrayerCommunityBanner() {
+  if (!VIGILIA_BANNER_URL) return null;
+
+  return (
+    <section
+      aria-labelledby="petitions-vigilia-title"
+      className="grid items-center gap-6 rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-sm dark:border-white/10 dark:bg-slate-900/60 sm:p-7 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10"
+    >
+      <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-950">
+        <img
+          src={VIGILIA_BANNER_URL}
+          alt="Congregación de Iglesia Jerusalén reunida en oración durante la Vigilia de Febrero 2026"
+          width={1400}
+          height={933}
+          loading="lazy"
+          className="h-full w-full object-cover object-[50%_25%]"
+        />
+      </div>
+      <div className="space-y-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C79D3F]">
+          Vigilia de Febrero · Intercesión 2026
+        </p>
+        <h2
+          id="petitions-vigilia-title"
+          className="font-serif text-2xl font-bold leading-snug text-[#1E3A8A] dark:text-white sm:text-3xl"
+        >
+          Una iglesia que sostiene cada clamor en oración
+        </h2>
+        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Detrás de cada petición hay hermanos y pastores que apartan noches de vigilia e intercesión para presentar tus cargas delante de Dios con reverencia y esperanza.
+        </p>
+        <Link
+          to="/galeria-2026?categoria=vigilia-febrero"
+          className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-[#1E3A8A] transition-colors hover:text-[#C79D3F] dark:text-[#C79D3F] dark:hover:text-amber-300 motion-reduce:transition-none"
+        >
+          <span>Ver fotografías de la vigilia</span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 const petitionSchema = z.object({
   categoryId: z.string().min(1, 'Selecciona una categoría'),
@@ -246,20 +295,24 @@ const Petitions = () => {
       <div className="relative min-h-screen overflow-hidden bg-[#f8fafc] transition-colors dark:bg-[#020817] text-slate-950 dark:text-white">
         <PetitionsHeroPremium isAuthenticated={false} />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:px-10 lg:gap-12">
-          <section id="petitions_form" className="scroll-mt-24 rounded-3xl border border-white/60 bg-white/80 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] sm:p-12">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-blue-700/5 text-blue-800 dark:bg-white/5 dark:text-blue-200 border border-blue-900/10 dark:border-white/10 shadow-sm"><Lock size={28} aria-hidden="true" /></div>
-            <h2 className="mt-6 font-serif text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Tu espacio comienza con una sesión</h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">Inicia sesión para enviar una petición, elegir quién puede verla y recibir acompañamiento pastoral.</p>
-            <a href="/login" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-800 px-6 py-3.5 text-sm font-black text-white shadow-[0_12px_24px_-12px_rgba(30,58,138,.8)] transition duration-300 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-[0_16px_32px_-12px_rgba(30,58,138,.9)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 dark:bg-blue-600 dark:hover:bg-blue-500">Iniciar sesión <Send size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
-          </section>
+        <div className="relative z-10 mx-auto max-w-7xl space-y-10 px-5 py-12 sm:px-8 lg:px-10">
+          <PrayerCommunityBanner />
 
-          <section id="petitions_wall" className="scroll-mt-24 rounded-3xl border border-amber-200/50 bg-amber-50/70 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-amber-500/20 dark:bg-amber-950/10 sm:p-12">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 border border-amber-600/10 dark:border-amber-400/20 shadow-sm"><Users size={28} aria-hidden="true" /></div>
-            <h2 className="mt-6 font-serif text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Una comunidad que intercede</h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">El muro comunitario está disponible para quienes han iniciado sesión y deciden compartir su petición.</p>
-            <a href="/login" className="mt-8 inline-flex items-center gap-2 rounded-xl border border-amber-700/20 bg-white/70 px-6 py-3.5 text-sm font-black text-amber-900 shadow-sm transition duration-300 hover:-translate-y-1 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/25 dark:border-amber-300/20 dark:bg-white/5 dark:text-amber-200 dark:hover:bg-white/10">Conocer el muro <MessageCircle size={16} aria-hidden="true" /></a>
-          </section>
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+            <section id="petitions_form" className="scroll-mt-24 rounded-3xl border border-white/60 bg-white/80 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] sm:p-12">
+              <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-blue-700/5 text-blue-800 dark:bg-white/5 dark:text-blue-200 border border-blue-900/10 dark:border-white/10 shadow-sm"><Lock size={28} aria-hidden="true" /></div>
+              <h2 className="mt-6 font-serif text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Tu espacio comienza con una sesión</h2>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">Inicia sesión para enviar una petición, elegir quién puede verla y recibir acompañamiento pastoral.</p>
+              <a href="/login" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-800 px-6 py-3.5 text-sm font-black text-white shadow-[0_12px_24px_-12px_rgba(30,58,138,.8)] transition duration-300 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-[0_16px_32px_-12px_rgba(30,58,138,.9)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 dark:bg-blue-600 dark:hover:bg-blue-500">Iniciar sesión <Send size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
+            </section>
+
+            <section id="petitions_wall" className="scroll-mt-24 rounded-3xl border border-amber-200/50 bg-amber-50/70 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-amber-500/20 dark:bg-amber-950/10 sm:p-12">
+              <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 border border-amber-600/10 dark:border-amber-400/20 shadow-sm"><Users size={28} aria-hidden="true" /></div>
+              <h2 className="mt-6 font-serif text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Una comunidad que intercede</h2>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">El muro comunitario está disponible para quienes han iniciado sesión y deciden compartir su petición.</p>
+              <a href="/login" className="mt-8 inline-flex items-center gap-2 rounded-xl border border-amber-700/20 bg-white/70 px-6 py-3.5 text-sm font-black text-amber-900 shadow-sm transition duration-300 hover:-translate-y-1 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/25 dark:border-amber-300/20 dark:bg-white/5 dark:text-amber-200 dark:hover:bg-white/10">Conocer el muro <MessageCircle size={16} aria-hidden="true" /></a>
+            </section>
+          </div>
         </div>
       </div>
     );
@@ -277,7 +330,8 @@ const Petitions = () => {
       <PetitionsHeroPremium />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 py-12 space-y-12">
-        
+        <PrayerCommunityBanner />
+
         <div className="grid grid-cols-1 lg:grid-cols-[.95fr_1.05fr] gap-8 lg:gap-12 items-start">
           
           {/* Form Column */}

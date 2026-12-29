@@ -1,12 +1,29 @@
 import { useCallback, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { useAuthStore } from '../../store/useAuthStore';
 import { AnimeFadeUp, AnimeZoomIn, AnimePulseHover } from '../../components/animations/AnimeWrappers';
 import { toast } from 'sonner';
 import {
-  GraduationCap, Award, Lock, RefreshCw, Gamepad2, AlertTriangle, ShieldCheck
+  GraduationCap, Award, Lock, RefreshCw, Gamepad2, AlertTriangle, ShieldCheck, ArrowRight
 } from 'lucide-react';
 import type { Badge } from '../../types';
+import {
+  CHURCH_PHOTOS_2026,
+  getPhotosByCategory,
+  loadFullGallery2026,
+  type ChurchPhoto2026,
+} from '../../data/churchPhotos2026';
+
+function selectSundaySchoolPhotos(source: ChurchPhoto2026[]): ChurchPhoto2026[] {
+  const pickThree = (slug: string) => {
+    const items = getPhotosByCategory(slug, source);
+    const landscape = items.filter((photo) => photo.width >= photo.height);
+    const rest = items.filter((photo) => photo.width < photo.height);
+    return [...landscape, ...rest].slice(0, 3);
+  };
+  return [...pickThree('escuela-biblica-vacacional'), ...pickThree('ascenso-cadetes')];
+}
 
 interface UnlockedBadgeRow {
   badge_id: string;
@@ -18,6 +35,21 @@ const SundaySchool = () => {
   const [unlockedBadgeIds, setUnlockedBadgeIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [key, setKey] = useState(0);
+  const [galleryPhotos, setGalleryPhotos] = useState<ChurchPhoto2026[]>(() =>
+    selectSundaySchoolPhotos(CHURCH_PHOTOS_2026),
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadFullGallery2026().then((fullList) => {
+      if (!cancelled) {
+        setGalleryPhotos(selectSundaySchoolPhotos(fullList));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -252,6 +284,66 @@ const SundaySchool = () => {
             )}
           </div>
         </div>
+
+        {/* Real 2026 Photos: Escuela Bíblica Vacacional & Ascenso de Cadetes */}
+        {galleryPhotos.length > 0 && (
+          <section
+            aria-labelledby="sunday-photos-title"
+            className="border-t border-slate-200/80 pt-10 dark:border-white/10"
+          >
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9D660E] dark:text-[#C79D3F]">
+                  Niñez y formación · 2026
+                </p>
+                <h2
+                  id="sunday-photos-title"
+                  className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#1E3A8A] dark:text-white sm:text-3xl"
+                >
+                  Así aprendemos juntos en la iglesia
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  Momentos de la Escuela Bíblica Vacacional y el Ascenso de Cadetes 2026.
+                </p>
+              </div>
+              <Link
+                to="/galeria-2026?categoria=escuela-biblica-vacacional"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#1E3A8A]/20 bg-white px-5 py-2.5 text-sm font-bold text-[#1E3A8A] transition hover:border-[#C79D3F] hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-[#C79D3F]/30 dark:bg-slate-900 dark:text-[#EECF92] dark:hover:border-[#C79D3F] dark:hover:bg-[#C79D3F] dark:hover:text-slate-950 dark:focus-visible:ring-[#C79D3F] sm:self-auto"
+              >
+                Ver en Galería 2026 <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {galleryPhotos.map((photo) => (
+                <figure key={photo.id} className="group">
+                  <Link
+                    to={`/galeria-2026?categoria=${encodeURIComponent(photo.categorySlug)}`}
+                    className="block aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-slate-900 dark:focus-visible:ring-[#C79D3F]"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.alt}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </Link>
+                  <figcaption className="mt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9D660E] dark:text-[#C79D3F]">
+                      {photo.category}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {photo.caption}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
       </AnimeFadeUp>
     </div>
   );

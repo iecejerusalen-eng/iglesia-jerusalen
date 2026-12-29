@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   Calendar,
+  Camera,
   Gamepad2,
   Globe,
   GraduationCap,
@@ -158,6 +159,15 @@ export const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     category: 'comunidad',
     keywords: ['comunidad', 'muro', 'testimonios', 'publicaciones', 'hermanos', 'familia de fe'],
     icon: Users,
+  },
+  {
+    id: 'nav-galeria-2026',
+    path: '/galeria-2026',
+    title: 'Galería 2026',
+    subtitle: 'Archivo fotográfico con momentos reales de la iglesia durante 2026',
+    category: 'comunidad',
+    keywords: ['galeria', 'galeria 2026', 'fotos', 'fotografias', 'album', 'aniversario', 'comunidad', 'ebv', 'cadetes', 'misiones'],
+    icon: Camera,
   },
   {
     id: 'nav-ministerios',

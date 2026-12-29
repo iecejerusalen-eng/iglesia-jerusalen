@@ -1,7 +1,8 @@
-import EventCover from './EventCover';
+import { useState } from 'react';
 import {eventInfo} from '../utils/eventInfo';
 import { CalendarDays, Clock3, MapPin, Repeat2 } from 'lucide-react';
 import type { Event as DbEvent } from '../../../types';
+import { getFallbackEventImage } from '../../../data/churchPhotos2026';
 import {
   formatEventDateRange,
   formatEventDayBadge,
@@ -22,9 +23,14 @@ const STATUS_LABELS = {
 } as const;
 
 export default function PublicEventCard({ event, onSelect, featured = false }: PublicEventCardProps) {
+  const [imageError, setImageError] = useState(false);
   const badge = formatEventDayBadge(event.start_date);
   const status = getEventStatus(event);
   const accentColor = event.ministries?.theme_color || '#1e3a8a';
+  const hasCustomCover = Boolean(event.cover_image_url) && !imageError;
+  const coverSrc = hasCustomCover
+    ? event.cover_image_url!
+    : getFallbackEventImage(event.title, event.ministries?.name);
 
   return (
     <article className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:border-white/10 dark:bg-slate-900 ${featured ? 'md:grid md:grid-cols-[1.05fr_1fr]' : ''}`}>
@@ -36,11 +42,18 @@ export default function PublicEventCard({ event, onSelect, featured = false }: P
       />
 
       <div className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800 ${featured ? 'min-h-64 md:min-h-full' : 'aspect-[16/9]'}`}>
-        <EventCover
-            url={event.cover_image_url}
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-          />
+        <img
+          src={coverSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            if (hasCustomCover) {
+              setImageError(true);
+            }
+          }}
+          className="h-full w-full object-cover motion-safe:transition motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
 
         <div className="absolute left-4 top-4 flex items-center gap-2">

@@ -17,6 +17,7 @@ import type { Ministry } from '../../types';
 import type { MinistryGalleryItem, MinistryPage, MinistryPageContent } from '../../types/ministryPages';
 import type { LessonBlock } from '../../components/admin/BlockEditor';
 import { buildMinistryPagePath, getMinistryPageAncestors, resolveMinistryPagePath } from '../../utils/ministryPages';
+import { getPrimaryPhotoForMinistry } from '../../data/churchPhotos2026';
 
 type PublicMinistry = Pick<Ministry, 'id' | 'name' | 'slug' | 'image_url' | 'theme_color'>;
 
@@ -44,6 +45,7 @@ export default function MinistryPageDetail() {
   const [unlocking, setUnlocking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState<MinistryGalleryItem | null>(null);
+  const [coverErrorStage, setCoverErrorStage] = useState<'none' | 'primary' | 'fallback'>('none');
 
   const fetchContent = useCallback(async (pageId: string, suppliedPassword: string | null) => {
     const { data, error: contentError } = await supabase.rpc('get_ministry_page_content', {
@@ -67,6 +69,7 @@ export default function MinistryPageDetail() {
       setContent(null);
       setPassword('');
       setPasswordError(null);
+      setCoverErrorStage('none');
       try {
         if (!ministrySlug || segments.length === 0 || segments.length > 4) throw new Error('Página no encontrada.');
         const { data: ministryData, error: ministryError } = await supabase
@@ -144,6 +147,17 @@ export default function MinistryPageDetail() {
   if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /><span className="sr-only">Cargando página</span></div>;
   if (error || !ministry || !page) return <div className="mx-auto max-w-2xl px-4 py-24 text-center"><AlertCircle className="mx-auto text-red-500" size={42} /><h1 className="mt-4 font-serif text-3xl font-bold">Página no disponible</h1><p className="mt-2 text-sm text-slate-500">{error || 'El contenido solicitado no existe o aún no está publicado.'}</p><Link to={`/ministerios/${ministrySlug}`} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs font-bold text-white"><ArrowLeft size={15} /> Volver al ministerio</Link></div>;
 
+  const primaryCoverFromPageOrMinistry = page.cover_image_url || ministry.image_url;
+  const fallbackPhoto2026 =
+    getPrimaryPhotoForMinistry(ministry.name || ministry.slug) ??
+    (ministry.slug ? getPrimaryPhotoForMinistry(ministry.slug) : null);
+  const headerCoverUrl =
+    primaryCoverFromPageOrMinistry && coverErrorStage === 'none'
+      ? primaryCoverFromPageOrMinistry
+      : coverErrorStage !== 'fallback'
+        ? fallbackPhoto2026?.url
+        : undefined;
+
   return (
     <article className="pb-20">
       <Helmet>
@@ -152,7 +166,18 @@ export default function MinistryPageDetail() {
       </Helmet>
 
       <header className="relative isolate overflow-hidden bg-slate-950 text-white">
-        {(page.cover_image_url || ministry.image_url) && <img src={page.cover_image_url || ministry.image_url || ''} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />}
+        {headerCoverUrl && (
+          <img
+            src={headerCoverUrl}
+            alt=""
+            onError={() => {
+              setCoverErrorStage((prev) =>
+                primaryCoverFromPageOrMinistry && prev === 'none' ? 'primary' : 'fallback'
+              );
+            }}
+            className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45"
+          />
+        )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/55" />
         <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
           <nav aria-label="Migas de navegación" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/65">

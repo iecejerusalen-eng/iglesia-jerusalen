@@ -32,6 +32,7 @@ const Sermons = lazyWithRetry(() => import('../pages/public/Sermons'));
 const Expositores = lazyWithRetry(() => import('../pages/public/Expositores'));
 const Contact = lazyWithRetry(() => import('../pages/public/Contact'));
 const Events = lazyWithRetry(() => import('../pages/public/Events'));
+const Gallery2026Page = lazyWithRetry(() => import('../pages/public/Gallery2026Page'));
 const ChurchAnnouncementsPage = lazyWithRetry(() => import('../pages/public/ChurchAnnouncementsPage'));
 const Bulletin = lazyWithRetry(() => import('../pages/public/Bulletin'));
 const PublicAgenda = lazyWithRetry(() => import('../pages/public/PublicAgenda'));
@@ -125,6 +126,7 @@ export default function AppRouter() {
           <Route path="/terminos" element={<Terms />} />
           <Route path="/privacidad" element={<Privacy />} />
           <Route path="/eventos" element={<Events />} />
+          <Route path="/galeria-2026" element={<Gallery2026Page />} />
           <Route path="/aniversario-65" element={<Anniversary65 />} />
           <Route path="/anuncios" element={<ChurchAnnouncementsPage />} />
           <Route path="/boletin" element={<Bulletin />} />

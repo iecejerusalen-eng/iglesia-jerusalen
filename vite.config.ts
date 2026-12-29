@@ -78,6 +78,7 @@ export default defineConfig({
           '**/images/games/**',
           '**/images/bible/**',
           '**/images/historia/**',
+          '**/images/galeria-2026/**',
           '**/assets/encyclopedia/**',
           // El panel administrativo se carga con lazy routes y no debe
           // instalarse en el dispositivo de cada visitante público.

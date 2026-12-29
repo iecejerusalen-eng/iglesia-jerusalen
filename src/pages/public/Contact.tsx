@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,6 +24,18 @@ import churchFacadeSmall from '../../assets/Jerusalén/Fachada Iglesia Jerusalé
 import churchFacadeMedium from '../../assets/Jerusalén/Fachada Iglesia Jerusalén v03-800.webp';
 import PremiumContactHero from './components/PremiumContactHero';
 import { fireConfetti } from '../../components/ui/magicui/confetti';
+import { getPhotosByCategory, type ChurchPhoto2026 } from '../../data/churchPhotos2026';
+
+function pickLandscapePhotos(slug: string, count: number): ChurchPhoto2026[] {
+  return getPhotosByCategory(slug)
+    .filter((photo) => photo.width > photo.height)
+    .slice(0, count);
+}
+
+const CONTACT_COMMUNITY_STRIP: ChurchPhoto2026[] = [
+  ...pickLandscapePhotos('confraternidad-familiar', 2),
+  ...pickLandscapePhotos('aniversario', 1),
+];
 
 const ChurchRouteMap = lazy(() => import('../../components/map/ChurchRouteMap').then(module => ({ default: module.ChurchRouteMap })));
 const GoogleChurchMap = lazy(() => import('../../components/map/GoogleChurchMap').then(module => ({ default: module.GoogleChurchMap })));
@@ -221,6 +234,62 @@ const Contact = () => {
             </AnimeFadeUp>
           </div>
         </section>
+
+        {CONTACT_COMMUNITY_STRIP.length > 0 && (
+          <section
+            aria-labelledby="contact-community-strip-title"
+            className="border-t border-slate-200/80 pt-10 dark:border-white/10"
+          >
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9D660E] dark:text-[#C79D3F]">
+                  Comunidad · 2026
+                </p>
+                <h2
+                  id="contact-community-strip-title"
+                  className="mt-1.5 font-serif text-2xl font-bold tracking-tight text-[#1E3A8A] dark:text-white sm:text-3xl"
+                >
+                  Una familia de fe lista para recibirte
+                </h2>
+              </div>
+              <Link
+                to="/galeria-2026"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#1E3A8A]/20 bg-white px-5 py-2.5 text-sm font-bold text-[#1E3A8A] transition hover:border-[#C79D3F] hover:bg-[#1E3A8A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-[#C79D3F]/30 dark:bg-slate-900 dark:text-[#EECF92] dark:hover:border-[#C79D3F] dark:hover:bg-[#C79D3F] dark:hover:text-slate-950 dark:focus-visible:ring-[#C79D3F] sm:self-auto"
+              >
+                Ver Galería 2026 <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-3">
+              {CONTACT_COMMUNITY_STRIP.map((photo) => (
+                <figure key={photo.id} className="group">
+                  <Link
+                    to={`/galeria-2026?categoria=${encodeURIComponent(photo.categorySlug)}`}
+                    className="block aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-slate-900 dark:focus-visible:ring-[#C79D3F]"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.alt}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </Link>
+                  <figcaption className="mt-2.5 flex items-baseline justify-between gap-3">
+                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9D660E] dark:text-[#C79D3F]">
+                      {photo.category}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {photo.dateLabel}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Section: Google Map & Interactive Route Navigation */}
         <div id="contact_map" className="scroll-mt-28">

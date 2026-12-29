@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpenText, Download, HeartHandshake, MessageCircle, Users } from 'lucide-react';
+import { ArrowRight, BookOpenText, Camera, Download, HeartHandshake, MessageCircle, Users } from 'lucide-react';
 import LearningProgress from '../../features/about/LearningProgress';
 import { learningTopics } from '../../features/about/learningContent';
 import { supabase } from '../../config/supabase';
 import type { Speaker } from '../../types';
+import { getPhotosByCategory, type ChurchPhoto2026 } from '../../data/churchPhotos2026';
 import PremiumAboutHero from './components/PremiumAboutHero';
 import QuadrangularSymbol from '../../components/public/QuadrangularSymbol';
 import VolumetricIcon from '../../components/public/VolumetricIcon';
@@ -46,6 +47,19 @@ const aboutSections = [
 ] as const;
 
 const aboutDestinations = [...learningTopics, { slug: 'pastores', title: 'Pastores', summary: 'Conoce las familias pastorales que han acompañado nuestra historia. Recorre sus retratos y su legado de servicio.' }];
+
+function pickEditorialPhoto(slug: string): ChurchPhoto2026 | null {
+  const photos = getPhotosByCategory(slug);
+  if (photos.length === 0) return null;
+  return photos.find((photo) => photo.width > photo.height) ?? photos[0];
+}
+
+const communityEditorialPhotos: ChurchPhoto2026[] = [
+  pickEditorialPhoto('aniversario'),
+  pickEditorialPhoto('confraternidad-familiar'),
+  pickEditorialPhoto('retiro-lideres'),
+  pickEditorialPhoto('noche-alabanza'),
+].filter((photo): photo is ChurchPhoto2026 => photo !== null);
 
 const isChurchLeader = (leader: Speaker) => {
   const fullName = `${leader.first_name} ${leader.last_name}`.trim().toLocaleLowerCase('es');
@@ -253,6 +267,60 @@ const About = () => {
             </div>
           </div>
         </section>
+        <section aria-labelledby="community-life-heading" className="py-10">
+          <div className="rounded-3xl border border-white/60 bg-white/75 p-6 shadow-[0_18px_60px_-32px_rgba(35,51,84,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/65 sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-amber-600 dark:text-amber-300">
+                  <Camera size={14} aria-hidden="true" /> Vida en comunidad · 2026
+                </p>
+                <h2 id="community-life-heading" className="editorial-heading-accent mt-2 font-serif text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
+                  Momentos que edifican nuestra iglesia
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/#home_gallery"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-900 px-4 text-sm font-bold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500"
+                >
+                  Ver galería 2026 <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/eventos"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold text-slate-800 transition hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:border-white/20 dark:text-white"
+                >
+                  Explorar eventos
+                </Link>
+              </div>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {communityEditorialPhotos.map((photo) => (
+                <figure key={photo.id} className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/10 dark:bg-slate-950/60">
+                  <div className="aspect-[3/2] overflow-hidden bg-slate-200 dark:bg-slate-800">
+                    <img
+                      src={photo.url}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      width={photo.width}
+                      height={photo.height}
+                      className="h-full w-full object-cover object-[50%_25%] transition-transform duration-500 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  </div>
+                  <figcaption className="p-3.5">
+                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+                      {photo.category} · {photo.dateLabel}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                      {photo.caption}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section id="documentos" aria-labelledby="documents-heading" className="my-10 scroll-mt-28 rounded-3xl bg-slate-950 p-7 text-white sm:p-10">
           <p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Nuestra organización</p>
           <h2 id="documents-heading" className="mt-3 font-serif text-3xl">Conoce los estatutos y el reglamento</h2>
