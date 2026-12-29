@@ -1,3 +1,9 @@
+## [1.14.119] - 2026-12-29
+
+### Corregido
+- Se rotó `-90°` sobre el eje vertical (`makeRotationY(-Math.PI / 2)`) el modelo 3D de la iglesia en el mapa interactivo de Milagro (`churchMapModel.ts`) para orientar su fachada principal hacia el oeste (calle Julio Andrade) extendiéndose hacia el interior de la manzana.
+- Se ajustó la posición y el `z-index` de los controles de cámara 3D (`.church-camera`) y las acciones del mapa (`.milagro__map-actions`) para evitar que queden ocultos detrás de la barra de navegación superior.
+
 ## [1.14.118] - 2026-12-29
 
 ### Corregido

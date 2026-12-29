@@ -52,7 +52,8 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
   const world = new THREE.Matrix4()
     .makeTranslation(anchor.x, anchor.y, anchor.z)
     .scale(new THREE.Vector3(meter, -meter, meter))
-    .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+    .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
+    .multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2));
 
   let renderer: THREE.WebGLRenderer | undefined;
   let rendered = false;
