@@ -11,9 +11,9 @@ interface BirthdaysHeroProps {
 }
 
 const Metric = ({ value, label }: { value: number; label: string }) => (
-  <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xl">
+  <div className="rounded-2xl border border-white/15 bg-slate-950/30 px-4 py-3">
     <strong className="block text-2xl font-bold text-white">{value}</strong>
-    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">{label}</span>
+    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white">{label}</span>
   </div>
 );
 
@@ -28,7 +28,7 @@ export function BirthdaysHero({ todayCount, weekCount, monthCount, totalCount, n
 
         <div className="relative grid items-end gap-8 lg:grid-cols-[1.35fr_0.9fr]">
           <div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-church-gold/30 bg-church-gold/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-church-gold-light">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-slate-950/40 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
               <Sparkles size={14} /> Comunidad que celebra
             </div>
             <h1 className="max-w-3xl font-serif text-4xl font-bold leading-[1.05] tracking-tight text-white md:text-6xl">

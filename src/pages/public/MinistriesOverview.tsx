@@ -88,7 +88,7 @@ const MinistriesOverview = () => {
           </div>
         </div>
 
-        {!isLoading && filteredMinistries.length > 1 && <section aria-label="Ministerios de la iglesia" className="-mt-6"><Marquee label="Ministerios publicados" className="[--duration:38s]" pauseOnHover>{filteredMinistries.map((min) => <span key={min.id} className="rounded-full border border-indigo-200/70 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">{min.name}</span>)}</Marquee></section>}
+        {(isLoading || filteredMinistries.length > 1) && <section aria-label="Ministerios de la iglesia" className="-mt-6 min-h-12">{isLoading ? <div className="h-12" aria-hidden="true" /> : <Marquee label="Ministerios publicados" className="[--duration:38s]" pauseOnHover>{filteredMinistries.map((min) => <span key={min.id} className="rounded-full border border-indigo-200/70 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">{min.name}</span>)}</Marquee>}</section>}
 
         {/* CONTROLES / TOOLBAR */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-6 py-4 rounded-2xl border border-white/60 dark:border-white/10 shadow-sm">

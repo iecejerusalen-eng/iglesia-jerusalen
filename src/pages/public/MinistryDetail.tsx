@@ -182,7 +182,7 @@ const MinistryDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-20 text-center">
+      <div className="min-h-[100svh] max-w-7xl mx-auto px-4 md:px-8 py-20 text-center">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
         <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm font-medium">Cargando detalles del ministerio...</p>
       </div>
@@ -242,7 +242,7 @@ const MinistryDetail = () => {
         {/* Imagen de Fondo o Degradado */}
         {ministry.image_url ? (
           <>
-            <img loading="lazy" 
+            <img loading="eager" fetchPriority="high" decoding="async"
               src={ministry.image_url} 
               alt={ministry.name} 
               className="absolute inset-0 w-full h-full object-cover"
@@ -402,7 +402,7 @@ const MinistryDetail = () => {
                   {/* Photo or Initials */}
                   <div className="w-14 h-14 rounded-full overflow-hidden border border-white dark:border-slate-800 shadow-sm bg-primary/10 text-primary dark:text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
                     {photoUrl ? (
-                      <img loading="lazy" src={photoUrl} alt={name || 'Miembro del ministerio'} className="w-full h-full object-cover" />
+                      <img loading="eager" fetchPriority="high" decoding="async"src={photoUrl} alt={name || 'Miembro del ministerio'} className="w-full h-full object-cover" />
                     ) : (
                       <span>{name?.[0] || 'U'}</span>
                     )}
@@ -462,7 +462,7 @@ const MinistryDetail = () => {
                   {/* Foto o Iniciales */}
                   <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white dark:border-slate-800 shadow-sm bg-primary/10 text-primary dark:text-white flex items-center justify-center font-bold text-xl mb-3 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
                     {member.photo_url ? (
-                      <img loading="lazy" src={member.photo_url} alt={`${member.first_name} ${member.last_name}`} className="w-full h-full object-cover" />
+                      <img loading="eager" fetchPriority="high" decoding="async"src={member.photo_url} alt={`${member.first_name} ${member.last_name}`} className="w-full h-full object-cover" />
                     ) : (
                       <span>{member.first_name?.[0] || ''}{member.last_name?.[0] || ''}</span>
                     )}

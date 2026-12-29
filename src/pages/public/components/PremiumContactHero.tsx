@@ -6,9 +6,11 @@ import pastorsImage from '../../../assets/Jerusalén/Pastores.jpg';
 interface PremiumContactHeroProps {
   phoneLink: string;
   facadeImage: string;
+  facadeSmall: string;
+  facadeMedium: string;
 }
 
-export default function PremiumContactHero({ phoneLink, facadeImage }: PremiumContactHeroProps) {
+export default function PremiumContactHero({ phoneLink, facadeImage, facadeSmall, facadeMedium }: PremiumContactHeroProps) {
   const [imageSrc, setImageSrc] = useState(facadeImage);
   const visualRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -150,7 +152,7 @@ export default function PremiumContactHero({ phoneLink, facadeImage }: PremiumCo
           <div className="absolute -inset-6 rounded-[3rem] border border-blue-500/10 bg-white/20 blur-sm dark:border-blue-300/10 dark:bg-blue-400/5" aria-hidden="true" />
           <div className="relative [transform:rotateX(var(--contact-rotate-x))_rotateY(var(--contact-rotate-y))] transition-transform duration-500 ease-out [transform-style:preserve-3d]">
             <div className="relative aspect-[4/4.7] overflow-hidden rounded-[2rem] border border-white/80 bg-slate-950 shadow-[0_30px_75px_rgba(15,23,42,0.3)] dark:border-white/15 dark:shadow-[0_30px_80px_rgba(0,0,0,0.5)] sm:aspect-[4/4.2]">
-              <img src={imageSrc} alt="Fachada de la Iglesia Jerusalén en Milagro" loading="eager" fetchPriority="high" decoding="async" onError={() => setImageSrc(pastorsImage)} className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-1000 hover:scale-105" />
+              <img src={imageSrc} srcSet={imageSrc === facadeImage ? `${facadeSmall} 480w, ${facadeMedium} 800w, ${facadeImage} 1448w` : undefined} sizes="100vw" alt="Fachada de la Iglesia Jerusalén en Milagro" loading="eager" fetchPriority="high" decoding="async" onError={() => setImageSrc(pastorsImage)} className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-1000 hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/5" aria-hidden="true" />
               <div className="contact-hero-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
 

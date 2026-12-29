@@ -1,3 +1,7 @@
+## 27-dic-2026 — Contacto, cumpleaños y ministerios
+
+Se ajustaron el contraste y los espacios de carga. El mapa se carga al acercarse y la portada de contacto usa imágenes adaptables. Compilación y lint aprobados.
+
 ## 27-dic-2026 — Catálogo público ARD
 
 El catálogo declara la versión 1.0 y el tipo de guía de navegación según la especificación ARD.

@@ -1,3 +1,8 @@
+## [1.14.111] - 2026-12-27
+
+### Mejorado
+- Mejoramos el contraste de cumpleaños, la carga de ministerios y la carga diferida del mapa de contacto.
+
 ## [1.14.110] - 2026-12-27
 
 ### Mejorado

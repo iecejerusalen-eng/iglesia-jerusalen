@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,18 +17,21 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import { AnimeFadeUp, AnimeStaggerGrid } from '../../components/animations/AnimeWrappers';
-import { ChurchRouteMap, JERUSALEN_CHURCH_COORDS } from '../../components/map/ChurchRouteMap';
-import { GoogleChurchMap } from '../../components/map/GoogleChurchMap';
 import { CHURCH_LOCATION } from '../../components/map/churchLocation';
 import churchFacadePhoto from '../../assets/Jerusalén/Fachada Iglesia Jerusalén v03.webp';
+import churchFacadeSmall from '../../assets/Jerusalén/Fachada Iglesia Jerusalén v03-480.webp';
+import churchFacadeMedium from '../../assets/Jerusalén/Fachada Iglesia Jerusalén v03-800.webp';
 import PremiumContactHero from './components/PremiumContactHero';
 import { fireConfetti } from '../../components/ui/magicui/confetti';
+
+const ChurchRouteMap = lazy(() => import('../../components/map/ChurchRouteMap').then(module => ({ default: module.ChurchRouteMap })));
+const GoogleChurchMap = lazy(() => import('../../components/map/GoogleChurchMap').then(module => ({ default: module.GoogleChurchMap })));
 
 const CHURCH_ADDRESS = 'Baquerizo Moreno entre Av. Colón y Tulcán, Milagro, Guayas, Ecuador';
 const CHURCH_PHONE = '+593 98 526 3122';
 const CHURCH_PHONE_LINK = '+593985263122';
 const CHURCH_EMAIL = 'iece_jerusalen@hotmail.com';
-const CHURCH_DESTINATION = { ...JERUSALEN_CHURCH_COORDS, address: CHURCH_ADDRESS };
+const CHURCH_DESTINATION = { ...CHURCH_LOCATION.coords, name: 'Iglesia Jerusalén Central (Milagro)', address: CHURCH_ADDRESS };
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Escribe tu nombre completo').max(80, 'El nombre es demasiado largo'),
@@ -54,6 +57,18 @@ const Contact = () => {
   const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [mapMode, setMapMode] = useState<'google' | 'route'>('google');
+  const [mapVisible, setMapVisible] = useState(() => !('IntersectionObserver' in window));
+  const mapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = mapRef.current;
+    if (!element) return;
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setMapVisible(true); observer.disconnect(); }
+    }, { rootMargin: '250px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
@@ -108,7 +123,7 @@ const Contact = () => {
     <div className="bg-slate-50/60 py-6 transition-colors dark:bg-slate-950 md:py-10 font-sans">
       <div className="mx-auto max-w-7xl space-y-8 px-4 md:space-y-12 md:px-8">
         
-        <PremiumContactHero phoneLink={CHURCH_PHONE_LINK} facadeImage={churchFacadePhoto} />
+        <PremiumContactHero phoneLink={CHURCH_PHONE_LINK} facadeImage={churchFacadePhoto} facadeSmall={churchFacadeSmall} facadeMedium={churchFacadeMedium} />
 
         {/* Contact Information & Direct Channels */}
         <section id="contact_info" className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
@@ -245,11 +260,15 @@ const Contact = () => {
             </div>
 
             {/* Map Display View */}
-            {mapMode === 'google' ? (
-              <GoogleChurchMap height="520px" />
-            ) : (
-              <ChurchRouteMap destination={CHURCH_DESTINATION} height="520px" title="Navegador de Ruta a Iglesia Jerusalén" />
-            )}
+            <div ref={mapRef} className="min-h-[520px]">
+              {mapVisible ? (
+                <Suspense fallback={<p role="status" className="p-6 text-center">Cargando mapa…</p>}>
+                  {mapMode === 'google' ? <GoogleChurchMap height="520px" /> : (
+                    <ChurchRouteMap destination={CHURCH_DESTINATION} height="520px" title="Navegador de Ruta a Iglesia Jerusalén" />
+                  )}
+                </Suspense>
+              ) : <p className="p-6 text-center">El mapa se cargará al acercarte a esta sección.</p>}
+            </div>
           </AnimeFadeUp>
         </div>
 
