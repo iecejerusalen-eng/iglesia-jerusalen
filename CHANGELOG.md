@@ -1,3 +1,8 @@
+## [1.14.116] - 2026-12-29
+
+### Mejorado
+- La sección *"Nuestra Comunidad en Imágenes"* (`CommunityGallery`) ahora usa las portadas reales verificadas de Cloudinary CDN y todas las fotografías 2026 de cada departamento/ministerio, reemplazando las imágenes antiguas de stock en los álbumes de Caballeros, Cuerpo de Apoyo, Damas, Escuela Dominical y Misiones.
+
 ## [1.14.115] - 2026-12-29
 
 ### Mejorado

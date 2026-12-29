@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../../config/supabase';
+import {
+  getPhotosForMinistry,
+  resolveMinistryCoverPhoto,
+} from '../../../data/churchPhotos2026';
 
 export type Photo = { id: string; url: string; caption?: string; alt?: string; hidden?: boolean };
 export type Album = {
@@ -128,9 +132,20 @@ export function useGallerySources() {
     },
   });
   const sources: Album[] = (departments.data || []).map((m) => {
-    const items: Photo[] = (photos.data || [])
-      .filter((p) => p.ministry_id === m.id)
-      .map((p) => ({ id: p.id, url: p.image_url, alt: p.alt_text, caption: p.caption }));
+    const items: Photo[] = [];
+    const verifiedCover = resolveMinistryCoverPhoto(m.name, m.slug);
+    if (verifiedCover) {
+      items.push({ id: `verified-cover-${m.slug}`, url: verifiedCover, alt: m.name });
+    }
+    const direct2026 = getPhotosForMinistry(m.name || m.slug);
+    const photos2026 =
+      direct2026.length > 0 ? direct2026 : m.slug ? getPhotosForMinistry(m.slug) : [];
+    for (const p of photos2026) {
+      items.push({ id: p.id, url: p.url, alt: p.alt, caption: p.caption });
+    }
+    for (const p of (photos.data || []).filter((row) => row.ministry_id === m.id)) {
+      items.push({ id: p.id, url: p.image_url, alt: p.alt_text, caption: p.caption });
+    }
     if (m.slug === 'dep-cadetes')
       for (let i = 1; i <= 7; i++)
         items.push({
@@ -138,7 +153,9 @@ export function useGallerySources() {
           url: '/images/cadetes/graduacion-2025-03/graduacion-0' + i + '.jpg',
           caption: 'Graduación de Cadetes · Marzo 2025',
         });
-    if (m.image_url) items.push({ id: 'cover', url: m.image_url, alt: m.name });
+    if (items.length === 0 && m.image_url) {
+      items.push({ id: 'cover', url: m.image_url, alt: m.name });
+    }
     return {
       id: 'ministry-' + m.id,
       name: m.name,
