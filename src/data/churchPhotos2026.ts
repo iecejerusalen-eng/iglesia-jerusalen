@@ -3757,6 +3757,17 @@ export function getPrimaryPhotoForMinistry(nameOrSlug: string | null | undefined
   return matches.find((photo) => photo.width >= photo.height) ?? matches[0];
 }
 
+export function resolveMinistryCoverPhoto(
+  name: string | null | undefined,
+  slug: string | null | undefined,
+  dbImageUrl?: string | null | undefined
+): string | undefined {
+  const realPhoto =
+    getPrimaryPhotoForMinistry(name || slug) ??
+    (slug ? getPrimaryPhotoForMinistry(slug) : null);
+  return realPhoto?.url ?? dbImageUrl ?? undefined;
+}
+
 const EVENT_FALLBACK_RULES: Array<{ terms: string[]; slug: string }> = [
   { terms: ['aniversario 65', '65 aniversario', '65.o', 'aniversario de la iglesia'], slug: 'aniversario' },
   { terms: ['caballero', 'varon', 'hombre'], slug: 'aniversario-caballeros' },

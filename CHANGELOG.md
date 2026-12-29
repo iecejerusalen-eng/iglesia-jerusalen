@@ -1,3 +1,10 @@
+## [1.14.113] - 2026-12-28
+
+### Mejorado
+- Rediseño editorial *anti-vibecode* (`unslop-anything`) de `/ministerios`: se eliminaron blobs difuminados, el icono girado, la píldora naranja repetida y el fallo de franja blanca provocado por `MagicCard` en modo oscuro.
+- Hero editorial con mosaico de 3 fotografías reales 2026 de la iglesia, filtros por tipo (*Todos*, *Departamentos*, *Ministerios*), buscador con `<label>` accesible y títulos completos sin recortes (`line-clamp-1` eliminado).
+- Nuevo helper `resolveMinistryCoverPhoto` que prioriza las fotografías reales 2026 de Cloudinary CDN por encima de URLs antiguas de stock en `/ministerios` y `/ministerios/:slug`.
+
 ## [1.14.112] - 2026-12-28
 
 ### Añadido

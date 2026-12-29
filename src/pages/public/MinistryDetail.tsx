@@ -192,13 +192,13 @@ const MinistryDetail = () => {
 
   const coverImageUrl = useMemo(() => {
     if (!ministry) return undefined;
-    if (ministry.image_url && coverErrorStage === 'none') {
-      return ministry.image_url;
+    if (coverErrorStage === 'fallback') return undefined;
+    if (coverErrorStage === 'db') {
+      return primaryPhoto2026?.url && primaryPhoto2026.url !== ministry.image_url
+        ? ministry.image_url ?? undefined
+        : undefined;
     }
-    if (coverErrorStage !== 'fallback') {
-      return primaryPhoto2026?.url;
-    }
-    return undefined;
+    return primaryPhoto2026?.url ?? ministry.image_url ?? undefined;
   }, [ministry, coverErrorStage, primaryPhoto2026]);
 
   const mergedGalleryPhotos = useMemo(() => {
@@ -295,11 +295,9 @@ const MinistryDetail = () => {
               src={coverImageUrl} 
               alt={ministry.name}
               onError={() => {
-                setCoverErrorStage((prev) =>
-                  ministry.image_url && prev === 'none' ? 'db' : 'fallback'
-                );
+                setCoverErrorStage((prev) => (prev === 'none' ? 'db' : 'fallback'));
               }}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover object-[50%_25%]"
             />
             {/* Capa oscura para contraste */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
