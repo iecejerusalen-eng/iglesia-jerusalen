@@ -1,3 +1,9 @@
+## [1.14.118] - 2026-12-29
+
+### Corregido
+- Se corrigió la causa raíz que dejaba atascada la animación de acercamiento al mapa 3D de Milagro (*"Acercándonos a Milagro…"*) en la sección *"Apoya la Obra de Dios"* del inicio: al cargarse `maplibre-gl.css` dinámicamente, `.maplibregl-map { position: relative }` sobrescribía `.milagro-street { position: absolute; inset: 0 }` y colapsaba el contenedor a `0×0`. Se elevó la especificidad a `.milagro > .milagro-street` con `width: 100%; height: 100%`, restaurando el zoom fluido y la carga de tiles vectoriales `.pbf`.
+- Se verificó en producción `/misiones`: el globo 3D interactivo (*"Nuestra iglesia"* y *"Países para orar"*) funciona sin errores de JavaScript ni WebGL.
+
 ## [1.14.117] - 2026-12-29
 
 ### Mejorado
