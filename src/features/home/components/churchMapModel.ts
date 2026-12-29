@@ -50,10 +50,10 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
   const anchor = MercatorCoordinate.fromLngLat(CHURCH_LOCATION.coords, 0);
   const meter = anchor.meterInMercatorCoordinateUnits();
   const world = new THREE.Matrix4()
-    .makeTranslation(anchor.x + 3 * meter, anchor.y - 2 * meter, anchor.z)
+    .makeTranslation(anchor.x + 9 * meter, anchor.y - 4 * meter, anchor.z)
     .scale(new THREE.Vector3(meter, -meter, meter))
     .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
-    .multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2));
+    .multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2 - (22 * Math.PI) / 180));
 
   let renderer: THREE.WebGLRenderer | undefined;
   let rendered = false;

@@ -1,3 +1,8 @@
+## [1.14.121] - 2026-12-29
+
+### Mejorado
+- Se alineó con precisión la rotación (`-90° - 22°`) y el desplazamiento (`+9 m` este, `-4 m` norte) del edificio 3D en el mapa de Milagro (`churchMapModel.ts`) para que la fachada principal quede paralela a **Julio Andrade** y toda la planta se ubique dentro de la esquina con **Avenida Cristóbal Colón**.
+
 ## [1.14.120] - 2026-12-29
 
 ### Mejorado
