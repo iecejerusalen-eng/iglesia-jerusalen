@@ -1,3 +1,9 @@
+## [1.14.117] - 2026-12-29
+
+### Mejorado
+- Se reforzó el mapa 3D de Milagro en la sección de donaciones del inicio: mayor margen de carga (18 s), reactivación explícita del renderizado/tamaño al completar la carga, `z-index` superior en sus controles y botón *"Reintentar acercamiento"* en caso de fallo de red.
+- Se eliminó la etiqueta `"Ilustración conceptual generada con IA"` en `ApologeticsHub.tsx` cumpliendo la regla global de presentación limpia de imágenes.
+
 ## [1.14.116] - 2026-12-29
 
 ### Mejorado

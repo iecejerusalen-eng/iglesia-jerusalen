@@ -183,7 +183,7 @@ export function mountMap(
     map.setStyle(current, { diff: false });
   });
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  const timeout = window.setTimeout(fail, 9000);
+  const timeout = window.setTimeout(fail, 18000);
   signal.addEventListener(
     'abort',
     () => {
@@ -210,6 +210,9 @@ export function mountMap(
       return;
     }
     clearTimeout(timeout);
+    suspended = false;
+    map.resize();
+    map.setPadding(offset());
     import('./churchMapModel')
       .then(({ installChurch }) => {
         if (!signal.aborted) return installChurch(map, dot, signal);

@@ -33,6 +33,7 @@ export function Milagro() {
   const [mapState, setMapState] = useState<'idle' | 'loading' | 'ready' | 'failed' | 'returning'>(
     'idle',
   );
+  const [retryCount, setRetryCount] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pin = useRef<HTMLButtonElement>(null);
   const locate = useRef<HTMLButtonElement>(null);
@@ -89,10 +90,9 @@ export function Milagro() {
   }, [visible, ready, zoom, paused, mapState]);
   useEffect(() => {
     if (focused) {
-      setPlaceOpen(true);
       close.current?.focus({ preventScroll: true });
     }
-  }, [focused]);
+  }, [focused, retryCount]);
   useEffect(() => {
     if (!focused) return;
     const controller = new AbortController();
@@ -112,7 +112,7 @@ export function Milagro() {
       move.current = undefined;
       controller.abort();
     };
-  }, [focused]);
+  }, [focused, retryCount]);
   useEffect(() => {
     if (mapState !== 'returning') return;
     const timer = window.setTimeout(() => {
@@ -165,7 +165,10 @@ export function Milagro() {
           disabled={focused}
           className="milagro__pin"
           aria-label="Acercar a Iglesia Jerusalén en Milagro"
-          onClick={() => setMapState('loading')}
+          onClick={() => {
+            setPlaceOpen(true);
+            setMapState('loading');
+          }}
         >
           <MapPin size={24} />
         </button>
@@ -192,7 +195,7 @@ export function Milagro() {
         </div>
       )}
       <div className="milagro__tools" hidden={focused}>
-        <button type="button" ref={locate} onClick={() => setMapState('loading')}>
+        <button type="button" ref={locate} onClick={() => { setPlaceOpen(true); setMapState('loading'); }}>
           <MapPin size={17} /> Milagro, Ecuador
         </button>
         {ready && (
@@ -224,9 +227,21 @@ export function Milagro() {
             {mapState === 'loading'
               ? 'Acercándonos a Milagro…'
               : mapState === 'failed'
-                ? 'Mapa no disponible. Abre la ruta en Google Maps.'
+                ? 'Mapa no disponible en este momento.'
                 : ''}
           </span>
+          {mapState === 'failed' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMapState('loading');
+                setRetryCount((count) => count + 1);
+              }}
+              style={{ float: 'none', margin: '0.5rem 0 0', padding: '0 0.9rem' }}
+            >
+              Reintentar acercamiento
+            </button>
+          )}
           <p>{church.address}</p>
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${church.coords.lat},${church.coords.lng}`}

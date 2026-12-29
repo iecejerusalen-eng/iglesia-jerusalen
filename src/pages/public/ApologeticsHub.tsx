@@ -48,7 +48,7 @@ export default function ApologeticsHub() {
             <source media="(max-width: 640px)" srcSet="/images/apologetics/estudio-editorial-v01-768.webp" />
             <img src={APOLOGETICS_IMAGES.hero} alt="Libro abierto y lupa sobre manuscritos; ilustración conceptual de estudio bíblico." width="1536" height="1024" fetchPriority="high" />
           </picture></div>
-          <figcaption><span>La fe también se estudia.</span><span>Ilustración conceptual generada con IA</span></figcaption>
+          <figcaption><span>La fe también se estudia.</span></figcaption>
         </figure>
         </div>
       </section>
