@@ -103,8 +103,8 @@ export function mountMap(
   const home = () => ({
     center,
     zoom: container.clientWidth < 520 ? 18.15 : 18.9,
-    pitch: 62,
-    bearing: -22,
+    pitch: 60,
+    bearing: 58,
   });
   // Reserve right-drag for MapLibre instead of opening the site-wide menu.
   container.addEventListener('contextmenu', (event) => {

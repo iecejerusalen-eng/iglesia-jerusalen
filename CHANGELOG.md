@@ -1,3 +1,9 @@
+## [1.14.120] - 2026-12-29
+
+### Mejorado
+- Se ajustó la cámara de llegada del mapa 3D de Milagro (`bearing: 58, pitch: 60`) para encuadrar de frente en 3/4 la fachada principal (*Iglesia Jerusalén*) y la esquina de Julio Andrade con Avenida Cristóbal Colón.
+- Se refinó el posicionamiento del modelo 3D (`+3 m` este, `-2 m` norte) para que quede completamente dentro de la manzana sin tocar los ejes de las calles.
+
 ## [1.14.119] - 2026-12-29
 
 ### Corregido
