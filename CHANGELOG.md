@@ -1,3 +1,8 @@
+## [1.14.115] - 2026-12-29
+
+### Mejorado
+- Se eliminó la etiqueta `"Fotografía real · 2026"` sobre las imágenes de *El Viaje de la Fe* para mantener una presentación limpia y editorial.
+
 ## [1.14.114] - 2026-12-28
 
 ### Mejorado

@@ -90,7 +90,6 @@ export default function ChurchJourneySection() {
               sizes="(max-width: 760px) 100vw, (max-width: 1440px) 90vw, 1240px" alt={step.alt} loading="lazy" decoding="async"
               style={{ objectPosition: '50% 25%' }}
               onError={e=>{e.currentTarget.hidden=true;}} />
-            <small>Fotografía real · 2026</small>
           </div>
         </div>
         <div className="voyage-story">
