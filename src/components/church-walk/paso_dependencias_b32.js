@@ -1,43 +1,87 @@
-// Apertura visual de inspección para las hojas y paneles de las oficinas.
-export function createPasoDependencia(root, names) {
+import { cutFrame } from './reparaciones_accesos_b32.js';
+import { Box3, Matrix4, Vector3 } from 'three';
+
+// La madera frontal agrupa ambas hojas en una malla con dos conjuntos de caras.
+function splitWood(mesh) {
+  const original = mesh.geometry;
+  const other = mesh.clone(false);
+  const bounds = new Box3().setFromObject(mesh).expandByScalar(.1);
+  const halves = [0,1].map(i => {
+    const cut = bounds.clone();
+    if (i) cut.max.x = 10;
+    else cut.min.x = 10;
+    return cutFrame(original,mesh.matrixWorld,cut).geometry;
+  });
+  mesh.parent.add(other);
+  [mesh,other].forEach((part,i) => {
+    part.geometry = halves[i];
+    const box = new Box3(), point = new Vector3();
+    for (const idx of part.geometry.index.array)
+      box.expandByPoint(point.fromBufferAttribute(part.geometry.attributes.position,idx));
+    part.geometry.boundingBox = box;
+  });
+  return { other, restore() {
+    other.removeFromParent();
+    other.geometry.dispose();
+    mesh.geometry.dispose();
+    mesh.geometry = original;
+  }};
+}
+
+export function createPasoDependencia(root, names, mode = 'hinge') {
   const normalize = s => (s || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
   const wanted = names.map(normalize), matches = wanted.map(() => []);
-  root.traverse(o => { const i = wanted.indexOf(normalize(o.name)); if (i >= 0) matches[i].push(o); });
-  if (matches.some(a => a.length !== 1)) return { available: false };
-  const owned = new Set(), materials = [];
-  for (const part of matches.flat()) part.traverse(o => {
-    if (owned.has(o)) return;
-    owned.add(o);
-    if (!o.isMesh) return;
-    const original = o.material;
-    const clone = m => { const c = m.clone(); c.transparent = true; return c; };
-    const copies = Array.isArray(original) ? original.map(clone) : clone(original);
-    o.material = copies;
-    const originals = Array.isArray(original) ? original : [original];
-    materials.push({ object: o, original, copies, visible: o.visible,
-      opacity: originals.map(m => m.opacity), depthWrite: originals.map(m => m.depthWrite) });
+  root.traverse(o => {
+    const i = wanted.indexOf(normalize(o.name));
+    if (i >= 0) matches[i].push(o);
   });
+  if (!names.length || matches.some(a => a.length !== 1)) return { available: false };
+  const parts = matches.flat();
+  root.updateWorldMatrix(true,true);
+  const bounds = new Box3();
+  const owned = new Set();
+  const wood = parts.find(o => /^ID1542/.test(o.name));
+  const split = wood && splitWood(wood);
+  if (split) parts.push(split.other);
+  const items = parts.map(object => {
+    object.traverse(child => owned.add(child));
+    const box = new Box3().setFromObject(object);
+    bounds.union(box);
+    return { object, center: box.getCenter(new Vector3()), initial: object.matrix.clone(),
+      world: object.matrixWorld.clone(), inverse: object.parent.matrixWorld.clone().invert() };
+  });
+  const axis = bounds.max.x - bounds.min.x > bounds.max.z - bounds.min.z ? 'x' : 'z';
+  const pivot = bounds.getCenter(new Vector3());
+  pivot[axis] = bounds.min[axis];
+  const toOrigin = new Matrix4().makeTranslation(-pivot.x,-pivot.y,-pivot.z);
+  const back = new Matrix4().makeTranslation(pivot.x,pivot.y,pivot.z);
+  const motion = new Matrix4(), local = new Matrix4();
   let progress = 0, target = 0;
-  function setOpen(open) { target = open ? 1 : 0; }
   function update(dt) {
-    const delta = Math.max(0, Math.min(dt, .1)) / .55;
-    progress = target > progress ? Math.min(target, progress + delta) : Math.max(target, progress - delta);
-    const opacity = 1 - progress * progress * (3 - 2 * progress);
-    for (const item of materials) {
-      item.object.visible = item.visible && progress < 1;
-      (Array.isArray(item.copies) ? item.copies : [item.copies]).forEach((m, i) => {
-        m.opacity = item.opacity[i] * opacity;
-        m.depthWrite = progress === 0 && item.depthWrite[i];
-      });
+    if (progress === target) return;
+    const delta = Math.max(0,Math.min(dt,.1)) / .68;
+    progress = target ? Math.min(1,progress+delta) : Math.max(0,progress-delta);
+    const t = progress * progress * (3 - 2 * progress);
+    for (const { object, center, initial, world, inverse } of items) {
+      if (mode === 'front') {
+        motion.makeTranslation((center.x < 10 ? -1 : 1)*1.31*t,0,0);
+      } else if (mode === 'gate') {
+        motion.makeTranslation(-(bounds.max.x-bounds.min.x+.04)*t,0,0);
+      } else {
+        const direction = axis === 'x' || center.x < 10 ? 1 : -1;
+        motion.makeRotationY(direction*t*Math.PI/2).premultiply(back).multiply(toOrigin);
+      }
+      local.copy(inverse).multiply(motion).multiply(world);
+      (progress ? local : initial).decompose(object.position,object.quaternion,object.scale);
+      object.updateMatrixWorld(true);
     }
   }
-  function dispose() {
-    for (const item of materials) {
-      item.object.visible = item.visible; item.object.material = item.original;
-      for (const m of Array.isArray(item.copies) ? item.copies : [item.copies]) m.dispose();
-    }
-  }
-  return { available: true, owns: o => owned.has(o), setOpen, update, dispose,
-    toggle: () => setOpen(target === 0), get open() { return target === 1; },
-    get passable() { return progress === 1; }, get settled() { return progress === target; } };
+  return { available:true, owns: o => owned.has(o), update,
+    setOpen(open) { target = Number(open); },
+    toggle() { target = 1-target; },
+    dispose() { target = 0; while (progress > 0) update(.1); split?.restore(); },
+    get open() { return target === 1; },
+    get passable() { return progress === 1; },
+    get settled() { return progress === target; }
+  };
 }

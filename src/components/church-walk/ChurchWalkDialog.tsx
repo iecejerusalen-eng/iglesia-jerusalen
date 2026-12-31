@@ -40,12 +40,12 @@ function WalkViewer() {
       <section id="walk-panel" hidden aria-label="Controles de caminata">
         <div className="church-walk-buttons">
           <strong id="walk-status" role="status">Caminata</strong>
-          <button id="walk-door" hidden>Habilitar paso virtual</button>
+          <button id="walk-door" hidden>Abrir puerta</button>
           <button id="walk-crouch" aria-pressed="false">Agacharse</button>
           <button id="walk-reset">Reiniciar</button>
           <button id="walk-exit">Salir de caminata</button>
         </div>
-        <p className="church-walk-desktop-help">WASD o flechas para caminar · arrastra o usa IJKL para mirar · C para agacharte · E para el paso virtual · Shift para acelerar.</p>
+        <p className="church-walk-desktop-help">WASD o flechas para caminar · arrastra o usa IJKL para mirar · C para agacharte · E para abrir o cerrar puertas · Shift para acelerar.</p>
         <p className="church-walk-touch-help">Usa el círculo para avanzar y arrastra la escena para mirar.</p>
         <details id="walk-locations">
           <summary>Zonas y guías</summary>
@@ -108,7 +108,7 @@ export default function ChurchWalkDialog({ open, onOpenChange }: ChurchWalkDialo
       </header>
       {open && <WalkViewer />}
       <footer className="church-walk-notice">
-        Modelo de inspección B32. Los pasos virtuales y peldaños turquesa son ayudas de navegación. Para subir a las oficinas, cruza el patio, abre la reja derecha y agáchate bajo el descanso. El recorrido no certifica la geometría construida ni su accesibilidad.
+        Para llegar a las aulas, abre la puerta del patio y la reja derecha. Sigue la guía hasta las oficinas y elige «Oficinas a aulas B3». Las escaleras son una reconstrucción virtual y los peldaños turquesa son ayudas de navegación.
       </footer>
     </dialog>, document.body
   );

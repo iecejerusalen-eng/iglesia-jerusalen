@@ -23,15 +23,15 @@ const ZONES = [
 ];
 // Ruta física ensayada desde la nave. Los puntos son referencias, nunca teletransportes.
 const GUIDES = {
-  lateral: { label: 'Oficinas por el patio', startY: .03, startName: 'nave', crouch:true, points:rutaOficinas },
-  balcony: { label: 'Balcón derecho', startY: .03, startName: 'nave principal', crouch: true, points: [[10,-7.8],[14.25,-4.43],[16.97,-4.425],[17.98,-4.425],[17.98,-7.35,3.35]] },
+  lateral: { label: 'Oficinas por el patio', startY: .03, startName: 'nave',  points:rutaOficinas },
+  balcony: { label: 'Balcón derecho', startY: .03, startName: 'nave principal',  points: [[10,-7.8],[14.25,-4.43],[16.97,-4.425],[17.98,-4.425],[17.98,-7.35,3.35]] },
   b3: { label: 'Aulas B3', startY: 6.51, startName: 'oficinas B3', points: [[16.3,-28.9,6.51],[17.54,-28.85,6.51],[17.54,-25.4,8.86],
     [18.91,-25.4,8.86],[18.91,-28.85,11.21],[17.54,-28.85,11.21],
     [17.54,-25.4,13.56],[18.91,-25.4,13.56],[18.91,-28.85,15.91]] },
-  parv: { label: 'Salón infantil', startY: 3.35, startName: 'balcón', crouch: true,
+  parv: { label: 'Salón infantil', startY: 3.35, startName: 'balcón',
     points: [[12,-4.3,3.348],[13,-4.3,3.66],[17.7,-4.3,8.22],[17.65,-5.25,8.22],
-      [17.4,-6.25,8.22],[10.9,-6,8.22],[9.75,-7,8.22]] },
-  terrace: { label: 'Terraza', startY: 8.22, startName: 'salón infantil', crouch: true,
+      [17.4,-7.25,8.22],[13.3,-7.25,8.22],[13.3,-6,8.22],[10.9,-6,8.22],[9.75,-7,8.22]] },
+  terrace: { label: 'Terraza', startY: 8.22, startName: 'salón infantil',
     points: [[10,-7,8.224],[8.65,-6,8.22],[3.9,-5,8.22],[3.9,-4.25,8.22],[2.325,-4.12,8.4],
       [2.325,-4.7,8.76],[2.325,-9.95,13.18]] }
 };
@@ -89,8 +89,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
   function ensureController() {
     if (!controller) controller = createWalkController({
       sceneRoot, camera, domElement: canvas, eventTarget: uiRoot, spawn: ENTRY,
-      collisionOptions: { include: mesh => (!assist.owns(mesh) || assistActive) &&
-        doors.every(d => !d.open || !d.model.available || !d.model.owns(mesh)) },
+      collisionOptions: { include: mesh => (!assist.owns(mesh) || assistActive) },
       onStateChange: state => {
         if (active && state && !state.grounded) status.textContent = 'Caminando · ajustando apoyo';
       }
@@ -112,11 +111,15 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
       return;
     }
     d.model.toggle();
-    doorButton.textContent = d.model.open ? `Cerrar paso virtual a ${d.label}` : `Habilitar paso virtual a ${d.label}`;
+    doorButton.textContent = d.model.open ? `Cerrar puerta de ${d.label}` : `Abrir puerta de ${d.label}`;
   }
   function updateDoor(dt) {
     for (const d of doors) {
       if (!d.model.available) continue;
+      if (d.open && !d.model.open && d.occupied(...controller.getState().position)) {
+        d.model.setOpen(true);
+        status.textContent = 'Despeja el paso para cerrar la puerta';
+      }
       d.model.update(dt);
       if (d.model.settled && d.open !== d.model.open) {
         d.open = d.model.open;
@@ -125,7 +128,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     }
     selectedDoor = nearDoor();
     doorButton.hidden = !selectedDoor;
-    if (selectedDoor) doorButton.textContent = selectedDoor.model.open ? `Cerrar paso virtual a ${selectedDoor.label}` : `Habilitar paso virtual a ${selectedDoor.label}`;
+    if (selectedDoor) doorButton.textContent = selectedDoor.model.open ? `Cerrar puerta de ${selectedDoor.label}` : `Abrir puerta de ${selectedDoor.label}`;
   }
   function stopGuide() {
     guideIndex = -1;
@@ -148,7 +151,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     const desiredYaw = Math.atan2(-dx, -dz);
     const turn = Math.atan2(Math.sin(desiredYaw - s.yaw), Math.cos(desiredYaw - s.yaw));
     el('walk-guide-arrow').style.transform = `rotate(${-turn}rad)`;
-    const hint = selectedDoor && !selectedDoor.model.open ? ` · habilita el paso a ${selectedDoor.label}` : '';
+    const hint = selectedDoor && !selectedDoor.model.open ? ` · abre la puerta de ${selectedDoor.label}` : '';
     el('walk-guide-text').textContent = `${guide.label} · punto ${guideIndex + 1}/${guide.points.length} · ${Math.hypot(dx,dz).toFixed(1)} m${hint}`;
   }
   function setAssist(on) {
@@ -280,7 +283,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
       status.textContent = `Inicia esta guía desde ${guide.startName}`;
       return;
     }
-    if (guide.crouch) controller.setCrouch(true);
+
     guideIndex = 0; guideTime = 0;
     el('walk-guide-info').hidden = false;
     el('walk-locations').open = false;

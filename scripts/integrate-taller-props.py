@@ -100,12 +100,22 @@ def main():
         (f"{base}/piano-bench.glb", "B27 · B1C · Banco Taller teclado", {"translation": [14.65, 8.445, -6.06], "scale": [0.36, 0.335, 0.35]}),
         ("01 Uso habitual/07 Vegetacion/potted_plant_04/potted_plant_04_1k.gltf", "B27 · B1C · Maceta Taller mesa", {"translation": [7.49, 8.760, -7.40]}),
     ]
-    assert not any("Taller" in n.get("name", "") for n in document["nodes"]), "Use the original base GLB"
+    existing = any("Taller" in n.get("name", "") for n in document["nodes"])
     names = {"B27 · B1C · Teclado cuerpo", "B27 · B1C · Teclado teclas"}
     original_nodes = [n for n in document["nodes"] if n.get("name") in names]
     assert len(original_nodes) == 2
     for node in original_nodes:
-        node.pop("mesh")
+        node.pop("mesh", None)
+    if existing:
+        props = []
+    assert not any("Taller altar" in n.get("name", "") for n in document["nodes"])
+    # The raised platform ends at y=1.00. Leave both side doors and centre clear.
+    props.extend([
+        (f"{base}/digital-piano.glb", "Taller altar · Piano digital", {"translation": [6.5, 1.594, -26.89], "scale": [0.74]*3, "rotation": [0,1,0,0]}),
+        (f"{base}/piano-bench.glb", "Taller altar · Banco de piano", {"translation": [6.5, 1.225, -27.48], "scale": [0.36,0.335,0.35]}),
+        (f"{base}/music-stand.glb", "Taller altar · Atril de partituras", {"translation": [12.45, 1.585, -26.93], "scale": [0.62]*3}),
+        (f"{base}/microphone-stand.glb", "Taller altar · Pie de micrófono", {"translation": [13.53, 1.756, -26.94], "scale": [0.79]*3}),
+    ])
     script = Path(__file__).with_name("prepare-taller-prop.py")
     with tempfile.TemporaryDirectory() as temp:
         for index, (relative, name, placement) in enumerate(props):

@@ -4,7 +4,7 @@ const norm = s => (s || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,
 const EPS = 1e-7;
 
 // Clip triangles only inside the measured rectangular projection of the existing door.
-function cutFrame(source, matrix, bounds) {
+export function cutFrame(source, matrix, bounds) {
   if (Object.keys(source.morphAttributes).length || source.morphTargetsRelative ||
       Object.keys(source.attributes).some(k => {
         const a = source.getAttribute(k);

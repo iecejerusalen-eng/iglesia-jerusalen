@@ -1,3 +1,9 @@
+## [1.14.124] - 2026-12-31
+
+### Mejorado
+- Se ajustaron las escaleras del recorrido para subir y bajar de pie. Las puertas se abren con movimientos de giro o deslizamiento.
+- Se añadieron un piano digital, un banco, un atril y un soporte de micrófono de Taller 3D en el altar.
+
 ## [1.14.123] - 2026-12-31
 
 ### Mejorado

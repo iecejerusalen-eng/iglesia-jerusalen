@@ -34,6 +34,9 @@ function node(i){
  for(const a of n.children||[])o.add(node(a));return o;
 }
 const root=new THREE.Group(); for(const i of doc.scenes[doc.scene||0].nodes)root.add(node(i));root.updateMatrixWorld(true);
+import { reparar } from '../src/components/church-walk/reparaciones.js';
+root.traverse(o=>o.name=THREE.PropertyBinding.sanitizeNodeName(o.name));
+reparar(root);
 const camera=new THREE.PerspectiveCamera();
 const w=createWalkController({sceneRoot:root,camera,});
 function walk(start,points,crouch=false){
@@ -51,7 +54,7 @@ console.log('Loaded',root.children.length,cache.size);
 const results={};
 const test=(name,start,points,crouch=false)=>{const r=walk(start,points,crouch);results[name]=r;console.log(name,JSON.stringify(r));};
 test('front closed',[10,.03,-15],[[10,-5],[9.5,-3.4],[9.5,-2.4]]);
-test('B3 staircase from exterior base',[19.05,.03,-20.3],[[19.05,-25.9,3.74],[19.05,-29,3.74],[17.54,-29,3.74],[17.54,-25.9,5.12],[18.91,-25.9,5.12],[18.91,-28.25,6.5],[17,-28.9,6.50],[16.3,-28.9,6.50]]);
+test('B3 staircase from exterior base',[19.05,.03,-18.5],[[19.05,-25.9,3.12],[19.05,-28.96,3.74],[17.54,-28.96,3.74],[17.54,-25.4,5.12],[18.91,-25.4,5.12],[18.91,-28.9,6.5],[17,-28.9,6.50],[16.3,-28.9,6.50]]);
 test('B3 upper stair',[16.3,6.51,-28.9],[[17.54,-28.85,6.51],[17.54,-25.4,8.86],[18.91,-25.4,8.86],[18.91,-28.85,11.21],[17.54,-28.85,11.21],[17.54,-25.4,13.56],[18.91,-25.4,13.56],[18.91,-28.85,15.91]]);
 for (const name of ['ID1151','ID1542','ID2409','ID1496']) {
  const matches=[];root.traverse(o=>{if(o.isMesh&&o.name.includes(name))matches.push(o)});
@@ -62,7 +65,7 @@ for (const name of ['ID1151','ID1542','ID2409','ID1496']) {
   console.log('mesh',mesh.name,bounds.min.toArray(),bounds.max.toArray(),r.intersectObject(mesh).map(v=>v.point.toArray()));
  }
 }
-test('B3 lower stairs from landing',[19.05,3.75,-28.9],[[17.54,-29,3.74],[17.54,-25.4,5.12],[18.91,-25.4,5.12],[18.91,-28.85,6.5],[17.54,-28.85,6.5],[16.3,-28.9,6.5],[8,-27,6.5]]);
+test('B3 lower stairs from landing',[19.05,3.75,-28.9],[[17.54,-28.96,3.74],[17.54,-25.4,5.12],[18.91,-25.4,5.12],[18.91,-28.85,6.5],[17.54,-28.85,6.5],[16.3,-28.9,6.5],[8,-27,6.5]]);
 const { repairFrontOpeningB32 } = await import('../src/components/church-walk/reparaciones_accesos_b32.js');
 const { createPasoDependencia } = await import('../src/components/church-walk/paso_dependencias_b32.js');
 console.log('front repair',repairFrontOpeningB32(root));root.traverse(o=>{if(o.name.includes('cedro'))console.log('cedro',o.name,o.geometry?.index?.count)});
@@ -72,6 +75,8 @@ const doors=accesos(root);
 for(const {model} of doors){model.setOpen(true);for(let i=0;i<10;i++)model.update(.1)}
 w.refreshCollision();
 const route=[...rutaOficinas,...[[17.54,-28.85,6.51],[17.54,-25.4,8.86],[18.91,-25.4,8.86],[18.91,-28.85,11.21],[17.54,-28.85,11.21],[17.54,-25.4,13.56],[18.91,-25.4,13.56],[18.91,-28.85,15.91]]];
-test('nave33',[10,.03,-15],route,true);
-test('return33',[18.91,15.92,-28.85],[...route].reverse().concat([[10,-15]]),true);
+test('nave33',[10,.03,-15],route,false);
+test('return33',[18.91,15.92,-28.85],[...route].reverse().concat([[10,-15]]),false);
 if (!results.nave33.completed || !results.return33.completed || results['front closed'].completed) process.exitCode=1;
+
+test('B3 descenso completo',[18.91,15.91,-28.85],[[18.91,-25.4,13.56],[17.54,-25.4,13.56],[17.54,-28.85,11.21],[18.91,-28.85,11.21],[18.91,-25.4,8.86],[17.54,-25.4,8.86],[17.54,-28.9,6.5],[18.91,-28.9,6.5],[18.91,-25.4,5.12],[17.54,-25.4,5.12],[17.54,-28.96,3.74],[19.05,-28.96,3.74],[19.05,-23,2.55],[19.05,-18.3,.03]]);
