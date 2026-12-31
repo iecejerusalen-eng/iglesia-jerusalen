@@ -1,5 +1,7 @@
 /** Browser QA for the integrated B32 walkthrough. Run against a local E2E Vite server:
  * node scripts/qa-church-walk.mjs http://127.0.0.1:5187
+ * Run without network mocks: QA_WALK_LIVE=1. Select light or dark with QA_WALK_THEME,
+ * or leave it unset to verify both themes. QA_WALK_REDUCED_MOTION=1 exercises the static welcome entry.
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -7,6 +9,11 @@ import { chromium } from 'playwright';
 import { expect } from '@playwright/test';
 
 const baseURL = process.argv[2] || 'http://127.0.0.1:5187';
+const live = process.env.QA_WALK_LIVE === '1';
+const reducedMotion = process.env.QA_WALK_REDUCED_MOTION === '1' ? 'reduce' : 'no-preference';
+const theme = process.env.QA_WALK_THEME;
+assert(!theme || ['light', 'dark'].includes(theme), 'QA_WALK_THEME must be light or dark');
+const themes = theme ? [theme] : ['light', 'dark'];
 const modelPath = '/models/iglesia-jerusalen-recorrido-b32.glb';
 const timeout = 60_000;
 const expectOptions = { timeout };
@@ -22,31 +29,39 @@ try {
   for (const device of [
     { name: 'desktop', viewport: { width: 1440, height: 900 }, hasTouch: false },
     { name: 'mobile', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
-  ]) {
-    const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.hasTouch, isMobile: !!device.isMobile, serviceWorkers: 'block' });
+  ].flatMap(device => themes.map(colorScheme => ({ ...device, colorScheme })))) {
+    const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.hasTouch, isMobile: !!device.isMobile, serviceWorkers: 'block', colorScheme: device.colorScheme, reducedMotion });
     const page = await context.newPage();
     const errors = [];
     const walkthroughRequests = [];
+    let modelResponse;
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('request', request => { if (new URL(request.url()).pathname === modelPath) walkthroughRequests.push(request.url()); });
-    // Isolate third-party map tiles from this test while retaining real MapLibre lifecycle and source detection.
-    await page.route('https://tiles.openfreemap.org/styles/**', route => route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({ version: 8, sources: { openmaptiles: { type: 'vector', tiles: ['https://tiles.openfreemap.org/qa/{z}/{x}/{y}.pbf'] } }, layers: [{ id: 'background', type: 'background' }] }),
-    }));
-    await page.route('https://tiles.openfreemap.org/qa/**', route => route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) }));
-    await page.route('https://e2e-placeholder.supabase.co/**', route => route.fulfill({contentType: 'application/json', body: '[]'}));
-    await page.routeWebSocket('wss://e2e-placeholder.supabase.co/**', socket => {
-      socket.onMessage(message => {
-        const data = JSON.parse(String(message));
-        const payload = { status: 'ok', response: {} };
-        socket.send(JSON.stringify(Array.isArray(data) ? [data[0], data[1], data[2], 'phx_reply', payload] : { topic: data.topic, event: 'phx_reply', payload, ref: data.ref }));
+    page.on('response', response => { if (new URL(response.url()).pathname === modelPath) modelResponse = response; });
+    if (!live) {
+      // Isolate third-party map tiles from this test while retaining real MapLibre lifecycle and source detection.
+      await page.route('https://tiles.openfreemap.org/styles/**', route => route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({ version: 8, sources: { openmaptiles: { type: 'vector', tiles: ['https://tiles.openfreemap.org/qa/{z}/{x}/{y}.pbf'] } }, layers: [{ id: 'background', type: 'background' }] }),
+      }));
+      await page.route('https://tiles.openfreemap.org/qa/**', route => route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) }));
+      await page.route('https://e2e-placeholder.supabase.co/**', route => route.fulfill({contentType: 'application/json', body: '[]'}));
+      await page.routeWebSocket('wss://e2e-placeholder.supabase.co/**', socket => {
+        socket.onMessage(message => {
+          const data = JSON.parse(String(message));
+          const payload = { status: 'ok', response: {} };
+          socket.send(JSON.stringify(Array.isArray(data) ? [data[0], data[1], data[2], 'phx_reply', payload] : { topic: data.topic, event: 'phx_reply', payload, ref: data.ref }));
+        });
       });
-    });
-    await page.addInitScript(() => localStorage.setItem('jerusalen_welcome_3d_seen_v1', '1'));
+    }
+    await page.addInitScript(colorScheme => {
+      localStorage.setItem('jerusalen_welcome_3d_seen_v1', '1');
+      localStorage.setItem('jerusalen-theme', JSON.stringify({ state: { theme: colorScheme }, version: 0 }));
+    }, device.colorScheme);
     await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout });
     await expect(page.locator('#home_hero')).toBeVisible(expectOptions);
+    await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${device.colorScheme}\\b`), expectOptions);
     assert.equal(walkthroughRequests.length, 0, 'walk model is lazy before any opening');
 
     const welcomeButton = page.getByRole('button', { name: device.hasTouch ? 'Ver la iglesia en 3D' : 'Volver a ver la bienvenida 3D' });
@@ -54,14 +69,16 @@ try {
     const welcome = page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' });
     await expect(welcome).toBeVisible(expectOptions);
     const trigger = welcome.getByRole('button', { name: 'Caminar por la iglesia en 3D' });
+    if (reducedMotion === 'reduce') assert.equal(walkthroughRequests.length, 0, 'static welcome does not download the building');
 
     async function verifyWalk(origin, trigger, closeWithEscape = false) {
       const baselineErrors = errors.length;
-      const responsePromise = page.waitForResponse(response => new URL(response.url()).pathname === modelPath, { timeout });
       await trigger.click({ timeout });
       const dialog = page.getByRole('dialog', { name: 'Recorrido 3D de la iglesia' });
       await expect(dialog).toBeVisible(expectOptions);
-      const response = await responsePromise;
+      await expect(dialog.locator('canvas')).toBeVisible(expectOptions);
+      await expect.poll(() => Boolean(modelResponse), expectOptions).toBe(true);
+      const response = modelResponse;
       assert(response.ok(), `${origin}: B32 model HTTP ${response.status()}`);
       assert.deepEqual(await response.body(), model, `${origin}: served asset differs from sanitized local GLB`);
       const toggle = dialog.getByRole('button', { name: 'Caminar por el edificio' });
@@ -85,9 +102,9 @@ try {
       if (closeWithEscape) await page.keyboard.press('Escape');
       else await dialog.getByRole('button', { name: 'Cerrar recorrido' }).click();
       await expect(dialog).toHaveCount(0, expectOptions);
-      try { await expect(trigger).toBeFocused({ timeout: 3000 }); } catch { failures.push({ device: device.name, origin, error: 'focus was not restored after closing walkthrough' }); }
+      try { await expect(trigger).toBeFocused({ timeout: 3000 }); } catch { failures.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, error: 'focus was not restored after closing walkthrough' }); }
       assert.deepEqual(errors.slice(baselineErrors), [], `${origin}: console/page errors while walkthrough was open`);
-      results.push({ device: device.name, origin, modelBytes: model.length, status: 'passed' });
+      results.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, modelBytes: model.length, status: 'passed' });
       console.log(JSON.stringify(results.at(-1)));
     }
 
@@ -101,6 +118,7 @@ try {
     await expect(map).toHaveAttribute('data-map', 'ready', expectOptions);
     await verifyWalk('map', map.getByRole('button', { name: 'Caminar por la iglesia en 3D' }));
     await expect(map).toHaveAttribute('data-map', 'ready', expectOptions);
+    assert.equal(walkthroughRequests.length, 1, JSON.stringify(walkthroughRequests));
     await context.close();
   }
   console.log(JSON.stringify({ results, failures }, null, 2));

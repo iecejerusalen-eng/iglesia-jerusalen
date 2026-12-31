@@ -73,25 +73,18 @@ test.describe('resiliencia de la bienvenida 3D', () => {
     await expect(page.getByRole('button', { name: 'Volver a ver la bienvenida 3D' })).toBeVisible();
   });
 
-  test('keeps-the-light-model-when-detail-is-offline', async ({ page }) => {
-    let failed = false;
-    await page.route('**/models/jerusalen-b5-near.glb', async route => {
-      await route.abort();
-      failed = true;
-    });
+  test('zoom reuses the complete building', async ({ page }) => {
     await openHome(page);
     await openWelcome(page);
-    await expect.poll(() => failed).toBeTruthy();
     const canvas = page.locator('.church-welcome__canvas');
-    await expect(canvas).toHaveAttribute('data-church-lod', 'far');
+    await expect(canvas).toHaveAttribute('data-church-lod', 'complete', { timeout: 30000 });
     await page.getByLabel('Acercar modelo').click();
     await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveAttribute('data-church-lod', 'far');
   });
 
   test('falls-back-when-model-request-fails', async ({ page }) => {
     let modelRequestAborted = false;
-    await page.route('**/models/jerusalen-b5-*.glb', async (route) => {
+    await page.route('**/models/iglesia-jerusalen-recorrido-b32.glb', async (route) => {
       modelRequestAborted = true;
       await route.abort();
     });

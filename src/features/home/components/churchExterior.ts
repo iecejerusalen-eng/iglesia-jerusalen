@@ -1,3 +1,4 @@
+import { reparar } from '../../../components/church-walk/reparaciones';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,18 +18,42 @@ export function release(root: THREE.Object3D) {
 }
 
 
-// Both exports share the same metre origin and are batched by surface in Blender.
-export async function loadExterior(level: 'far' | 'near') {
+// Share bytes across the welcome, map and tour. Each scene owns its GPU resources.
+declare global {
+  interface Window { jerusalenBuildingB32?: Promise<ArrayBuffer> }
+}
+export async function loadBuilding(exterior = false) {
+  window.jerusalenBuildingB32 ??= fetch('/models/iglesia-jerusalen-recorrido-b32.glb').then(async response => {
+    if (!response.ok) throw new Error('Modelo no disponible');
+    const bytes = await response.arrayBuffer();
+    if (new DataView(bytes).getUint32(0, true) !== 0x46546c67) throw new Error('Modelo invalido');
+    return bytes;
+  }).catch(error => { delete window.jerusalenBuildingB32; throw error; });
+  const bytes = await window.jerusalenBuildingB32;
   const decoder = new DRACOLoader().setDecoderPath('/draco/').setWorkerLimit(2);
   try {
     const loader = new GLTFLoader().setDRACOLoader(decoder);
-    return (await loader.loadAsync('/models/jerusalen-b5-' + level + '.glb')).scene;
-  } finally {
-    decoder.dispose();
-  }
+    const { scene } = await loader.parseAsync(bytes.slice(0), '/models/');
+    reparar(scene);
+    // Keep the same geometry. Avoid a second scene pass for refractive glass
+    // on shared MapLibre contexts and small screens.
+    if (exterior || matchMedia('(pointer: coarse)').matches) {
+      scene.traverse(node => {
+        if (!(node instanceof THREE.Mesh)) return;
+        for (const mat of [node.material].flat()) {
+          if (!(mat instanceof THREE.MeshPhysicalMaterial) || !mat.transmission) continue;
+          mat.opacity *= 1 - mat.transmission * .75;
+          mat.transmission = 0;
+          mat.transparent = true;
+          mat.depthWrite = false;
+        }
+      });
+    }
+    return scene;
+  } finally { decoder.dispose(); }
 }
 
-export function installDetail(scene: THREE.Scene, base: THREE.Group, canvas: HTMLCanvasElement, repaint: () => void) {
+export function installDetail(scene: THREE.Scene, canvas: HTMLCanvasElement, repaint: () => void) {
   const sky = new THREE.HemisphereLight(0xf1f7ff, 0xe4d5c4, 1.55);
   const sun = new THREE.DirectionalLight(0xffefd8, 2.1);
   sun.position.set(-8, 12, 11);
@@ -46,37 +71,9 @@ export function installDetail(scene: THREE.Scene, base: THREE.Group, canvas: HTM
   const observer = new MutationObserver(light);
   observer.observe(document.documentElement, {attributes:true, attributeFilter:['class']});
   light();
-  let near: THREE.Group | undefined;
-  let requested = false;
-  let active = true;
-  let close = false;
-  function select() {
-    base.visible = !near || !close;
-    if (near) near.visible = close;
-    canvas.dataset.churchLod = base.visible ? 'far' : 'near';
-    repaint();
-  }
-  select();
+  canvas.dataset.churchLod = 'complete';
   return {
-    // Hysteresis avoids flickering around the boundary during a pinch.
-    update(ratio: number) {
-      const next = ratio >= (close ? .89 : 1);
-      if (next === close || !active) return;
-      close = next;
-      if (near) select();
-      if (!close || requested) return;
-      requested = true;
-      void loadExterior('near').then(model => {
-        if (!active || !base.parent) { release(model); return; }
-        model.position.copy(base.position);
-        model.scale.copy(base.scale);
-        base.parent.add(model);
-        near = model;
-        select();
-      }, () => { requested = false; });
-    },
     dispose() {
-      active = false;
       observer.disconnect();
       delete canvas.dataset.churchLod;
     }

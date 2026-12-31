@@ -1,3 +1,4 @@
+import { accesos, rutaOficinas } from './accesos.js';
 import { createWalkController } from './caminar_b32.js';
 import { createPasoVirtualParv } from './paso_virtual_b32.js';
 import { createPasoVirtualTerraza } from './paso_terraza_virtual_b32.js';
@@ -22,6 +23,7 @@ const ZONES = [
 ];
 // Ruta física ensayada desde la nave. Los puntos son referencias, nunca teletransportes.
 const GUIDES = {
+  lateral: { label: 'Oficinas por el patio', startY: .03, startName: 'nave', crouch:true, points:rutaOficinas },
   balcony: { label: 'Balcón derecho', startY: .03, startName: 'nave principal', crouch: true, points: [[10,-7.8],[14.25,-4.43],[16.97,-4.425],[17.98,-4.425],[17.98,-7.35,3.35]] },
   b3: { label: 'Aulas B3', startY: 6.51, startName: 'oficinas B3', points: [[16.3,-28.9,6.51],[17.54,-28.85,6.51],[17.54,-25.4,8.86],
     [18.91,-25.4,8.86],[18.91,-28.85,11.21],[17.54,-28.85,11.21],
@@ -64,6 +66,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
   const doorButton = el('walk-door');
   const crouchButton = el('walk-crouch');
   const doors = [
+    ...accesos(sceneRoot),
     { model: door, open: false, label: 'parvulitos',
       near: (x,y,z) => Math.abs(y - 3.66) < 1 && Math.hypot(x - 13.4, z + 4.35) < 2.8,
       occupied: (x,y,z) => Math.abs(y - 3.66) < .9 && Math.abs(x - 13.4) < .55 && z < -3.55 && z > -5.15 },
@@ -285,6 +288,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     canvas.focus({ preventScroll: true });
   }
   el('walk-guide').addEventListener('click', () => startGuide('balcony'));
+  el('walk-guide-lateral').addEventListener('click', () => startGuide('lateral'));
   el('walk-guide-b3').addEventListener('click', () => startGuide('b3'));
   el('walk-guide-parv').addEventListener('click', () => startGuide('parv'));
   el('walk-guide-terrace').addEventListener('click', () => startGuide('terrace'));

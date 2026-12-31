@@ -50,3 +50,11 @@
 @media(max-width:760px){
  .milagro .milagro__map-actions .ij-visit{min-width:82px}
 }
+@media(max-width:480px){
+ .ij-entry {gap:5px}
+ .ij-entry .ij-visit,.ij-entry .church-welcome__enter {padding-inline:10px;font-size:12px;min-width:0}
+ .ij-entry .ij-visit:first-child span {display:none}
+ .milagro .milagro__map-actions .ij-visit {min-width:44px;padding-inline:8px}
+ .milagro .milagro__map-actions .ij-visit:nth-child(2) span {display:inline;font-size:11px}
+ .milagro .milagro__map-actions {left:50%;transform:translateX(-50%);gap:4px}
+}

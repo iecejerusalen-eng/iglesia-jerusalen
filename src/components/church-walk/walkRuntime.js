@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { loadBuilding } from '../../features/home/components/churchExterior';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { installWalkUI } from './visor_walk_b32.js';
 
@@ -52,10 +51,7 @@ export function mountWalkViewer(uiRoot, renderStatus) {
   const sun = new THREE.DirectionalLight(0xfffbeb, .90);
   sun.position.set(28, 42, 24);
   scene.add(sun);
-  const draco = new DRACOLoader();
-  draco.setDecoderPath('/draco/');
-  const loader = new GLTFLoader().setDRACOLoader(draco);
-  let frame = 0, root = null, cleanupWalk = null, disposed = false, decoding = false;
+  let frame = 0, root = null, cleanupWalk = null, disposed = false;
   function requestRender() {
     if (disposed || frame || document.hidden) return;
     frame = requestAnimationFrame(() => {
@@ -81,28 +77,9 @@ export function mountWalkViewer(uiRoot, renderStatus) {
     renderStatus('Se perdió la conexión gráfica. Cierra el recorrido y vuelve a abrirlo.');
   }, {signal: abort.signal});
   renderStatus('Cargando el modelo 3D…');
-  fetch('/models/iglesia-jerusalen-recorrido-b32.glb', { signal: abort.signal })
-    .then(response => {
-      if (!response.ok) throw new Error('Modelo no disponible');
-      return response.arrayBuffer();
-    })
-    .then(buffer => {
-      if (disposed) return null;
-      decoding = true;
-      return loader.parseAsync(buffer, '/models/');
-    })
-    .then(gltf => {
-      decoding = false;
-      if (!gltf) return;
-      if (disposed) {
-        disposeModel(gltf.scene);
-        draco.dispose();
-        return;
-      }
-      root = gltf.scene;
-      root.traverse(object => {
-        if (object.isMesh && /^MEP_(AGUA|AUDIO|RED|CCTV|ELEC)_/.test(object.name)) object.visible = false;
-      });
+  loadBuilding().then(model => {
+      if (disposed) { disposeModel(model); return; }
+      root = model;
       scene.add(root);
       controls.target.copy(new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3()));
       controls.update();
@@ -111,8 +88,8 @@ export function mountWalkViewer(uiRoot, renderStatus) {
       requestRender();
     })
     .catch(error => {
-      decoding = false;
-      if (disposed) { draco.dispose(); return; }
+
+      if (disposed) { return; }
       renderStatus('No se pudo cargar el modelo 3D. Cierra y vuelve a intentar.');
       console.error('Error del recorrido 3D', error);
     });
@@ -126,7 +103,7 @@ export function mountWalkViewer(uiRoot, renderStatus) {
     if (root) disposeModel(root);
     environment.dispose();
     pmrem.dispose();
-    if (!decoding) draco.dispose();
+
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();

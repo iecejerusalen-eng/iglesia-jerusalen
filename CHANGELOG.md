@@ -1,3 +1,10 @@
+## [1.14.123] - 2026-12-31
+
+### Mejorado
+- La bienvenida, el mapa y la caminata comparten el modelo de la iglesia. El menú permite ampliar la vista y elegir destinos.
+- Se habilitaron pasos virtuales hacia el patio y el pasillo derecho para llegar a las aulas por la escalera lateral. El tramo bajo el descanso requiere agacharse.
+- Se incorporaron teclado, banco y maceta de Taller 3D.
+
 ## [1.14.122] - 2026-12-31
 
 ### Añadido

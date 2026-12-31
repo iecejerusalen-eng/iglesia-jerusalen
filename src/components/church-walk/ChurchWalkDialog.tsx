@@ -49,6 +49,15 @@ function WalkViewer() {
         <p className="church-walk-touch-help">Usa el círculo para avanzar y arrastra la escena para mirar.</p>
         <details id="walk-locations">
           <summary>Zonas y guías</summary>
+          <nav aria-label="Accesos directos">
+            {['Nave', 'Altar', 'Balcón', 'Sonido', 'Terraza'].map((name, index) =>
+              <button type="button" key={name} onClick={() => {
+                const select = ui.current?.querySelector<HTMLSelectElement>('#walk-zone');
+                if (!select) return;
+                select.selectedIndex = [0, 1, 4, 5, 7][index];
+                ui.current?.querySelector<HTMLButtonElement>('#walk-go')?.click();
+              }}>{name}</button>)}
+          </nav>
           <p>Acceso directo de inspección a otra zona o planta.</p>
           <div className="church-walk-buttons">
             <select id="walk-zone" aria-label="Zona de destino" />
@@ -57,6 +66,7 @@ function WalkViewer() {
           <p>Las guías señalan referencias físicas sin desplazarte automáticamente.</p>
           <div className="church-walk-buttons">
             <button id="walk-guide">Nave a balcón</button>
+            <button id="walk-guide-lateral">Nave a oficinas por el patio</button>
             <button id="walk-guide-b3">Oficinas a aulas B3</button>
             <button id="walk-guide-parv">Balcón a salón infantil</button>
             <button id="walk-guide-terrace">Salón a terraza</button>
@@ -75,6 +85,7 @@ function WalkViewer() {
 
 export default function ChurchWalkDialog({ open, onOpenChange }: ChurchWalkDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const titleId = useId();
   useEffect(() => {
     const element = dialog.current;
@@ -83,18 +94,21 @@ export default function ChurchWalkDialog({ open, onOpenChange }: ChurchWalkDialo
     if (!open && element.open) element.close();
   }, [open]);
   return createPortal(
-    <dialog ref={dialog} className="church-walk-dialog" aria-labelledby={titleId}
+    <dialog ref={dialog} className="church-walk-dialog" data-expanded={expanded} aria-labelledby={titleId}
       onKeyDown={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}
       onCancel={event => { event.preventDefault(); onOpenChange(false); }}>
       <header className="church-walk-header">
         <div><h2 id={titleId}>Recorrido 3D de la iglesia</h2>
           <p>Explora el modelo arquitectónico en primera persona.</p>
         </div>
+        <button type="button" aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>
+          {expanded ? 'Reducir' : 'Ampliar'}
+        </button>
         <button type="button" className="church-walk-close" onClick={() => onOpenChange(false)} aria-label="Cerrar recorrido">✕</button>
       </header>
       {open && <WalkViewer />}
       <footer className="church-walk-notice">
-        Modelo de inspección B32. Los pasos virtuales y peldaños turquesa son ayudas de navegación. El acceso continuo desde la nave a oficinas B3 sigue pendiente de validación. El recorrido no certifica la geometría construida ni su accesibilidad.
+        Modelo de inspección B32. Los pasos virtuales y peldaños turquesa son ayudas de navegación. Para subir a las oficinas, cruza el patio, abre la reja derecha y agáchate bajo el descanso. El recorrido no certifica la geometría construida ni su accesibilidad.
       </footer>
     </dialog>, document.body
   );

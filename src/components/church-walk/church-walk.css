@@ -64,3 +64,22 @@
   .church-walk-desktop-help { display: none; }
   .church-walk-touch-help { display: block; }
 }
+.church-walk-dialog { overscroll-behavior:contain; }
+.church-walk-header { align-items:center; gap:.45rem; }
+.church-walk-header > div { margin-right:auto; }
+.church-walk-header h2 { color:inherit; }
+.church-walk-dialog[data-expanded=true] { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border:0; border-radius:0; }
+.church-walk-dialog[data-expanded=true] .church-walk-scene { height:68dvh; }
+.church-walk-dialog[data-expanded=true] #walk-touch { top:calc(68dvh - 115px); }
+.church-walk-dialog nav { display:flex; flex-wrap:wrap; gap:.35rem; margin:.4rem 0; }
+.church-walk-dialog nav button { border-radius:2rem; font-weight:600; }
+.dark .church-walk-dialog, .dark .church-walk-header, .dark .church-walk-dialog #walk-panel { background:#081a30; color:#f1f6ff; border-color:#36506a; }
+.dark .church-walk-dialog :is(p, #walk-panel p, #walk-status, #walk-locations summary, .church-walk-notice) { color:#c1def9; }
+.dark .church-walk-dialog :is(button, select) { color:#f6fbff; background:#153654; border-color:#476688; }
+.dark .church-walk-dialog button:hover { background:#21537b; }
+@media(max-width:500px) {
+ .church-walk-header p { display:none; }
+ .church-walk-header h2 { font-size:1rem; }
+ .church-walk-dialog[data-expanded=true] .church-walk-scene { height:55dvh; }
+ .church-walk-dialog[data-expanded=true] #walk-touch { top:calc(55dvh - 110px); }
+}

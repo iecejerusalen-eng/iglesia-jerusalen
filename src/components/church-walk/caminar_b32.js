@@ -215,8 +215,8 @@ function makeSolver(world, radius, height, skin) {
 export function createWalkController({
   sceneRoot, camera, domElement = null, eventTarget = globalThis.window,
   spawn = { position: [0, 0, 0], yaw: 0, pitch: 0 },
-  radius = .24, height = 1.72, eyeHeight = 1.57, stepHeight = .27,
-  crouchHeight = 1.25, crouchEyeHeight = 1.12,
+  radius = .24, height = 1.72, eyeHeight = 1.57, stepHeight = .33,
+  crouchHeight = 1.04, crouchEyeHeight = .93,
   speed = 2.2, gravity = 18, sensitivity = .0022, onStateChange = () => {},
   collisionOptions = {}
 } = {}) {

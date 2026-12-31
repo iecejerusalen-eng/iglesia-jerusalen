@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { loadExterior, installDetail, release } from './churchExterior';
+import { loadBuilding, installDetail, release } from './churchExterior';
 type StageProps = {
   mode: 'intro' | 'entering' | 'companion';
   onUnavailable: () => void;
@@ -42,7 +42,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     let modelHeight = 5;
     let modelDepth = 5;
     let contactShadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
-    void loadExterior('far').then(model => {
+    void loadBuilding(true).then(model => {
       if (!alive) { release(model); return; }
       const box = new THREE.Box3().setFromObject(model);
       const dimensions = box.getSize(new THREE.Vector3());
@@ -54,7 +54,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       modelHeight = dimensions.y * factor;
       modelDepth = dimensions.z * factor;
       pivot.add(model);
-      detail = installDetail(scene, model, canvas, () => {});
+      detail = installDetail(scene, canvas, () => {});
 
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 128;
@@ -303,7 +303,6 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       if (!dragging && !resetting) yaw += autoSpeed * dt;
       scrollVelocity *= Math.exp(-dt * 3.5);
       zoom = THREE.MathUtils.damp(zoom, currentMode === 'intro' ? targetZoom : 1, 6, dt);
-      detail?.update(currentMode === "intro" ? zoom * (renderWidth < 600 ? .86 : 1.2) : 0);
       pivot.rotation.set(pitch, yaw, 0);
 
       const aspect = Math.max(camera.aspect, 0.25);

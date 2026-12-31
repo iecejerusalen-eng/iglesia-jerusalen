@@ -1,6 +1,6 @@
 import { MercatorCoordinate, type CustomLayerInterface, type Map as LibreMap } from 'maplibre-gl';
 import * as THREE from 'three';
-import { loadExterior, installDetail, release } from './churchExterior';
+import { loadBuilding, installDetail, release } from './churchExterior';
 import { CHURCH_LOCATION } from '../../../components/map/churchLocation';
 
 const id = 'jerusalen-church-model';
@@ -31,7 +31,7 @@ function groundShadow(size: THREE.Vector3) {
 }
 
 export async function installChurch(map: LibreMap, marker: HTMLElement, signal: AbortSignal) {
-  const model = await loadExterior('far');
+  const model = await loadBuilding(true);
   if (signal.aborted) {
     release(model);
     return;
@@ -44,7 +44,7 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
   const middle = bounds.getCenter(new THREE.Vector3());
   model.position.set(-middle.x, -bounds.min.y, -middle.z);
   scene.add(model, groundShadow(bounds.getSize(new THREE.Vector3())));
-  const detail = installDetail(scene, model, map.getCanvas(), () => map.triggerRepaint());
+  const detail = installDetail(scene, map.getCanvas(), () => map.triggerRepaint());
 
   // Convert the GLB's Y-up metres to MapLibre's east, south and altitude axes.
   const anchor = MercatorCoordinate.fromLngLat(CHURCH_LOCATION.coords, 0);
@@ -59,7 +59,6 @@ export async function installChurch(map: LibreMap, marker: HTMLElement, signal: 
   let rendered = false;
   let failed = false;
   function syncMarker() {
-    detail.update(2 ** (map.getZoom() - 18.55));
     marker.hidden = rendered && !!renderer && map.getZoom() >= 16.3;
   }
   const layer: CustomLayerInterface = {
