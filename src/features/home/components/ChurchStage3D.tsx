@@ -149,7 +149,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     };
 
     const tourChanged = () => {
-      touring = !!document.querySelector('.ij-tour[open]');
+      touring = !!document.querySelector('.ij-tour[open]') || document.documentElement.dataset.churchWalk === 'open';
       visibilityChanged();
     };
     document.addEventListener('church-tour', tourChanged);

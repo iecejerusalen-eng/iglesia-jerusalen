@@ -1,4 +1,5 @@
 import { ChurchTour } from './ChurchTour';
+import { ChurchWalk } from './ChurchWalk';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -211,7 +212,7 @@ export function Milagro() {
       </div>
       {focused && mapState !== 'returning' && (
         <div className="milagro__map-actions">
-          {mapState === 'ready' && <ChurchTour />}
+          {mapState === 'ready' && <><ChurchTour /><ChurchWalk /></>}
           {!placeOpen && <button ref={info} aria-label="Iglesia Jerusalén" type="button" onClick={() => setPlaceOpen(true)}><Info size={16} /> <span className="ij-info-label">Iglesia Jerusalén</span></button>}
           <button type="button" onClick={dismiss} aria-label="Volver al planeta"><Globe size={16} /> Planeta</button>
         </div>

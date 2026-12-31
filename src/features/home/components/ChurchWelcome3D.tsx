@@ -1,4 +1,5 @@
 import { ChurchTour } from './ChurchTour';
+import { ChurchWalk } from './ChurchWalk';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
@@ -172,7 +173,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
             </>
           )}
           <div className="ij-entry">
-          {phase === 'intro' && <ChurchTour />}
+          {phase === 'intro' && <><ChurchTour /><ChurchWalk /></>}
           <button type="button" className="church-welcome__enter" onClick={enter} disabled={phase === 'entering'}>
             Entrar <span aria-hidden="true">↗</span>
           </button>

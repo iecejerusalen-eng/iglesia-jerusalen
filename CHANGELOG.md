@@ -1,3 +1,8 @@
+## [1.14.122] - 2026-12-31
+
+### Añadido
+- Recorrido a pie por la iglesia en 3D, disponible desde la bienvenida y el mapa de Milagro. Incluye controles de escritorio y táctiles, colisiones, postura agachada, guías y acceso de inspección por zonas.
+- Se identifican los pasos y peldaños virtuales de apoyo. La conexión continua hacia las oficinas del bloque B3 permanece pendiente de cotejo con las medidas reales.
 ## [1.14.121] - 2026-12-29
 
 ### Mejorado

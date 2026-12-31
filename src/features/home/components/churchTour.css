@@ -1,5 +1,6 @@
 .ij-entry {position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto;white-space:nowrap}
 .ij-entry .church-welcome__enter,.ij-entry .church-welcome__enter:is(:hover,:focus-visible){position:static;transform:none}
+.ij-entry .ij-visit{position:static;width:auto;margin:0}
 .ij-entry .ij-visit,.milagro .milagro__map-actions .ij-visit{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;gap:4px;border:1px solid #c9eaff70;border-radius:30px;background:linear-gradient(120deg,#123d70,#061d38);box-shadow:0 7px 22px #061c3833;color:white;font-size:13px;font-weight:700}
 .ij-visit svg{color:#ffd981;margin-right:3px}
 .ij-visit:hover{filter:brightness(1.25)}
