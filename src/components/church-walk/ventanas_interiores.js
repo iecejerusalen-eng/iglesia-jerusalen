@@ -135,7 +135,9 @@ export function repararVentanasInteriores(root) {
   root.traverse(o=>{
     if(!o.isMesh) return;
     if(/^Bloque_2_·_ventanal_arqueado_(izquierdo|derecho)_[1-4]_·_vidrio$/.test(o.name)) panes.push(o);
-    if(/^(ID19_Geometría_base_importada_·_nave_principal_·_lado_izquierd|ID30_Geometría_base_importada_·_nave_principal_·_lado_derecho_|BLOQUES_1–2_\|_muro_lateral_(izquierdo|derecho)_continuo)$/.test(o.name)) walls.push(o);
+    // Only the walls of the nave contain these windows. ID19 and ID30 are
+    // the separate perimeter enclosure and must remain completely solid.
+    if(/^BLOQUES_1–2_\|_muro_lateral_(izquierdo|derecho)_continuo$/.test(o.name)) walls.push(o);
     if(/^BLOQUE_1_\|_respaldo_continuo_de_ventanal_arqueado_0[1-4]$/.test(o.name)) backs.push(o);
     if(/^ID(2241|2282|2331|2380)_/.test(o.name)) facade.push(o);
   });

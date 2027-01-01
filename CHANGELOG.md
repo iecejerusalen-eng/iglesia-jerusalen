@@ -1,3 +1,11 @@
+## [1.14.128] - 2027-01-01
+
+### Corregido
+- Se restauraron los muros perimetrales, los remates laterales y los ventanales de la nave.
+- Se corrigieron desembarcos del mezanine, gálibos y pasamanos de las escaleras hacia las aulas.
+- Se renovaron las superficies de escalones, el acceso al altar y la luminaria de la terraza con recursos de Taller 3D.
+- Se verificaron recorridos de subida y bajada en móvil y escritorio.
+
 ## [1.14.127] - 2027-01-01
 
 ### Corregido

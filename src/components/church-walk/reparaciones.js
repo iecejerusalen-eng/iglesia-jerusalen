@@ -1,12 +1,17 @@
 import { frente } from './frente.js';
 import { repairFrontOpeningB32 } from './reparaciones_accesos_b32.js';
 import { repararEscaleraB3 } from './escaleras.js';
+import { repararEscalerasFrontales } from './escaleras_frontales.js';
+import { repararAcabadosEscalerasAltar } from './escaleras_altar.js';
 import { limpiarMuroIzquierdo } from './limpiar_muro.js';
 import { repararMurosB3 } from './muros_b3.js';
 import { repararVidrios } from './vidrios.js';
 import { repararVentanasExteriores } from './ventanas_exteriores.js';
 import { repararVentanasAulas } from './ventanas_aulas.js';
 import { repararVentanasInteriores } from './ventanas_interiores.js';
+import { repararPerimetro } from './perimetro.js';
+import { repararCostadosFrontal } from './costados_frontal.js';
+import { repararCostadosNave } from './costados_nave.js';
 import { Vector3, BoxGeometry, DoubleSide, Mesh, MeshStandardMaterial } from 'three';
 
 // B32, node 873: the left continuous wall has open welded edges in its
@@ -17,12 +22,17 @@ export function reparar(root) {
   limpiarMuroIzquierdo(root);
   repairFrontOpeningB32(root);
   repararEscaleraB3(root);
+  repararEscalerasFrontales(root);
   frente(root);
   completarAccesoAltar(root);
+  repararAcabadosEscalerasAltar(root);
   repararMurosB3(root);
   repararVidrios(root);
   repararVentanasInteriores(root);
+  repararPerimetro(root);
+  repararCostadosFrontal(root);
   repararVentanasExteriores(root);
+  repararCostadosNave(root);
   repararVentanasAulas(root);
   root.traverse(object => {
     if (!object.isMesh || !object.name.startsWith('BLOQUES') ||

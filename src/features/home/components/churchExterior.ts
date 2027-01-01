@@ -1,4 +1,5 @@
 import { reparar } from '../../../components/church-walk/reparaciones';
+import { aplicarAcabadosEscaleras } from '../../../components/church-walk/escalera_acabados.js';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -101,6 +102,7 @@ export async function loadBuilding(exterior = false) {
       scene = (await loader.parseAsync((await fetchModel(fullUrl)).slice(0), '/models/')).scene;
     }
     reparar(scene);
+    await aplicarAcabadosEscaleras(scene);
     // Keep the same geometry. Avoid a second scene pass for refractive glass
     // on shared MapLibre contexts and small screens.
     if (exterior || matchMedia('(pointer: coarse)').matches) {
