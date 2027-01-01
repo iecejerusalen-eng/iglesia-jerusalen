@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { loadBuilding } from '../../features/home/components/churchExterior';
+import { loadBuilding, lowPower3D } from '../../features/home/components/churchExterior';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { installWalkUI } from './visor_walk_b32.js';
 
@@ -30,19 +30,24 @@ export function mountWalkViewer(uiRoot, renderStatus) {
   scene.background = new THREE.Color(0xdbeafe);
   const camera = new THREE.PerspectiveCamera(44, 1, .1, 240);
   camera.position.set(28, 16, 18);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+  const low = lowPower3D();
+  const renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: low ? "low-power" : "default" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1 : 1.7));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .82;
   renderer.domElement.setAttribute('aria-label', 'Escena 3D de la iglesia. Arrastra para cambiar la vista.');
   surface.appendChild(renderer.domElement);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, .04);
-  room.dispose();
-  scene.environment = environment.texture;
-  scene.environmentIntensity = .42;
+  // Room prefiltering allocates a large render target on mobile GPUs.
+  let pmrem = null, environment = null;
+  if (!low) {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    environment = pmrem.fromScene(room, .04);
+    room.dispose();
+    scene.environment = environment.texture;
+    scene.environmentIntensity = .42;
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = false;
   controls.target.set(10, 5, -14);
@@ -101,8 +106,8 @@ export function mountWalkViewer(uiRoot, renderStatus) {
     cleanupWalk?.();
     controls.dispose();
     if (root) disposeModel(root);
-    environment.dispose();
-    pmrem.dispose();
+    environment?.dispose();
+    pmrem?.dispose();
 
     renderer.dispose();
     renderer.forceContextLoss();

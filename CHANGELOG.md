@@ -1,3 +1,10 @@
+## [1.14.126] - 2026-12-31
+
+### Mejorado
+- El recorrido selecciona un modelo ligero en pantallas táctiles y equipos de pocos núcleos, con respaldo al modelo completo.
+- Se redujo el consumo gráfico en móviles y durante las pausas de la caminata.
+- Los dos sillones del altar tienen tapizado, brazos y patas detallados según las fotografías de referencia.
+
 ## [1.14.125] - 2026-12-31
 
 ### Mejorado

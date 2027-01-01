@@ -1,3 +1,7 @@
+## Actualización 1.14.126
+
+Los sillones se renovaron mediante [sillones36.py](../scripts/sillones36.py). La variante ligera se genera con [modelo-ligero.py](../scripts/modelo-ligero.py) desde el GLB completo. Conserva las superficies de colisión y reduce los mapas de textura a 128 píxeles. Consulta [las referencias de los sillones](sillones36.md).
+
 ## Actualización 1.14.125
 
 Partiendo del GLB de 1.14.124, aplicar en orden los generadores de [instrumentos](instrumentos35.md), [púlpito](pulpito35.md) y [butacas](butacas35.md), siempre con archivos intermedios distintos. El resultado ocupa 12.307.016 bytes. El visor compartido retira las piezas anteriores de las mallas combinadas, baja los monitores al primer nivel y completa los dos arranques de escalera con medidas estimadas. La evaluación inferior corresponde a la versión anterior.

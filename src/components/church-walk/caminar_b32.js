@@ -447,5 +447,6 @@ export function createWalkController({
     documentTarget?.removeEventListener?.("visibilitychange", visibility);
     world = solver = null;
   }
-  return { start, stop, update, dispose, setMove, look, setPose, getState, setCrouch, refreshCollision, inspectPosition, findSafePose };
+  return { start, stop, update, dispose, setMove, look, setPose, getState, setCrouch, refreshCollision, inspectPosition, findSafePose,
+    needsUpdate: () => active && (!grounded || keys.size > 0 || stickX !== 0 || stickForward !== 0 || velocity.lengthSq() > 1e-8) };
 }

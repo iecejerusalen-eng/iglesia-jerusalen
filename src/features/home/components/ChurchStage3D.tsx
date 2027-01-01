@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { loadBuilding, installDetail, release } from './churchExterior';
+import { loadBuilding, installDetail, release, lowPower3D } from './churchExterior';
 type StageProps = {
   mode: 'intro' | 'entering' | 'companion';
   onUnavailable: () => void;
@@ -20,14 +20,15 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const low = lowPower3D();
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: low ? 'low-power' : 'high-performance' });
     } catch {
       onUnavailable();
       return;
     }
-    renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, 1.5)));
+    renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5)));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;

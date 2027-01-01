@@ -14,10 +14,11 @@ const reducedMotion = process.env.QA_WALK_REDUCED_MOTION === '1' ? 'reduce' : 'n
 const theme = process.env.QA_WALK_THEME;
 assert(!theme || ['light', 'dark'].includes(theme), 'QA_WALK_THEME must be light or dark');
 const themes = theme ? [theme] : ['light', 'dark'];
-const modelPath = '/models/iglesia-jerusalen-recorrido-b32.glb';
+const fullPath = '/models/iglesia-jerusalen-recorrido-b32.glb';
+const litePath = '/models/iglesia-jerusalen-ligero.glb';
 const timeout = 60_000;
 const expectOptions = { timeout };
-const model = await readFile(new URL('../public' + modelPath, import.meta.url));
+const model = await readFile(new URL('../public' + fullPath, import.meta.url));
 assert.equal(model.toString('ascii', 0, 4), 'glTF');
 const gltf = JSON.parse(model.toString('utf8', 20, 20 + model.readUInt32LE(12)).trim());
 assert(!gltf.nodes?.some(node => /^MEP_/i.test(node.name || '')), 'the public asset must exclude MEP nodes');
@@ -32,12 +33,16 @@ try {
   ].flatMap(device => themes.map(colorScheme => ({ ...device, colorScheme })))) {
     const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.hasTouch, isMobile: !!device.isMobile, serviceWorkers: 'block', colorScheme: device.colorScheme, reducedMotion });
     const page = await context.newPage();
+    const low = await page.evaluate(() => matchMedia('(pointer: coarse)').matches ||
+      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4));
+    const modelPath = low ? litePath : fullPath;
+    const expectedModel = await readFile(new URL('../public' + modelPath, import.meta.url));
     const errors = [];
     const walkthroughRequests = [];
     let modelResponse;
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    page.on('request', request => { if (new URL(request.url()).pathname === modelPath) walkthroughRequests.push(request.url()); });
+    page.on('request', request => { if ([fullPath, litePath].includes(new URL(request.url()).pathname)) walkthroughRequests.push(request.url()); });
     page.on('response', response => { if (new URL(response.url()).pathname === modelPath) modelResponse = response; });
     if (!live) {
       // Isolate third-party map tiles from this test while retaining real MapLibre lifecycle and source detection.
@@ -80,7 +85,7 @@ try {
       await expect.poll(() => Boolean(modelResponse), expectOptions).toBe(true);
       const response = modelResponse;
       assert(response.ok(), `${origin}: B32 model HTTP ${response.status()}`);
-      assert.deepEqual(await response.body(), model, `${origin}: served asset differs from sanitized local GLB`);
+      assert.deepEqual(await response.body(), expectedModel, `${origin}: served asset differs from sanitized local GLB`);
       const toggle = dialog.getByRole('button', { name: 'Caminar por el edificio' });
       await expect(toggle).toBeEnabled(expectOptions);
       await expect(dialog.locator('canvas')).toBeVisible(expectOptions);
@@ -104,7 +109,7 @@ try {
       await expect(dialog).toHaveCount(0, expectOptions);
       try { await expect(trigger).toBeFocused({ timeout: 3000 }); } catch { failures.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, error: 'focus was not restored after closing walkthrough' }); }
       assert.deepEqual(errors.slice(baselineErrors), [], `${origin}: console/page errors while walkthrough was open`);
-      results.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, modelBytes: model.length, status: 'passed' });
+      results.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, modelBytes: expectedModel.length, status: 'passed' });
       console.log(JSON.stringify(results.at(-1)));
     }
 

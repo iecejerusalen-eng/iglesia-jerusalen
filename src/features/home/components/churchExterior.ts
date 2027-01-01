@@ -1,6 +1,7 @@
 import { reparar } from '../../../components/church-walk/reparaciones';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export function release(root: THREE.Object3D) {
@@ -18,22 +19,87 @@ export function release(root: THREE.Object3D) {
 }
 
 
-// Share bytes across the welcome, map and tour. Each scene owns its GPU resources.
-declare global {
-  interface Window { jerusalenBuildingB32?: Promise<ArrayBuffer> }
+// Coarse-pointer devices receive the same geometry with reduced PBR maps.
+// Keep one download per variant across the welcome, map and walkthrough.
+const models = new Map<string, Promise<ArrayBuffer>>();
+export function lowPower3D() {
+  return typeof window !== 'undefined' && (
+    window.matchMedia('(pointer: coarse)').matches ||
+    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+  );
 }
+function fetchModel(url: string) {
+  let promise = models.get(url);
+  if (!promise) {
+    promise = fetch(url).then(async response => {
+      if (!response.ok) throw new Error('Modelo no disponible');
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67) throw new Error('Modelo inválido');
+      return bytes;
+    }).catch(error => { models.delete(url); throw error; });
+    models.set(url, promise);
+  }
+  return promise;
+}
+
+// Batch only the static exterior presentation. The walk retains its original
+// named meshes, so door transforms and collision queries stay independent.
+function batchExterior(root: THREE.Object3D) {
+  root.updateMatrixWorld(true);
+  const inverse = root.matrixWorld.clone().invert();
+  const groups = new Map<string, THREE.Mesh[]>();
+  root.traverseVisible(node => {
+    if (!(node instanceof THREE.Mesh) || node instanceof THREE.InstancedMesh ||
+      node instanceof THREE.SkinnedMesh || Array.isArray(node.material) ||
+      node.material.transparent || node.matrixWorld.determinant() < 0 || node.geometry.groups.length > 1 ||
+      Object.keys(node.geometry.morphAttributes).length) return;
+    const geometry = node.geometry;
+    const attributes = Object.keys(geometry.attributes).sort().map(key => {
+      const a = geometry.getAttribute(key);
+      return key + ':' + a.itemSize + ':' + a.normalized + ':' + a.array.constructor.name;
+    }).join(',');
+    const key = node.material.uuid + ':' + !!geometry.index + ':' + attributes;
+    const group = groups.get(key) || [];
+    group.push(node);
+    groups.set(key, group);
+  });
+  for (const meshes of groups.values()) {
+    if (meshes.length < 2) continue;
+    const parts = meshes.map(mesh => mesh.geometry.clone().applyMatrix4(
+      new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld)
+    ));
+    const combined = mergeGeometries(parts, false);
+    parts.forEach(part => part.dispose());
+    if (!combined) continue;
+    const batch = new THREE.Mesh(combined, meshes[0].material);
+    batch.name = 'Exterior agrupado';
+    root.add(batch);
+    meshes.forEach(mesh => mesh.layers.disableAll());
+  }
+}
+
 export async function loadBuilding(exterior = false) {
-  window.jerusalenBuildingB32 ??= fetch('/models/iglesia-jerusalen-recorrido-b32.glb').then(async response => {
-    if (!response.ok) throw new Error('Modelo no disponible');
-    const bytes = await response.arrayBuffer();
-    if (new DataView(bytes).getUint32(0, true) !== 0x46546c67) throw new Error('Modelo invalido');
-    return bytes;
-  }).catch(error => { delete window.jerusalenBuildingB32; throw error; });
-  const bytes = await window.jerusalenBuildingB32;
-  const decoder = new DRACOLoader().setDecoderPath('/draco/').setWorkerLimit(2);
+  const lite = lowPower3D();
+  const fullUrl = '/models/iglesia-jerusalen-recorrido-b32.glb';
+  const liteUrl = '/models/iglesia-jerusalen-ligero.glb';
+  let bytes: ArrayBuffer;
+  let useLite = lite;
+  try { bytes = await fetchModel(lite ? liteUrl : fullUrl); }
+  catch (error) {
+    if (!lite) throw error;
+    useLite = false;
+    bytes = await fetchModel(fullUrl);
+  }
+  const decoder = new DRACOLoader().setDecoderPath('/draco/').setWorkerLimit(lite ? 1 : 2);
   try {
     const loader = new GLTFLoader().setDRACOLoader(decoder);
-    const { scene } = await loader.parseAsync(bytes.slice(0), '/models/');
+    let scene: THREE.Group;
+    try { scene = (await loader.parseAsync(bytes.slice(0), '/models/')).scene; }
+    catch (error) {
+      if (!useLite) throw error;
+      useLite = false;
+      scene = (await loader.parseAsync((await fetchModel(fullUrl)).slice(0), '/models/')).scene;
+    }
     reparar(scene);
     // Keep the same geometry. Avoid a second scene pass for refractive glass
     // on shared MapLibre contexts and small screens.
@@ -49,6 +115,7 @@ export async function loadBuilding(exterior = false) {
         }
       });
     }
+    if (exterior && useLite) batchExterior(scene);
     return scene;
   } finally { decoder.dispose(); }
 }

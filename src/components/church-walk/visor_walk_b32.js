@@ -160,18 +160,32 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     if (controller?.getState().collision) controller.refreshCollision();
     requestRender();
   }
+  const renderedPosition = camera.position.clone();
+  const renderedRotation = camera.quaternion.clone();
+  let doorUiDirty = true;
   function tick(now) {
     if (!active) return;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
     if (!document.hidden) {
-      updateDoor(dt);
-      controller.update(dt);
+      const movingDoor = doors.some(d => d.model.available && !d.model.settled);
+      if (controller.needsUpdate()) controller.update(dt);
+      const cameraChanged = !renderedPosition.equals(camera.position) || !renderedRotation.equals(camera.quaternion);
+      if (movingDoor || cameraChanged || doorUiDirty) {
+        updateDoor(dt);
+        doorUiDirty = false;
+      }
       updateGuide(now);
       const crouched = !!controller.getState().crouched;
-      crouchButton.setAttribute('aria-pressed', String(crouched));
-      crouchButton.textContent = crouched ? 'Ponerse de pie' : 'Agacharse';
-      requestRender();
+      if (crouchButton.getAttribute('aria-pressed') !== String(crouched)) {
+        crouchButton.setAttribute('aria-pressed', String(crouched));
+        crouchButton.textContent = crouched ? 'Ponerse de pie' : 'Agacharse';
+      }
+      if (cameraChanged || movingDoor) {
+        renderedPosition.copy(camera.position);
+        renderedRotation.copy(camera.quaternion);
+        requestRender();
+      }
     }
     frame = requestAnimationFrame(tick);
   }
