@@ -1,9 +1,8 @@
-import { accesos, rutaOficinas } from './accesos.js';
+import { selectNearbyDoor } from './seleccion_puerta.js';
+import { rutaOficinas } from './accesos.js';
+import { puertasEdificio } from './puertas.js';
 import { createWalkController } from './caminar_b32.js';
-import { createPasoVirtualParv } from './paso_virtual_b32.js';
-import { createPasoVirtualTerraza } from './paso_terraza_virtual_b32.js';
 import { createAyudaDesnivel } from './ayuda_desnivel_b32.js';
-import { createPasoDependencia } from './paso_dependencias_b32.js';
 
 // Pies en coordenadas glTF. La entrada se valida con el inventario geométrico.
 const ENTRY = { position: [10, 0.024, -15], yaw: 0, pitch: 0 };
@@ -36,10 +35,13 @@ const GUIDES = {
       [2.325,-4.7,8.76],[2.325,-9.95,13.18]] }
 };
 
-export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRender, uiRoot }) {
+export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRender, uiRoot, inline = false }) {
   const el = id => uiRoot.querySelector('#' + id);
   const toggle = el('walk-toggle'), panel = el('walk-panel'), touch = el('walk-touch');
   const status = el('walk-status'), canvas = renderer.domElement;
+  const startPose = inline ? { position: [9.5, .04, -1.36], yaw: 0, pitch: 0 } : ENTRY;
+  const toggleLabel = toggle.querySelector('span') || toggle;
+  const defaultLabel = inline ? 'Caminar 3D' : 'Caminar por el edificio';
   // El mando táctil queda encima del panel incluso al desplegar las guías.
   let disposed = false, panelSize;
   if ('ResizeObserver' in window) {
@@ -50,45 +52,25 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     panelSize.observe(panel);
   }
   let controller, frame = 0, last = 0, previous = null, active = false;
+  let transitionFrame = 0, transitioning = false;
   let drag = null, stick = null;
   let guideIndex = -1, guideTime = 0, guide = null;
-  const door = createPasoVirtualParv(sceneRoot);
-  const terraceDoor = createPasoVirtualTerraza(sceneRoot);
-  const secretaryDoor = createPasoDependencia(sceneRoot, [
-    'Panel puerta Secretaría', 'Panel puerta Secretaría.001', 'Puerta Secretaría'
-  ]);
-  const pastorDoor = createPasoDependencia(sceneRoot, [
-    'Panel puerta Pastor', 'Panel puerta Pastor.001', 'Puerta Pastor'
-  ]);
   const assist = createAyudaDesnivel(sceneRoot);
   const assistCheck = el('walk-assist');
   let assistActive = false;
   const doorButton = el('walk-door');
   const crouchButton = el('walk-crouch');
-  const doors = [
-    ...accesos(sceneRoot),
-    { model: door, open: false, label: 'parvulitos',
-      near: (x,y,z) => Math.abs(y - 3.66) < 1 && Math.hypot(x - 13.4, z + 4.35) < 2.8,
-      occupied: (x,y,z) => Math.abs(y - 3.66) < .9 && Math.abs(x - 13.4) < .55 && z < -3.55 && z > -5.15 },
-    { model: terraceDoor, open: false, label: 'terraza',
-      near: (x,y,z) => Math.abs(y - 8.76) < 1.5 && Math.hypot(x - 2.32, z + 4.85) < 2.3,
-      occupied: (x,y,z) => Math.abs(y - 8.76) < .9 && Math.abs(z + 4.85) < .55 && x > 1.55 && x < 3.1 },
-    ...[[secretaryDoor, 'secretaría', 4.65], [pastorDoor, 'oficina pastoral', 15.35]].map(([model,label,x0]) => ({
-      model, label, open: false,
-      near: (x,y,z) => Math.abs(y - .46) < .9 && Math.hypot(x - x0, z + 26.525) < 1.8,
-      occupied: (x,y,z) => Math.abs(y - .46) < .9 && Math.abs(x - x0) < .55 && Math.abs(z + 26.525) < .8
-    }))
-  ];
-  let selectedDoor = null;
+  const doors = puertasEdificio(sceneRoot);
+  let selectedDoor = null, recentDoor = null;
   const zoneSelect = el('walk-zone');
   zoneSelect.replaceChildren();
   for (const [label] of ZONES) zoneSelect.add(new Option(label, String(zoneSelect.length)));
   const coarse = matchMedia('(pointer:coarse)');
-  canvas.tabIndex = -1;
+  canvas.tabIndex = inline ? 0 : -1;
 
   function ensureController() {
     if (!controller) controller = createWalkController({
-      sceneRoot, camera, domElement: canvas, eventTarget: uiRoot, spawn: ENTRY,
+      sceneRoot, camera, domElement: canvas, eventTarget: uiRoot, spawn: startPose,
       collisionOptions: { include: mesh => (!assist.owns(mesh) || assistActive) },
       onStateChange: state => {
         if (active && state && !state.grounded) status.textContent = 'Caminando · ajustando apoyo';
@@ -99,8 +81,9 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
   }
   function nearDoor() {
     if (!controller) return null;
-    const [x, y, z] = controller.getState().position;
-    return doors.find(d => d.model.available && d.near(x,y,z)) || null;
+    const state = controller.getState();
+    if (recentDoor && !recentDoor.near(...state.position)) recentDoor = null;
+    return selectNearbyDoor(doors, state, recentDoor);
   }
   function toggleDoor() {
     const d = nearDoor();
@@ -111,6 +94,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
       return;
     }
     d.model.toggle();
+    recentDoor = d.model.open ? d : null;
     doorButton.textContent = d.model.open ? `Cerrar puerta de ${d.label}` : `Abrir puerta de ${d.label}`;
   }
   function updateDoor(dt) {
@@ -128,6 +112,7 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     }
     selectedDoor = nearDoor();
     doorButton.hidden = !selectedDoor;
+    doorButton.disabled = false;
     if (selectedDoor) doorButton.textContent = selectedDoor.model.open ? `Cerrar puerta de ${selectedDoor.label}` : `Abrir puerta de ${selectedDoor.label}`;
   }
   function stopGuide() {
@@ -189,42 +174,113 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     }
     frame = requestAnimationFrame(tick);
   }
+  const captureCamera = () => ({
+    position: camera.position.clone(), rotation: camera.quaternion.clone(),
+    target: controls.target.clone(), fov: camera.fov
+  });
+
+  // Both viewpoints use the scene's actual metre coordinates. Interpolate
+  // the existing camera instead of opening or rendering a second viewer.
+  function transitionCamera(from, to, done, entering = true) {
+    if (!inline || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      camera.position.copy(to.position);
+      camera.quaternion.copy(to.rotation);
+      camera.fov = to.fov;
+      camera.updateProjectionMatrix();
+      requestRender();
+      done();
+      return;
+    }
+    transitioning = true;
+    uiRoot.classList.add('walk-transitioning');
+    const start = performance.now(), duration = 1300;
+    const orbit = entering ? from : to;
+    const interior = entering ? to : from;
+    const approach = orbit.position.clone().set(startPose.position[0], 3.6, 5.5);
+    const approachRotation = camera.quaternion.clone().identity();
+    const orbitOffset = orbit.position.clone().sub(orbit.target);
+    const approachOffset = approach.clone().sub(orbit.target);
+    const orbitRadius = orbitOffset.length(), approachRadius = approachOffset.length();
+    const orbitDirection = orbitOffset.normalize();
+    const turn = camera.quaternion.clone().setFromUnitVectors(orbitDirection, approachOffset.normalize());
+    const arc = turn.clone().identity();
+    const smooth = t => { const u = Math.max(0, Math.min(1,t)); return u*u*(3-2*u); };
+    function move(now) {
+      if (disposed) return;
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      // Fly around the exterior towards the patio rather than cutting
+      // straight through the building when arriving from a side/back view.
+      // The brief darkening coincides with the last crossing at the gate.
+      const progress = entering ? t : 1 - t;
+      if (progress < .4) {
+        const ease = smooth(progress / .4);
+        arc.identity().slerp(turn, ease);
+        camera.position.copy(orbitDirection).applyQuaternion(arc)
+          .multiplyScalar(orbitRadius + (approachRadius - orbitRadius) * ease).add(orbit.target);
+        camera.quaternion.slerpQuaternions(orbit.rotation, approachRotation, ease);
+      } else {
+        const ease = smooth((progress - .4) / .2);
+        camera.position.lerpVectors(approach, interior.position, ease);
+        camera.quaternion.slerpQuaternions(approachRotation, interior.rotation, ease);
+      }
+      const ease = smooth(t);
+      camera.fov = from.fov + (to.fov - from.fov) * ease;
+      camera.updateProjectionMatrix();
+      requestRender();
+      if (t < 1) transitionFrame = requestAnimationFrame(move);
+      else {
+        transitionFrame = 0;
+        transitioning = false;
+        uiRoot.classList.remove('walk-transitioning');
+        done();
+      }
+    }
+    transitionFrame = requestAnimationFrame(move);
+  }
+
   function enter() {
-    if (active) return;
+    if (active || transitioning) return;
     toggle.disabled = true;
-    toggle.textContent = 'Preparando recorrido…';
+    toggleLabel.textContent = 'Preparando recorrido…';
     // Permite pintar el estado de carga antes de construir las colisiones.
     requestAnimationFrame(() => setTimeout(() => {
       if (disposed) return;
       try {
         const c = ensureController();
         setAssist(assistCheck.checked);
-        previous = { position: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
+        previous = captureCamera();
         controls.enabled = false;
         camera.fov = 65;
         camera.updateProjectionMatrix();
-        c.start(ENTRY);
-        active = true;
-        uiRoot.classList.add('walking');
-        panel.hidden = false;
-        touch.hidden = false;
-        status.textContent = 'Caminata activa';
-        canvas.focus({ preventScroll: true });
-        last = 0;
-        frame = requestAnimationFrame(tick);
+        c.start(startPose);
+        const destination = captureCamera();
+        transitionCamera(previous, destination, () => {
+          active = true;
+          doorUiDirty = true;
+          if (inline) canvas.setAttribute('aria-label', 'Recorrido en primera persona. Usa WASD, flechas o el mando táctil para caminar y arrastra para mirar.');
+          uiRoot.classList.add('walking');
+          panel.hidden = false;
+          touch.hidden = false;
+          status.textContent = 'Caminata activa';
+          canvas.focus({ preventScroll: true });
+          last = 0;
+          frame = requestAnimationFrame(tick);
+          toggle.disabled = false;
+          toggleLabel.textContent = defaultLabel;
+          requestRender();
+        });
       } catch (error) {
         console.error('No se pudo iniciar el recorrido', error);
         controls.enabled = true;
         status.textContent = 'No se pudo iniciar el recorrido';
-        panel.hidden = false;
-      } finally {
+        if (!inline) panel.hidden = false;
         toggle.disabled = false;
-        toggle.textContent = 'Caminar por el edificio';
+        toggleLabel.textContent = 'Reintentar 3D';
       }
     }, 0));
   }
   function exit() {
-    if (!active) { panel.hidden = true; return; }
+    if (!active || transitioning) return;
     active = false;
     cancelAnimationFrame(frame);
     controller.stop();
@@ -238,21 +294,22 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
     }
     controller.refreshCollision();
     doorButton.hidden = true;
+    recentDoor = null;
     stopGuide();
     el('walk-locations').open = false;
     drag = null; stick = null;
     touch.hidden = true; panel.hidden = true;
-    uiRoot.classList.remove('walking');
-    controls.enabled = true;
-    if (previous) {
-      camera.position.copy(previous.position);
-      camera.fov = previous.fov;
-      camera.updateProjectionMatrix();
-      controls.target.copy(previous.target);
+    const finish = () => {
+      uiRoot.classList.remove('walking');
+      if (inline) canvas.setAttribute('aria-label', 'Modelo 3D interactivo de Iglesia Jerusalén. Usa las flechas para girar y las teclas más y menos para acercar o alejar.');
+      if (previous) controls.target.copy(previous.target);
+      controls.enabled = true;
       controls.update();
-    }
-    requestRender();
-    toggle.focus({ preventScroll: true });
+      requestRender();
+      toggle.focus({ preventScroll: true });
+    };
+    if (previous) transitionCamera(captureCamera(), previous, finish, false);
+    else finish();
   }
   toggle.disabled = false;
   toggle.addEventListener('click', enter);
@@ -311,11 +368,11 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
   el('walk-guide-terrace').addEventListener('click', () => startGuide('terrace'));
   el('walk-guide-stop').addEventListener('click', () => { stopGuide(); canvas.focus({ preventScroll: true }); });
   el('walk-reset').addEventListener('click', () => {
-    if (active) { stopGuide(); controller.setPose(ENTRY); controller.setMove(0, 0); status.textContent = 'Entrada restablecida'; canvas.focus({ preventScroll: true }); requestRender(); }
+    if (active) { stopGuide(); controller.setPose(startPose); controller.setMove(0, 0); status.textContent = 'Entrada restablecida'; canvas.focus({ preventScroll: true }); requestRender(); }
   });
   const events = new AbortController();
   uiRoot.addEventListener('keydown', e => {
-    if (active && e.key === 'Escape') return;
+    if (active && e.key === 'Escape') { if (inline) { e.preventDefault(); e.stopPropagation(); exit(); } return; }
     if (active && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) {
       const lookKeys = { KeyJ: [-42,0], KeyL: [42,0], KeyI: [0,-30], KeyK: [0,30] };
       if (lookKeys[e.code]) { e.preventDefault(); controller.look(...lookKeys[e.code]); return; }
@@ -330,16 +387,16 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
       if (!active || (e.pointerType === 'mouse' && e.button !== 0)) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
       surface.setPointerCapture(e.pointerId);
-    });
+    }, { signal: events.signal });
     surface.addEventListener('pointermove', e => {
       if (!active || !drag || drag.id !== e.pointerId) return;
       controller.look(e.clientX - drag.x, e.clientY - drag.y);
       drag.x = e.clientX; drag.y = e.clientY;
-    });
+    }, { signal: events.signal });
     const end = e => { if (drag && drag.id === e.pointerId) drag = null; };
-    surface.addEventListener('pointerup', end);
-    surface.addEventListener('pointercancel', end);
-    surface.addEventListener('lostpointercapture', end);
+    surface.addEventListener('pointerup', end, { signal: events.signal });
+    surface.addEventListener('pointercancel', end, { signal: events.signal });
+    surface.addEventListener('lostpointercapture', end, { signal: events.signal });
   }
   bindLook(canvas);
   bindLook(el('walk-look'));
@@ -368,7 +425,10 @@ export function installWalkUI({ sceneRoot, camera, renderer, controls, requestRe
   return () => {
     disposed = true;
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(transitionFrame);
     active = false;
+    uiRoot.classList.remove('walking', 'walk-transitioning');
+    panel.hidden = true; touch.hidden = true;
     events.abort();
     panelSize?.disconnect();
     controller?.dispose();

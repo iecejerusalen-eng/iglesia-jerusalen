@@ -1,3 +1,4 @@
+import { repararDescansosPuertas } from './descansos_puertas_b32.js';
 import { frente } from './frente.js';
 import { repairFrontOpeningB32 } from './reparaciones_accesos_b32.js';
 import { repararEscaleraB3 } from './escaleras.js';
@@ -12,6 +13,8 @@ import { repararVentanasInteriores } from './ventanas_interiores.js';
 import { repararPerimetro } from './perimetro.js';
 import { repararCostadosFrontal } from './costados_frontal.js';
 import { repararCostadosNave } from './costados_nave.js';
+import { repararRejasFachada } from './rejas_fachada.js';
+import { repararVanosPuertas } from './vanos_puertas.js';
 import { Vector3, BoxGeometry, DoubleSide, Mesh, MeshStandardMaterial } from 'three';
 
 // B32, node 873: the left continuous wall has open welded edges in its
@@ -34,6 +37,9 @@ export function reparar(root) {
   repararVentanasExteriores(root);
   repararCostadosNave(root);
   repararVentanasAulas(root);
+  repararRejasFachada(root);
+  repararVanosPuertas(root);
+  repararDescansosPuertas(root);
   root.traverse(object => {
     if (!object.isMesh || !object.name.startsWith('BLOQUES') ||
         !object.name.replace(/_/g, ' ').includes('muro lateral izquierdo continuo')) return;

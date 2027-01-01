@@ -74,49 +74,55 @@ try {
     const welcome = page.getByRole('dialog', { name: 'Bienvenida a Iglesia Jerusalén' });
     await expect(welcome).toBeVisible(expectOptions);
     const trigger = welcome.getByRole('button', { name: 'Caminar por la iglesia en 3D' });
-    if (reducedMotion === 'reduce') assert.equal(walkthroughRequests.length, 0, 'static welcome does not download the building');
 
-    async function verifyWalk(origin, trigger, closeWithEscape = false) {
+    async function verifyWalk(origin, trigger) {
       const baselineErrors = errors.length;
+      const initialCanvas = origin === 'welcome' ? await welcome.locator('canvas').elementHandle() : null;
       await trigger.click({ timeout });
-      const dialog = page.getByRole('dialog', { name: 'Recorrido 3D de la iglesia' });
-      await expect(dialog).toBeVisible(expectOptions);
-      await expect(dialog.locator('canvas')).toBeVisible(expectOptions);
+      await expect(welcome).toBeVisible(expectOptions);
+      const canvas = welcome.locator('canvas');
+      await expect(canvas).toHaveCount(1, expectOptions);
+      await expect(canvas).toHaveAttribute('data-walk-ready', 'true', expectOptions);
+      const sceneCanvas = initialCanvas || await canvas.elementHandle();
+      assert(sceneCanvas, 'welcome canvas exists');
+      const panel = welcome.getByRole('region', { name: 'Controles de caminata' });
+      await expect(panel).toBeVisible(expectOptions);
+      await expect(welcome).toHaveClass(/walking/, expectOptions);
+      if (reducedMotion === 'reduce') await expect(welcome).not.toHaveClass(/walk-transitioning/);
+      assert.equal(await sceneCanvas.evaluate(element => element === document.querySelector('.church-welcome__canvas')), true,
+        'the walking mode must keep the original canvas mounted');
+      await expect(page.locator('.church-walk-dialog')).toHaveCount(0, expectOptions);
       await expect.poll(() => Boolean(modelResponse), expectOptions).toBe(true);
       const response = modelResponse;
       assert(response.ok(), `${origin}: B32 model HTTP ${response.status()}`);
       assert.deepEqual(await response.body(), expectedModel, `${origin}: served asset differs from sanitized local GLB`);
-      const toggle = dialog.getByRole('button', { name: 'Caminar por el edificio' });
-      await expect(toggle).toBeEnabled(expectOptions);
-      await expect(dialog.locator('canvas')).toBeVisible(expectOptions);
-      await toggle.click();
-      const panel = dialog.getByRole('region', { name: 'Controles de caminata' });
-      await expect(panel).toBeVisible(expectOptions);
-      await expect(dialog.locator('.church-walk-ui')).toHaveClass(/walking/, expectOptions);
       await panel.getByRole('button', { name: 'Agacharse' }).click();
-      await expect(dialog.locator('#walk-crouch')).toHaveAttribute('aria-pressed', 'true', expectOptions);
-      if (device.hasTouch) await expect(dialog.locator('#walk-joystick')).toBeVisible(expectOptions);
+      await expect(welcome.locator('#walk-crouch')).toHaveAttribute('aria-pressed', 'true', expectOptions);
+      if (device.hasTouch) await expect(welcome.locator('#walk-joystick')).toBeVisible(expectOptions);
       await panel.getByText('Zonas y guías', { exact: true }).click();
       const zones = panel.getByRole('combobox', { name: 'Zona de destino' });
       await expect(zones.locator('option')).toHaveCount(11, expectOptions);
       await zones.selectOption({ label: 'Altar' });
       await panel.getByRole('button', { name: 'Ir a zona' }).click();
-      await expect(dialog.locator('#walk-status')).toHaveText('Altar', expectOptions);
-      await panel.getByRole('button', { name: 'Salir de caminata' }).click();
+      await expect(welcome.locator('#walk-status')).toHaveText('Altar', expectOptions);
+      if (origin === 'welcome') await page.keyboard.press('Escape');
+      else await panel.getByRole('button', { name: 'Salir de caminata' }).click();
       await expect(panel).toBeHidden(expectOptions);
-      if (closeWithEscape) await page.keyboard.press('Escape');
-      else await dialog.getByRole('button', { name: 'Cerrar recorrido' }).click();
-      await expect(dialog).toHaveCount(0, expectOptions);
-      try { await expect(trigger).toBeFocused({ timeout: 3000 }); } catch { failures.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, error: 'focus was not restored after closing walkthrough' }); }
+      await expect(welcome).not.toHaveClass(/walking|walk-transitioning/, expectOptions);
+      assert.equal(await sceneCanvas.evaluate(element => element === document.querySelector('.church-welcome__canvas')), true,
+        'returning to orbit must retain the canvas');
+      await expect(welcome.locator('#walk-toggle')).toBeFocused({ timeout: 5000 });
+      await welcome.getByRole('button', { name: origin === 'map' ? 'Volver al mapa' : 'Entrar' }).click();
+      await expect(welcome).toHaveCount(0, expectOptions);
+      if (origin === 'map') {
+        try { await expect(trigger).toBeFocused({ timeout: 3000 }); } catch { failures.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, error: 'focus was not restored to the map' }); }
+      }
       assert.deepEqual(errors.slice(baselineErrors), [], `${origin}: console/page errors while walkthrough was open`);
       results.push({ device: device.name, theme: device.colorScheme, live, reducedMotion, origin, modelBytes: expectedModel.length, status: 'passed' });
       console.log(JSON.stringify(results.at(-1)));
     }
 
-    await verifyWalk('welcome', trigger, true);
-    await expect(welcome).toBeVisible(expectOptions);
-    await welcome.getByRole('button', { name: 'Entrar' }).click();
-    await expect(welcome).toHaveCount(0, expectOptions);
+    await verifyWalk('welcome', trigger);
     const map = page.locator('.milagro');
     await map.scrollIntoViewIfNeeded({ timeout });
     await map.getByRole('button', { name: 'Milagro, Ecuador' }).click({ timeout });

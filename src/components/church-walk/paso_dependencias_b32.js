@@ -51,8 +51,10 @@ export function createPasoDependencia(root, names, mode = 'hinge') {
       world: object.matrixWorld.clone(), inverse: object.parent.matrixWorld.clone().invert() };
   });
   const axis = bounds.max.x - bounds.min.x > bounds.max.z - bounds.min.z ? 'x' : 'z';
+  const span = bounds.max[axis] - bounds.min[axis];
+  const hinge = typeof mode === 'object' ? mode : {};
   const pivot = bounds.getCenter(new Vector3());
-  pivot[axis] = bounds.min[axis];
+  pivot[axis] = hinge.hinge === 'max' ? bounds.max[axis] : bounds.min[axis];
   const toOrigin = new Matrix4().makeTranslation(-pivot.x,-pivot.y,-pivot.z);
   const back = new Matrix4().makeTranslation(pivot.x,pivot.y,pivot.z);
   const motion = new Matrix4(), local = new Matrix4();
@@ -65,10 +67,15 @@ export function createPasoDependencia(root, names, mode = 'hinge') {
     for (const { object, center, initial, world, inverse } of items) {
       if (mode === 'front') {
         motion.makeTranslation((center.x < 10 ? -1 : 1)*1.31*t,0,0);
+      } else if (mode === 'street') {
+        // Each complete leaf slides away from the doorway at the same speed.
+        motion.makeTranslation((center.x < 10 && !/^ID1415/.test(object.name) ? -1 : 1)*(span/2+.04)*t,0,0);
       } else if (mode === 'gate') {
         motion.makeTranslation(-(bounds.max.x-bounds.min.x+.04)*t,0,0);
       } else {
-        const direction = axis === 'x' || center.x < 10 ? 1 : -1;
+        // Apply the same rotation to every part of one leaf; using each
+        // part's center could split a multi-material door in half.
+        const direction = hinge.direction ?? (axis === 'x' || pivot.x < 10 ? 1 : -1);
         motion.makeRotationY(direction*t*Math.PI/2).premultiply(back).multiply(toOrigin);
       }
       local.copy(inverse).multiply(motion).multiply(world);
@@ -76,7 +83,22 @@ export function createPasoDependencia(root, names, mode = 'hinge') {
       object.updateMatrixWorld(true);
     }
   }
-  return { available:true, owns: o => owned.has(o), update,
+  // The closing path covers the swept volume, not only the threshold. Keep a
+  // visitor in a hinge swing or sliding track from being trapped by the leaf.
+  const swept = bounds.clone();
+  const originalCenter = bounds.getCenter(new Vector3());
+  if (mode === 'front') swept.expandByVector(new Vector3(1.32,0,0));
+  else if (mode === 'street') swept.expandByVector(new Vector3(span/2+.04,0,0));
+  else if (mode === 'gate') swept.min.x -= span+.04;
+  else {
+    const direction = hinge.direction ?? (axis === 'x' || pivot.x < 10 ? 1 : -1);
+    const box = bounds.clone().applyMatrix4(new Matrix4().makeRotationY(direction*Math.PI/2).premultiply(back).multiply(toOrigin));
+    swept.union(box);
+  }
+  const occupied = (x,y,z) => y + 1.72 > swept.min.y && y < swept.max.y &&
+    x >= swept.min.x-.24 && x <= swept.max.x+.24 && z >= swept.min.z-.24 && z <= swept.max.z+.24;
+  return { available:true, owns: o => owned.has(o), update, occupied,
+    center:originalCenter, bounds,
     setOpen(open) { target = Number(open); },
     toggle() { target = 1-target; },
     dispose() { target = 0; while (progress > 0) update(.1); split?.restore(); },

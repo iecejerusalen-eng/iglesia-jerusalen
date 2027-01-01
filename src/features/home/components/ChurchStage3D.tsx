@@ -1,21 +1,25 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { loadBuilding, installDetail, release, lowPower3D } from './churchExterior';
+import { installWalkUI } from '../../../components/church-walk/visor_walk_b32.js';
 type StageProps = {
   mode: 'intro' | 'entering' | 'companion';
   onUnavailable: () => void;
   autoRotate: boolean;
+  autoWalk?: boolean;
   command: { id: number; action: 'zoom-in' | 'zoom-out' | 'reset' } | null;
 };
 
-export default function ChurchStage({ mode, onUnavailable, autoRotate, command }: StageProps) {
+export default function ChurchStage({ mode, onUnavailable, autoRotate, autoWalk = false, command }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(mode);
   const autoRotateRef = useRef(autoRotate);
   const commandRef = useRef(command);
+  const autoWalkRef = useRef(autoWalk);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   useEffect(() => { autoRotateRef.current = autoRotate; }, [autoRotate]);
   useEffect(() => { commandRef.current = command; }, [command]);
+  useEffect(() => { autoWalkRef.current = autoWalk; }, [autoWalk]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -34,28 +38,33 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     renderer.toneMappingExposure = 0.9;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 240);
     const pivot = new THREE.Group();
     scene.add(pivot);
     let alive = true;
     let detail: ReturnType<typeof installDetail> | undefined;
+    const modelCenter = new THREE.Vector3();
+    let modelFactor = 1;
+    const controls = { enabled: true, target: modelCenter, update() {} };
+    let cleanupWalk: (() => void) | undefined;
+    let autoWalkFrame = 0;
     let modelWidth = 8;
     let modelHeight = 5;
     let modelDepth = 5;
     let contactShadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
-    void loadBuilding(true).then(model => {
+    // Preserve every named mesh and use the original metre coordinates for walking.
+    void loadBuilding(false).then(model => {
       if (!alive) { release(model); return; }
       const box = new THREE.Box3().setFromObject(model);
       const dimensions = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
+      box.getCenter(modelCenter);
       const factor = 8 / Math.max(dimensions.x, dimensions.y, dimensions.z);
-      model.position.copy(center).multiplyScalar(-factor);
-      model.scale.setScalar(factor);
+      modelFactor = factor;
       modelWidth = dimensions.x * factor;
       modelHeight = dimensions.y * factor;
       modelDepth = dimensions.z * factor;
       pivot.add(model);
-      detail = installDetail(scene, canvas, () => {});
+      detail = installDetail(scene, canvas, scheduleFrame);
 
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 128;
@@ -77,10 +86,23 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
         });
         contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
         contactShadow.rotation.x = -Math.PI / 2;
-        contactShadow.position.y = -modelHeight / 2 - 0.025;
-        contactShadow.scale.set(modelWidth * 1.3, modelDepth * 1.3, 1);
+        contactShadow.position.set(modelCenter.x, box.min.y - 0.025 / factor, modelCenter.z);
+        contactShadow.scale.set(dimensions.x * 1.3, dimensions.z * 1.3, 1);
         scene.add(contactShadow);
       }
+      const uiRoot = canvas.closest<HTMLDivElement>('.church-welcome__dialog');
+      if (uiRoot?.querySelector('#walk-toggle')) {
+        cleanupWalk = installWalkUI({
+          sceneRoot: model, camera, renderer, controls, requestRender: scheduleFrame, uiRoot, inline: true
+        });
+        // Wait for the orbit to have painted at least once before approaching.
+        if (autoWalkRef.current) {
+          autoWalkFrame = requestAnimationFrame(() => {
+            autoWalkFrame = requestAnimationFrame(() => uiRoot.querySelector<HTMLButtonElement>('#walk-toggle')?.click());
+          });
+        }
+      }
+      canvas.dataset.walkReady = 'true';
     }).catch(() => { if (alive) onUnavailable(); });
 
     let frame = 0;
@@ -160,7 +182,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
     canvas.addEventListener('webglcontextlost', contextLostHandler);
     document.addEventListener('visibilitychange', visibilityChanged);
     const pointerDown = (event: PointerEvent) => {
-      if (modeRef.current === 'entering') return;
+      if (!controls.enabled || modeRef.current === 'entering') return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       lastInteraction = performance.now();
       hasInteracted = true;
@@ -175,6 +197,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       }
     };
     const pointerMove = (event: PointerEvent) => {
+      if (!controls.enabled) return;
       const previous = pointers.get(event.pointerId);
       if (!previous) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -206,6 +229,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       if (pointers.size === 0) canvas.classList.remove('is-dragging');
     };
     const wheel = (event: WheelEvent) => {
+      if (!controls.enabled) return;
       if (modeRef.current === 'intro' && event.currentTarget === canvas) {
         event.preventDefault();
         targetZoom = clampZoom(targetZoom * Math.exp(-THREE.MathUtils.clamp(event.deltaY, -300, 300) * 0.001));
@@ -218,6 +242,7 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       scrollVelocity = THREE.MathUtils.clamp(scrollVelocity, -3.2, 3.2);
     };
     const keyboard = (event: globalThis.KeyboardEvent) => {
+      if (!controls.enabled) return;
       if (modeRef.current !== 'intro') return;
       let handled = true;
       if (event.key === 'ArrowLeft') yaw -= 0.18;
@@ -271,6 +296,14 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       }
       const dt = Math.min((time - (lastTime || time)) / 1000, 0.05);
       lastTime = time;
+      if (!controls.enabled) {
+        // The existing controller owns the exact camera during the walk.
+        if (contactShadow) contactShadow.visible = false;
+        try { renderer.render(scene, camera); }
+        catch { contextLost = true; onUnavailable(); }
+        return;
+      }
+      if (contactShadow) contactShadow.visible = true;
       const currentMode = modeRef.current;
       const requested = commandRef.current;
       if (requested && requested.id !== handledCommand) {
@@ -304,7 +337,9 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       if (!dragging && !resetting) yaw += autoSpeed * dt;
       scrollVelocity *= Math.exp(-dt * 3.5);
       zoom = THREE.MathUtils.damp(zoom, currentMode === 'intro' ? targetZoom : 1, 6, dt);
-      pivot.rotation.set(pitch, yaw, 0);
+      // Orbit the camera around an unscaled building; all collision and
+      // door coordinates remain in their original world-space positions.
+      const inverseOrbit = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0)).invert();
 
       const aspect = Math.max(camera.aspect, 0.25);
       const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
@@ -317,8 +352,9 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       cameraDistance = cameraDistance
         ? THREE.MathUtils.lerp(cameraDistance, targetDistance, 1 - Math.exp(-dt * 3))
         : targetDistance;
-      camera.position.set(0, cameraDistance * 0.1, cameraDistance);
-      camera.lookAt(0, 0, 0);
+      camera.position.set(0, cameraDistance * .1 / modelFactor, cameraDistance / modelFactor).applyQuaternion(inverseOrbit).add(modelCenter);
+      camera.up.set(0, 1, 0).applyQuaternion(inverseOrbit);
+      camera.lookAt(modelCenter);
       try {
         renderer.render(scene, camera);
       } catch {
@@ -344,6 +380,8 @@ export default function ChurchStage({ mode, onUnavailable, autoRotate, command }
       canvas.removeEventListener('keydown', keyboard);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('scroll', scroll);
+      window.cancelAnimationFrame(autoWalkFrame);
+      cleanupWalk?.();
       detail?.dispose();
       release(pivot);
       if (contactShadow) {

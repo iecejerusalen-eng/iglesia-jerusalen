@@ -1,3 +1,7 @@
+## 1-ene-2027 — Recorrido 3D integrado en bienvenida
+
+La bienvenida mantiene el mismo modelo y lienzo para la órbita y la caminata en primera persona. La cámara orbita en coordenadas reales y se acerca al patio con una transición breve que respeta el movimiento reducido. El mapa abre la experiencia directamente en caminata y permite regresar al mapa. Controles táctiles y de teclado, puertas y destinos comparten el controlador existente. Prueba de integración en scripts/qa-church-walk.mjs.
+
 ## 27-dic-2026 — Contacto, cumpleaños y ministerios
 
 Se ajustaron el contraste y los espacios de carga. El mapa se carga al acercarse y la portada de contacto usa imágenes adaptables. Compilación y lint aprobados.

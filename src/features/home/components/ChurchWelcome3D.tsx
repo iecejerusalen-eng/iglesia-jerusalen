@@ -1,8 +1,8 @@
 import { ChurchTour } from './ChurchTour';
-import { ChurchWalk } from './ChurchWalk';
+import { WalkHUD } from '../../../components/church-walk/WalkHUD';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { Footprints, Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { GlobalErrorBoundary } from '../../../components/common/ErrorBoundary';
 import './church-welcome-3d.css';
 
@@ -22,6 +22,8 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   const [phase, setPhase] = useState<Phase>('hidden');
   const [unavailable, setUnavailable] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [autoWalk, setAutoWalk] = useState(false);
+  const externalTrigger = useRef<HTMLElement | null>(null);
   const [command, setCommand] = useState<{ id: number; action: 'zoom-in' | 'zoom-out' | 'reset' } | null>(null);
   const commandId = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -33,7 +35,6 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
     const media = window.matchMedia(MOBILE_VIEWPORT_QUERY);
     const syncViewport = () => {
       setIsMobileViewport(media.matches);
-      if (media.matches) setPhase('hidden');
     };
 
     syncViewport();
@@ -45,7 +46,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
     rememberVisit();
     setPhase('hidden');
     window.cancelAnimationFrame(focusFrameRef.current);
-    focusFrameRef.current = window.requestAnimationFrame(() => replayRef.current?.focus());
+    focusFrameRef.current = window.requestAnimationFrame(() => { (externalTrigger.current || replayRef.current)?.focus({ preventScroll: true }); externalTrigger.current = null; });
   }, []);
 
   const enter = useCallback(() => {
@@ -61,16 +62,31 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
     rememberVisit();
     setPhase('hidden');
     window.cancelAnimationFrame(focusFrameRef.current);
-    focusFrameRef.current = window.requestAnimationFrame(() => replayRef.current?.focus());
+    focusFrameRef.current = window.requestAnimationFrame(() => { (externalTrigger.current || replayRef.current)?.focus({ preventScroll: true }); externalTrigger.current = null; });
   }, []);
 
   const start = () => {
     window.cancelAnimationFrame(focusFrameRef.current);
-    setUnavailable(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setUnavailable(false);
+    setAutoWalk(false);
     setAutoRotate(true);
     setCommand(null);
     setPhase('intro');
   };
+
+  useEffect(() => {
+    const fromMap = (event: Event) => {
+      const trigger = (event as CustomEvent<HTMLElement>).detail;
+      externalTrigger.current = trigger || null;
+      setUnavailable(false);
+      setAutoRotate(false);
+      setCommand(null);
+      setAutoWalk(true);
+      setPhase('intro');
+    };
+    window.addEventListener('church-walk-open', fromMap);
+    return () => window.removeEventListener('church-walk-open', fromMap);
+  }, []);
 
   const sendCommand = (action: 'zoom-in' | 'zoom-out' | 'reset') => {
     if (action === 'reset') setAutoRotate(false);
@@ -98,14 +114,14 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
 
   useEffect(() => {
     if (phase !== 'entering') return;
-    const timer = window.setTimeout(finish, 1100);
+    const timer = window.setTimeout(finish, autoWalk ? 550 : 1100);
     return () => window.clearTimeout(timer);
-  }, [phase, finish]);
+  }, [phase, finish, autoWalk]);
 
   useEffect(() => {
     if (phase !== 'intro' && phase !== 'entering') return;
     const onEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); skip(); }
+      if (event.key === 'Escape' && !dialogRef.current?.matches('.walking')) { event.preventDefault(); skip(); }
     };
     window.addEventListener('keydown', onEscape);
     return () => window.removeEventListener('keydown', onEscape);
@@ -114,7 +130,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' && event.target === dialogRef.current) { event.preventDefault(); enter(); }
     if (event.key !== 'Tab' || !dialogRef.current) return;
-    const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), canvas[tabindex="0"]'));
+    const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), select, input, summary, canvas[tabindex="0"]')).filter(element => element.getClientRects().length);
     if (!controls.length) { event.preventDefault(); dialogRef.current.focus(); return; }
     const first = controls[0];
     const last = controls[controls.length - 1];
@@ -138,7 +154,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
   return (
     <>
       {visible && (
-        <div ref={dialogRef} className="church-welcome__dialog" onKeyDown={handleKeys} role="dialog" aria-modal="true" aria-label="Bienvenida a Iglesia Jerusalén" tabIndex={-1}>
+        <div ref={dialogRef} className="church-welcome__dialog church-walk-ui" data-from-map={autoWalk} onKeyDown={handleKeys} role="dialog" aria-modal="true" aria-label="Bienvenida a Iglesia Jerusalén" tabIndex={-1}>
         <div className={`church-welcome__stage church-welcome__stage--${phase}`}>
           <div className="church-welcome__sky" aria-hidden="true" />
           <div className="church-welcome__cloud church-welcome__cloud--left" aria-hidden="true" />
@@ -148,7 +164,7 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
           {!unavailable ? (
             <GlobalErrorBoundary fallback={churchFallbackImage} onError={markUnavailable}>
               <Suspense fallback={churchFallbackImage}>
-                <ChurchStage mode={phase} onUnavailable={markUnavailable} autoRotate={autoRotate} command={command} />
+                <ChurchStage mode={phase} onUnavailable={markUnavailable} autoRotate={autoRotate} autoWalk={autoWalk} command={command} />
               </Suspense>
             </GlobalErrorBoundary>
           ) : (
@@ -173,13 +189,18 @@ export function ChurchWelcome3D({ mobileHost }: { mobileHost?: HTMLElement | nul
             </>
           )}
           <div className="ij-entry">
-          {phase === 'intro' && <><ChurchTour /><ChurchWalk /></>}
+          {phase === 'intro' && <><ChurchTour />{!unavailable && (
+            <button id="walk-toggle" type="button" className="ij-visit" disabled aria-label="Caminar por la iglesia en 3D">
+              <Footprints size={18} aria-hidden="true" /> <span>Caminar 3D</span>
+            </button>
+          )}</>}
           <button type="button" className="church-welcome__enter" onClick={enter} disabled={phase === 'entering'}>
-            Entrar <span aria-hidden="true">↗</span>
+            {autoWalk ? 'Volver al mapa' : 'Entrar'} <span aria-hidden="true">↗</span>
           </button>
           </div>
         </div>
       )}
+        <WalkHUD uiRoot={dialogRef} />
         </div>
       )}
       {!overlay && mobileAction}

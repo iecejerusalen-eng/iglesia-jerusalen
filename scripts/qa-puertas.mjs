@@ -36,20 +36,10 @@ const root=new THREE.Group(); for(const i of doc.scenes[doc.scene||0].nodes)root
 import { reparar } from '../src/components/church-walk/reparaciones.js'
 reparar(root)
 import assert from 'node:assert/strict';
-import { accesos } from '../src/components/church-walk/accesos.js';
-import { createPasoVirtualParv } from '../src/components/church-walk/paso_virtual_b32.js';
-import { createPasoVirtualTerraza } from '../src/components/church-walk/paso_terraza_virtual_b32.js';
-import { createPasoDependencia } from '../src/components/church-walk/paso_dependencias_b32.js';
+import { puertasEdificio } from '../src/components/church-walk/puertas.js';
 
-const doors = [
-  ...accesos(root),
-  { label:'parvulitos', model:createPasoVirtualParv(root) },
-  { label:'terraza', model:createPasoVirtualTerraza(root) },
-  ...['Pastor','Secretaría'].map(label => ({
-    label, model:createPasoDependencia(root, ['Panel puerta '+label,'Panel puerta '+label+'.001','Puerta '+label])
-  }))
-];
-assert.equal(doors.length,6);
+const doors = puertasEdificio(root);
+assert.equal(doors.length,15);
 const owners = new Set();
 for (const { label, model } of doors) {
   assert.ok(model.available, label);

@@ -1054,3 +1054,10 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ### Seguridad
 - El catálogo, las opciones de compra y el retiro dejan de ser accesibles para visitantes mientras la tienda pública esté oculta; las personas autorizadas conservan la gestión desde el panel.
+## [1.14.129] - 2027-01-01
+
+### Mejorado
+- El recorrido en primera persona se integra en la bienvenida y se abre desde el mapa sin un segundo diálogo.
+- Las puertas del salón infantil y secretaría cuentan con apertura, cierre y descansos virtuales protegidos.
+- Se ajustaron las rejas de fachada y los herrajes de los baños. Se amplió la verificación de cruces y colisiones.
+- Los descansos de las dos puertas son reconstrucciones provisionales. Las fotos disponibles no muestran su lado opuesto.

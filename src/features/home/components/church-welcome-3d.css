@@ -28,3 +28,94 @@
 .church-welcome__stage--entering .church-welcome__cloud,.church-welcome__stage--companion .church-welcome__cloud,.church-welcome__stage--entering .church-welcome__ground::before,.church-welcome__stage--companion .church-welcome__ground::before{animation-play-state:paused}
 @media(max-width:700px){.church-welcome__stage--entering,.church-welcome__stage--companion{inset:calc(52% - 40px) auto auto 6px;width:80px;height:80px}.church-welcome__enter{bottom:calc(24px + env(safe-area-inset-bottom))}.church-welcome__replay{bottom:calc(84px + env(safe-area-inset-bottom))}.church-welcome__hint{bottom:calc(82px + env(safe-area-inset-bottom));font-size:11px}.church-welcome__hint-desktop{display:none}.church-welcome__hint-mobile{display:inline}.church-welcome__tools{right:12px;top:calc(12px + env(safe-area-inset-top))}.church-welcome__tools button{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.church-welcome__cloud,.church-welcome__ground::before{animation:none}.church-welcome__stage,.church-welcome__overlay{transition:none}}
+
+/* First-person controls float over the existing welcome canvas. */
+.church-welcome__dialog.church-walk-ui {
+  position: fixed; inset: 0; display: block; --walk-panel-height: 92px;
+}
+.church-welcome__dialog [hidden] { display: none !important; }
+.church-welcome__dialog.walking .church-welcome__overlay,
+.church-welcome__dialog.walk-transitioning .church-welcome__overlay { display: none; }
+.church-welcome__dialog.walking .church-welcome__canvas { cursor: grab; }
+.church-welcome__dialog.walk-transitioning::after {
+  content: ""; position: absolute; z-index: 2147483002; inset: 0;
+  pointer-events: none; background: #102b48; opacity: 0;
+  animation: church-walk-cross 1300ms ease both;
+}
+@keyframes church-walk-cross { 0%, 100% {opacity:0} 38%, 62% {opacity:.94} }
+@media (prefers-reduced-motion: reduce) {
+  .church-welcome__dialog.walk-transitioning::after { animation: none; }
+}
+.church-welcome__dialog #walk-panel {
+  --walk-bg: #fffef8ef; --walk-fg: #16334e; --walk-subtle: #435e76;
+  --walk-btn: #ffffffd9; --walk-edge: #b9d2e3; --walk-primary: #14446c;
+  z-index: 2147483002; position: absolute;
+  width: min(860px, calc(100% - 32px)); left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom)); max-height: min(42dvh, 370px);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: .65rem .8rem; border: 1px solid var(--walk-edge); border-radius: 18px;
+  background: var(--walk-bg); color: var(--walk-fg); backdrop-filter: blur(18px);
+  box-shadow: 0 14px 45px #081c3a38; font: 500 .86rem/1.4 Inter,system-ui,sans-serif;
+}
+.dark .church-welcome__dialog #walk-panel {
+  --walk-bg: #0b2038f2; --walk-fg: #eaf6ff; --walk-subtle: #bdd8ef;
+  --walk-btn: #183752; --walk-edge: #416282; --walk-primary: #1f6a9e;
+}
+.church-welcome__dialog .church-walk-buttons, .church-welcome__dialog #walk-locations nav {
+  display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
+}
+.church-welcome__dialog #walk-panel button, .church-welcome__dialog #walk-panel select {
+  color: var(--walk-fg); background: var(--walk-btn); border: 1px solid var(--walk-edge);
+  border-radius: 9px; min-height: 40px; padding: .4rem .65rem; font: 600 .78rem/1.2 Inter,system-ui,sans-serif;
+}
+.church-welcome__dialog #walk-panel button:hover { border-color: var(--walk-primary); }
+.church-welcome__dialog #walk-panel :is(button, select, summary, input):focus-visible,
+.church-welcome__dialog #walk-toggle:focus-visible, .church-welcome__dialog .church-welcome__canvas:focus-visible {
+  outline: 3px solid #58a6f4; outline-offset: 2px;
+}
+.church-welcome__dialog #walk-panel #walk-exit, .church-welcome__dialog #walk-panel #walk-door {
+  background: var(--walk-primary); border-color: var(--walk-primary); color: #fff;
+}
+.church-welcome__dialog #walk-status { margin-right: auto; font-size: .82rem; }
+.church-welcome__dialog #walk-panel p { color: var(--walk-subtle); font-size: .78rem; margin: .35rem 0; }
+.church-welcome__dialog #walk-locations { border-top: 1px solid var(--walk-edge); padding-top: .4rem; }
+.church-welcome__dialog #walk-locations summary { cursor: pointer; font-weight: 700; min-height: 30px; }
+.church-welcome__dialog #walk-locations nav { margin: .3rem 0; }
+.church-welcome__dialog #walk-locations label { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
+.church-welcome__dialog #walk-guide-info { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; }
+.church-welcome__dialog #walk-guide-arrow { font-size: 1.4rem; font-weight: 700; }
+.church-welcome__dialog #walk-touch {
+  z-index: 2147483002; position: absolute; left: 16px;
+  bottom: calc(var(--walk-panel-height) + 28px + env(safe-area-inset-bottom));
+}
+.church-welcome__dialog #walk-joystick {
+  display: grid; place-items: center; width: 94px; height: 94px;
+  border: 2px solid #fff9; background: #132d45a8; border-radius: 50%;
+  touch-action: none; cursor: grab;
+}
+.church-welcome__dialog #walk-joystick span {
+  width: 38px; height: 38px; border-radius: 50%; background: #fff; opacity: .85;
+  transform: translate(var(--stick-x, 0px), var(--stick-y, 0px)); pointer-events: none;
+}
+.church-welcome__dialog #walk-look, .church-welcome__dialog .church-walk-touch-help { display: none; }
+.church-welcome__dialog #walk-toggle:disabled { opacity: .65; cursor: wait; }
+@media (pointer: coarse) {
+  .church-welcome__dialog .church-walk-desktop-help { display: none; }
+  .church-welcome__dialog .church-walk-touch-help { display: block; }
+}
+@media (max-width: 640px) {
+  .church-welcome__dialog #walk-panel { max-height: 42dvh; width: calc(100% - 16px); padding: .55rem; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .church-welcome__dialog #walk-panel :is(button, select) { min-height: 44px; }
+  .church-welcome__dialog #walk-status { width: 100%; }
+  .church-welcome__dialog #walk-touch { left: 10px; bottom: calc(var(--walk-panel-height) + 20px + env(safe-area-inset-bottom)); }
+}
+@media (pointer: fine) {
+  .church-welcome__dialog #walk-touch { display: none; }
+}
+.church-welcome__dialog[data-from-map=true] .church-welcome__stage--entering {
+  inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0;
+  box-shadow: none; opacity: 0; transition: opacity .55s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .church-welcome__dialog[data-from-map=true] .church-welcome__stage--entering { transition: none; }
+}
