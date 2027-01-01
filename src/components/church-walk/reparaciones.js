@@ -1,6 +1,12 @@
 import { frente } from './frente.js';
 import { repairFrontOpeningB32 } from './reparaciones_accesos_b32.js';
 import { repararEscaleraB3 } from './escaleras.js';
+import { limpiarMuroIzquierdo } from './limpiar_muro.js';
+import { repararMurosB3 } from './muros_b3.js';
+import { repararVidrios } from './vidrios.js';
+import { repararVentanasExteriores } from './ventanas_exteriores.js';
+import { repararVentanasAulas } from './ventanas_aulas.js';
+import { repararVentanasInteriores } from './ventanas_interiores.js';
 import { Vector3, BoxGeometry, DoubleSide, Mesh, MeshStandardMaterial } from 'three';
 
 // B32, node 873: the left continuous wall has open welded edges in its
@@ -8,10 +14,16 @@ import { Vector3, BoxGeometry, DoubleSide, Mesh, MeshStandardMaterial } from 'th
 // openings or alter stair geometry without the corresponding site dimensions.
 export function reparar(root) {
   root.updateMatrixWorld(true);
+  limpiarMuroIzquierdo(root);
   repairFrontOpeningB32(root);
   repararEscaleraB3(root);
   frente(root);
   completarAccesoAltar(root);
+  repararMurosB3(root);
+  repararVidrios(root);
+  repararVentanasInteriores(root);
+  repararVentanasExteriores(root);
+  repararVentanasAulas(root);
   root.traverse(object => {
     if (!object.isMesh || !object.name.startsWith('BLOQUES') ||
         !object.name.replace(/_/g, ' ').includes('muro lateral izquierdo continuo')) return;

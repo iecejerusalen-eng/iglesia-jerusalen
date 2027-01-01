@@ -1,3 +1,10 @@
+## [1.14.127] - 2027-01-01
+
+### Corregido
+- Se cerró el hueco de la fachada del bloque B3 bajo los ventanales y junto a la escalera, con unión a los laterales y al borde de los vanos.
+- Se corrigieron superficies que tapaban los ventanales de la nave y del salón infantil, y se ajustaron los cristales y las cortinas de las aulas según las fotografías.
+- Se añadieron pruebas geométricas de ventanas y muros, incluida la continuidad del cerramiento B3.
+
 ## [1.14.126] - 2026-12-31
 
 ### Mejorado
