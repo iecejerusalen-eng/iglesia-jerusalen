@@ -1,3 +1,7 @@
+## Actualización 1.14.125
+
+Partiendo del GLB de 1.14.124, aplicar en orden los generadores de [instrumentos](instrumentos35.md), [púlpito](pulpito35.md) y [butacas](butacas35.md), siempre con archivos intermedios distintos. El resultado ocupa 12.307.016 bytes. El visor compartido retira las piezas anteriores de las mallas combinadas, baja los monitores al primer nivel y completa los dos arranques de escalera con medidas estimadas. La evaluación inferior corresponde a la versión anterior.
+
 # Recursos de Taller 3D en el recorrido b32
 
 Los recursos siguientes provienen de la biblioteca local de Taller

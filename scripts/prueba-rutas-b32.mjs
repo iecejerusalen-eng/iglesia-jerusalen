@@ -80,3 +80,19 @@ test('return33',[18.91,15.92,-28.85],[...route].reverse().concat([[10,-15]]),fal
 if (!results.nave33.completed || !results.return33.completed || results['front closed'].completed) process.exitCode=1;
 
 test('B3 descenso completo',[18.91,15.91,-28.85],[[18.91,-25.4,13.56],[17.54,-25.4,13.56],[17.54,-28.85,11.21],[18.91,-28.85,11.21],[18.91,-25.4,8.86],[17.54,-25.4,8.86],[17.54,-28.9,6.5],[18.91,-28.9,6.5],[18.91,-25.4,5.12],[17.54,-25.4,5.12],[17.54,-28.96,3.74],[19.05,-28.96,3.74],[19.05,-23,2.55],[19.05,-18.3,.03]]);
+
+// Test at standing height with both stair flights and the three aisles.
+for (const x of [5.5,10,14.5]) {
+  for (const [from,to] of [[-15,-22],[-22,-15]]) {
+    test('aisle '+x+' from '+from,[x,.03,from],[[x,to,.03]]);
+  }
+}
+for (const x of [5.7,14.3]) {
+  const a=x<10?9.25:10.75;
+  const points=[[x,-22],[x,-26.24,1],[a,-26.24,1],[a,-27.02,1],[10,-27.02,1]];
+  test('pulpit up '+x,[x,.03,-22],points);
+  test('pulpit down '+x,[10,1,-27.02],points.slice(0,-1).reverse());
+}
+for (const [name,result] of Object.entries(results)) {
+  if (name !== 'front closed' && !result.completed) process.exitCode=1;
+}

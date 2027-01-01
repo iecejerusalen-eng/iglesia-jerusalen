@@ -1,3 +1,9 @@
+## [1.14.125] - 2026-12-31
+
+### Mejorado
+- Se renovaron las 100 butacas de la nave, el púlpito de madera, la batería y la guitarra eléctrica con recursos de Taller 3D.
+- Se completaron los escalones inferiores y se despejó el paso hacia el púlpito por ambos lados.
+
 ## [1.14.124] - 2026-12-31
 
 ### Mejorado
