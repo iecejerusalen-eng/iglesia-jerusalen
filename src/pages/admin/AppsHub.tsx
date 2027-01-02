@@ -52,6 +52,15 @@ function formatDateEs(iso: string | null): string {
   });
 }
 
+function formatReleaseTitle(release: GitHubRelease): string {
+  const rawName = (release.name ?? '').trim();
+  const normalized = rawName.toLowerCase();
+  if (normalized.includes('jerusalén control') || normalized.includes('jerusalen control')) {
+    return rawName;
+  }
+  return `Jerusalén Control ${rawName || release.tag_name}`;
+}
+
 function readStoredRepo(): string {
   try {
     const saved = window.localStorage.getItem(REPO_STORAGE_KEY);
@@ -136,6 +145,9 @@ export default function AppsHub() {
 
   const exeAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
   const msiAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
+  const checksumAsset = latestRelease?.assets.find(
+    (a) => a.name.toLowerCase() === 'sha256sums.txt'
+  );
   const totalDownloads = useMemo(() => {
     return releases.reduce(
       (sum, rel) => sum + rel.assets.reduce((aSum, asset) => aSum + asset.download_count, 0),
@@ -328,9 +340,7 @@ export default function AppsHub() {
             </div>
 
             <h2 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
-              {latestRelease
-                ? `Jerusalén Control ${latestRelease.name || latestRelease.tag_name}`
-                : 'Jerusalén Control'}
+              {latestRelease ? formatReleaseTitle(latestRelease) : 'Jerusalén Control'}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {latestRelease
@@ -380,6 +390,18 @@ export default function AppsHub() {
               >
                 <Download className="h-4 w-4" />
                 .msi ({formatMb(msiAsset.size)})
+              </a>
+            )}
+
+            {checksumAsset && (
+              <a
+                href={checksumAsset.browser_download_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                SHA-256
               </a>
             )}
           </div>

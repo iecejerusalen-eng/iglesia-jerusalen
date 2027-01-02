@@ -1,3 +1,8 @@
+## [1.14.135] - 2027-01-02
+
+### Mejorado
+- Se corrigió el título duplicado (`Jerusalén Control Jerusalén Control vX.Y.Z`) en `/admin/apps` y se añadió la insignia de verificación `SHA-256` cuando el release incluye `SHA256SUMS.txt`.
+
 ## [1.14.134] - 2027-01-01
 
 ### Corregido
