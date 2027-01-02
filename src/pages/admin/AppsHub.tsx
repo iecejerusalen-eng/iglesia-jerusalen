@@ -143,13 +143,9 @@ export default function AppsHub() {
     return visibleReleases[0];
   }, [visibleReleases]);
 
-  const previousReleases = useMemo(() => {
-    if (!latestRelease) return [];
-    return visibleReleases.filter((r) => r.id !== latestRelease.id).slice(0, 5);
-  }, [latestRelease, visibleReleases]);
-
   const exeAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
   const msiAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
+  const apkAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.apk'));
   const checksumAsset = latestRelease?.assets.find(
     (a) => a.name.toLowerCase() === 'sha256sums.txt'
   );
@@ -420,6 +416,16 @@ export default function AppsHub() {
               </a>
             )}
 
+            {apkAsset && (
+              <a
+                href={apkAsset.browser_download_url}
+                className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <Download className="h-4 w-4" />
+                .apk ({formatMb(apkAsset.size)})
+              </a>
+            )}
+
             {checksumAsset && (
               <a
                 href={checksumAsset.browser_download_url}
@@ -462,104 +468,40 @@ export default function AppsHub() {
         )}
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            Conexión con GitHub
-          </p>
-          <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
-            Repositorio fuente de Releases
-          </h3>
-          <form onSubmit={handleSaveRepo} className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <input
-              aria-label="Repositorio GitHub de la app"
-              value={repoInput}
-              onChange={(e) => setRepoInput(e.target.value)}
-              placeholder="iecejerusalen-eng/jerusalen-control"
-              className="flex-1 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100"
-            />
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-            >
-              Conectar
-            </button>
-          </form>
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-slate-200/70 bg-slate-100/60 p-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-            <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-            <div>
-              <p className="font-medium text-slate-800 dark:text-slate-200">
-                Publicar una nueva versión
-              </p>
-              <p className="mt-0.5">
-                Cada vez que subas un release con <code className="font-mono">.exe</code> y{' '}
-                <code className="font-mono">.msi</code> usando <code className="font-mono">publicar-github.ps1</code>, esta
-                página y la app de escritorio detectan la actualización automáticamente.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            Historial
-          </p>
-          <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
-            Versiones anteriores
-          </h3>
-          {previousReleases.length === 0 ? (
-            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-              {loading ? 'Cargando historial...' : 'No hay versiones anteriores publicadas.'}
+      <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+          Conexión con GitHub
+        </p>
+        <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
+          Repositorio fuente de Releases
+        </h3>
+        <form onSubmit={handleSaveRepo} className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input
+            aria-label="Repositorio GitHub de la app"
+            value={repoInput}
+            onChange={(e) => setRepoInput(e.target.value)}
+            placeholder="iecejerusalen-eng/jerusalen-control"
+            className="flex-1 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+          >
+            Conectar
+          </button>
+        </form>
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-slate-200/70 bg-slate-100/60 p-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+          <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+          <div>
+            <p className="font-medium text-slate-800 dark:text-slate-200">
+              Publicar una nueva versión
             </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-slate-200/70 dark:divide-white/10">
-              {previousReleases.map((rel) => {
-                const rollbackAsset =
-                  rel.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
-                  rel.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
-                  null;
-                return (
-                  <li key={rel.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
-                        {rel.tag_name}
-                      </span>
-                      {rel.prerelease && (
-                        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300">
-                          Beta
-                        </span>
-                      )}
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {formatDateEs(rel.published_at)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {rollbackAsset && (
-                        <a
-                          href={rollbackAsset.browser_download_url}
-                          className="inline-flex items-center gap-1 font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400"
-                        >
-                          <Download className="h-3 w-3" />
-                          Rollback
-                        </a>
-                      )}
-                      <a
-                        href={rel.html_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
-                      >
-                        Ver
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      </div>
+            <p className="mt-0.5">
+              Cada vez que subas un tag <code className="font-mono">v*</code> a GitHub, GitHub Actions compila y publica automáticamente los instaladores más recientes aquí y en <code className="font-mono">/apps</code>.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

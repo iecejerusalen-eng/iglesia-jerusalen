@@ -101,12 +101,18 @@ export default async function handler(req: Request, res: Response) {
 
   try {
     const token = process.env.GITHUB_TOKEN?.trim();
-    let upstream = token
-      ? await fetchReleases(repo, token)
-      : await fetchReleases(repo);
+    const isDefaultPublicRepo = repo.toLowerCase() === DEFAULT_REPO.toLowerCase();
 
-    // Si el token en Vercel expiró o fue revocado, reintenta anónimamente para repos públicos.
-    if (token && !upstream.ok && (upstream.status === 401 || upstream.status === 403)) {
+    // Evita un intento 401 innecesario cuando GITHUB_TOKEN en Vercel está vencido y el repo es público.
+    let upstream = isDefaultPublicRepo
+      ? await fetchReleases(repo)
+      : token
+        ? await fetchReleases(repo, token)
+        : await fetchReleases(repo);
+
+    if (isDefaultPublicRepo && token && !upstream.ok && (upstream.status === 403 || upstream.status === 404)) {
+      upstream = await fetchReleases(repo, token);
+    } else if (!isDefaultPublicRepo && token && !upstream.ok && (upstream.status === 401 || upstream.status === 403)) {
       upstream = await fetchReleases(repo);
     }
 

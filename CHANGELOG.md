@@ -1,3 +1,9 @@
+## [1.14.137] - 2027-01-02
+
+### Mejorado
+- Se ocultó la lista de versiones anteriores en `/admin/apps` para mostrar únicamente la última versión estable/beta disponible (con detección automática de `.exe`, `.msi` y `.apk`).
+- `/api/github-releases` consulta primero de forma anónima el repositorio público oficial para evitar reintentos `401` si `GITHUB_TOKEN` está vencido en Vercel.
+
 ## [1.14.136] - 2027-01-02
 
 ### Añadido
