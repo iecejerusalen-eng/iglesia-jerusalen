@@ -1,3 +1,8 @@
+## [1.14.148] - 2027-01-02
+
+### Corregido
+- **Versículo diario en Inicio (`useDailyVerse.ts`)**: se centralizó la carga en `loadVerseText` con respaldo automático vía `lookupBiblePassage` (`bible-api.com?translation=valera`) cuando `bolls.life` responde con `HTTP 429` u otro fallo transitorio, evitando errores en consola y asegurando que el versículo del día siga mostrándose.
+
 ## [1.14.147] - 2027-01-02
 
 ### Corregido
