@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Eye, Pencil, Plus, Save, Sparkles, Star, Trash2, Video, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -64,6 +64,31 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
   });
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [initialSnapshot] = useState(() => JSON.stringify(form));
+  const isDirty = JSON.stringify(form) !== initialSnapshot;
+
+  const requestClose = useCallback(async () => {
+    if (saving) return;
+    if (isDirty) {
+      const ok = await confirm({
+        title: 'Cambios sin guardar',
+        message: '¿Deseas cerrar sin guardar los cambios en esta propuesta?',
+        confirmText: 'Descartar cambios',
+        cancelText: 'Seguir editando',
+        variant: 'warning',
+      });
+      if (!ok) return;
+    }
+    onClose();
+  }, [confirm, isDirty, onClose, saving]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') void requestClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [requestClose]);
 
   const total = calculateBudgetTotal(form.items);
   const currency = form.currency ?? 'USD';
@@ -129,6 +154,9 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-md sm:p-6">
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="budget-editor-modal-title"
         initial={{ opacity: 0, y: 18, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-white/70 bg-slate-50/95 shadow-2xl dark:border-white/10 dark:bg-slate-950/95"
@@ -138,7 +166,7 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
               Constructor · Presupuesto
             </p>
-            <h2 className="text-xl font-black text-slate-950 dark:text-white">
+            <h2 id="budget-editor-modal-title" className="text-xl font-black text-slate-950 dark:text-white">
               {initial ? 'Editar propuesta' : 'Nueva propuesta de compra'}
             </h2>
           </div>
@@ -154,8 +182,8 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
             <button
               type="button"
               aria-label="Cerrar"
-              onClick={onClose}
-              className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-white/10"
+              onClick={() => { void requestClose(); }}
+              className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-400 dark:hover:bg-white/10"
             >
               <X size={18} />
             </button>

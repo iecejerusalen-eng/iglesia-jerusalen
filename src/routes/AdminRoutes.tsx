@@ -137,7 +137,7 @@ export default function AdminRoutes() {
         <Route element={<ProtectedRoute module="certificates" />}><Route element={<AdminLayout />}><Route path="certificados" element={<CertificatesManager />} /></Route></Route>
         <Route element={<ProtectedRoute module="map" />}><Route element={<AdminLayout />}><Route path="mapa-estrategico" element={<StrategicMap />} /></Route></Route>
         <Route element={<ProtectedRoute module="strategy" />}><Route element={<AdminLayout />}><Route path="estrategia" element={<StrategyCenter />} /></Route></Route>
-        <Route element={<ProtectedRoute module="notifications" />}><Route element={<AdminLayout />}><Route path="notificaciones" element={<NotificationsManager />} /></Route></Route>
+        <Route element={<ProtectedRoute allowedRoles={['admin', 'pastor', 'secretary', 'secretaria']} />}><Route element={<AdminLayout />}><Route path="notificaciones" element={<NotificationsManager />} /></Route></Route>
         <Route element={<ProtectedRoute module="chat" />}><Route element={<AdminLayout />}><Route path="comunicaciones" element={<CommunicationCenter />} /></Route></Route>
         <Route element={<ProtectedRoute module="sermons" />}><Route element={<AdminLayout />}><Route path="sermones" element={<SermonsManager />} /></Route></Route>
         <Route element={<ProtectedRoute module="podcast" />}><Route element={<AdminLayout />}><Route path="podcast" element={<PodcastManager />} /></Route></Route>
@@ -196,7 +196,7 @@ export default function AdminRoutes() {
         </Route>
         <Route element={<ProtectedRoute module="presentation_editor" />}><Route element={<AdminLayout />}><Route path="presentacion" element={<PresentationEditor />} /></Route></Route>
         <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="diseno" element={<DesignStudioHub />} /></Route></Route>
-        <Route element={<ProtectedRoute module="animations" />}><Route element={<AdminLayout />}><Route path="animaciones" element={<Navigate to="/admin/diseno?tab=animaciones" replace />} /></Route></Route>
+        <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="animaciones" element={<Navigate to="/admin/diseno?tab=animaciones" replace />} /></Route></Route>
         <Route element={<ProtectedRoute module="pages" />}><Route element={<AdminLayout />}><Route path="contenido" element={<ContentHub />} /><Route path="paginas" element={<PageEditor />} /><Route path="paginas/lecturas" element={<LearningEditor />} /></Route></Route>
         <Route element={<ProtectedRoute module="analytics" />}><Route element={<AdminLayout />}><Route path="analisis" element={<AnalyticsDashboard />} /></Route></Route>
         <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="finanzas" element={<FinanceDashboard />} /><Route path="finanzas/donaciones" element={<Navigate to="/admin/finanzas" replace />} /></Route></Route>
@@ -214,14 +214,14 @@ export default function AdminRoutes() {
           </Route>
         </Route>
         <Route element={<ProtectedRoute module="plugins" />}><Route element={<AdminLayout />}><Route path="extensiones" element={<PluginManager />} /></Route></Route>
-        <Route element={<ProtectedRoute module="appearance" />}>
+        <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="apariencia" element={<Navigate to="/admin/configuracion?tab=apariencia" replace />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute module="menu_manager" />}><Route element={<AdminLayout />}><Route path="apariencia/menu" element={<MenuManager />} /></Route></Route>
-        <Route element={<ProtectedRoute module="components" />}><Route element={<AdminLayout />}><Route path="componentes" element={<Navigate to="/admin/diseno?tab=componentes" replace />} /></Route></Route>
-        <Route element={<ProtectedRoute module="button_studio" />}><Route element={<AdminLayout />}><Route path="estilos" element={<Navigate to="/admin/diseno?tab=botones" replace />} /><Route path="apariencia/botones" element={<Navigate to="/admin/diseno?tab=botones" replace />} /></Route></Route>
+        <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="componentes" element={<Navigate to="/admin/diseno?tab=componentes" replace />} /></Route></Route>
+        <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="estilos" element={<Navigate to="/admin/diseno?tab=botones" replace />} /><Route path="apariencia/botones" element={<Navigate to="/admin/diseno?tab=botones" replace />} /></Route></Route>
         <Route element={<ProtectedRoute module="users" />}><Route element={<AdminLayout />}><Route path="usuarios" element={<UsersManager />} /><Route path="actividad" element={<AuditLogViewer />} /></Route></Route>
         <Route element={<ProtectedRoute module="petitions" />}><Route element={<AdminLayout />}><Route path="peticiones" element={<PetitionsManager />} /></Route></Route>
         <Route element={<ProtectedRoute allowedRoles={['admin', 'pastor', 'leader']} />}><Route element={<AdminLayout />}><Route path="ideas" element={<IdeasBoard />} /><Route path="ideas/nueva" element={<NewIdeaPage />} /><Route path="ideas/:id" element={<IdeaDetailPage />} /></Route></Route>

@@ -77,7 +77,7 @@ export interface MaintenanceRequest {
 }
 
 export const emptyBudgetItem = (): BudgetItem => ({
-  name: '', description: '', quantity: 1, unit_price: 0, currency: 'COP', vendor: '',
+  name: '', description: '', quantity: 1, unit_price: 0, currency: 'USD', vendor: '',
   image_url: '', comparison_label: '', is_recommended: false, source_url: '', notes: '',
 });
 

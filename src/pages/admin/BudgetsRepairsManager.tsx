@@ -605,7 +605,7 @@ export default function BudgetsRepairsManager() {
           )}
         </div>
       ) : (
-        <OperationsCenter view={tab} budgets={budgets} repairs={repairs} onChanged={load} />
+        <OperationsCenter view={tab} budgets={budgets} repairs={repairs} searchQuery={query} onChanged={load} />
       )}
 
       {budgetEditor && (

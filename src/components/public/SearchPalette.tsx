@@ -337,6 +337,9 @@ export default function SearchPalette() {
         <AnimeScaleIn className="w-full max-w-2xl">
           <div 
             ref={paletteRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Buscador universal de Iglesia Jerusalén"
             onClick={(e) => e.stopPropagation()} 
             className="w-full"
           >
@@ -363,14 +366,16 @@ export default function SearchPalette() {
                     type="button"
                     onClick={handleRefreshIndex}
                     title="Actualizar índice de búsqueda"
-                    className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm transition"
+                    aria-label="Actualizar índice de búsqueda"
+                    className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
-                    <RefreshCw size={13} className={deepLoading ? 'animate-spin' : ''} />
+                    <RefreshCw size={13} className={deepLoading ? 'animate-spin motion-reduce:animate-none' : ''} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={close}
-                    className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white px-2 py-1 rounded-lg text-[10px] font-bold font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm cursor-pointer"
+                    aria-label="Cerrar buscador"
+                    className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white px-2 py-1 rounded-lg text-[10px] font-bold font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     ESC
                   </button>
@@ -463,7 +468,7 @@ export default function SearchPalette() {
                         >
                           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0 overflow-hidden text-xs font-bold">
                             {member.photo_url ? (
-                              <img src={member.photo_url} alt="" className="h-full w-full object-cover" />
+                              <img src={member.photo_url} alt="" width={32} height={32} className="h-full w-full object-cover" />
                             ) : (
                               `${member.first_name?.[0] || ''}${member.last_name?.[0] || ''}`
                             )}

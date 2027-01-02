@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
+import { MotionConfig } from 'framer-motion';
 import { GlobalErrorBoundary, RouteErrorBoundary } from './components/common/ErrorBoundary';
 import { AppLoadingFallback } from './components/common/AppLoadingFallback';
 const GlobalPointer = lazy(() => import('./components/common/GlobalPointer').then(module => ({ default: module.GlobalPointer })));
@@ -8,8 +9,7 @@ import UnsavedNavigationGuard from './components/admin/UnsavedNavigationGuard';
 import { useAuthStore } from './store/useAuthStore';
 import { Toaster as SonnerToaster } from 'sonner';
 import ScrollToTop from './components/common/ScrollToTop';
-import { useConfirmStore } from './store/useConfirmStore';
-const ConfirmDialog = lazy(() => import('./components/common/ConfirmDialog'));
+import ConfirmDialog from './components/common/ConfirmDialog';
 import AppRouter from './routes/AppRouter';
 
 // Heavy modals — lazy loaded so they don't block the initial bundle
@@ -21,6 +21,7 @@ import { initLocalDatabase } from './config/localDb';
 import { usePluginStore } from './store/usePluginStore';
 import { useSiteFeatureVisibilityStore } from './store/useSiteFeatureVisibilityStore';
 import { useSearchStore } from './store/useSearchStore';
+import { useThemeStore } from './store/useThemeStore';
 
 const GlobalContextMenu = lazy(() => import('./components/common/GlobalContextMenu'));
 const GlobalToolbox = lazy(() => import('./components/common/GlobalToolbox'));
@@ -46,13 +47,6 @@ function SearchPaletteGate() {
     };
   }, []);
   return isOpen ? <SearchPalette /> : null;
-}
-
-function ConfirmDialogGate() {
-  const isOpen = useConfirmStore((state) => state.isOpen);
-  const hasOpened = useRef(false);
-  if (isOpen) hasOpened.current = true;
-  return hasOpened.current ? <Suspense fallback={<p role="status" className="fixed bottom-4 left-4 z-[9999] rounded-lg bg-slate-900 px-4 py-2 text-white">Cargando confirmación…</p>}><ConfirmDialog /></Suspense> : null;
 }
 
 function AccountPrompts() {
@@ -115,6 +109,7 @@ const router = createBrowserRouter([{
 export default function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
   const loadSiteVisibility = useSiteFeatureVisibilityStore((state) => state.load);
+  const theme = useThemeStore((state) => state.theme);
 
   useEffect(() => {
     // 1. Iniciar autenticación
@@ -168,22 +163,24 @@ export default function App() {
   }, []);
 
   return (
-    <I18nProvider>
-      <HelmetProvider>
-        <PointerGate />
-        <GlobalErrorBoundary>
-          <SonnerToaster
-            position="bottom-center"
-            offset={48}
-            theme="dark"
-            toastOptions={{
-              duration: 4000,
-            }}
-          />
-          <ConfirmDialogGate />
-          <RouterProvider router={router}/>
-        </GlobalErrorBoundary>
-      </HelmetProvider>
-    </I18nProvider>
+    <MotionConfig reducedMotion="user">
+      <I18nProvider>
+        <HelmetProvider>
+          <PointerGate />
+          <GlobalErrorBoundary>
+            <SonnerToaster
+              position="bottom-center"
+              offset={48}
+              theme={theme}
+              toastOptions={{
+                duration: 4000,
+              }}
+            />
+            <ConfirmDialog />
+            <RouterProvider router={router}/>
+          </GlobalErrorBoundary>
+        </HelmetProvider>
+      </I18nProvider>
+    </MotionConfig>
   );
 }

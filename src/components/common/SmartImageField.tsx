@@ -1,5 +1,5 @@
 import { useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { Clipboard, ExternalLink, ImageOff, Loader2, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, Clipboard, ExternalLink, ImageOff, Loader2, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import MediaAssetPicker from '../admin/MediaAssetPicker';
 import { formatFileSize, optimizeImageForWeb } from '../../lib/imageOptimizer';
@@ -37,10 +37,12 @@ export default function SmartImageField({
   hint,
 }: SmartImageFieldProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [uploadPhase, setUploadPhase] = useState<'idle' | 'optimizing' | 'uploading'>('idle');
+  const [uploadError, setUploadError] = useState<{ message: string; file: File } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
+  const uploading = uploadPhase !== 'idle';
   const previewFailed = Boolean(value) && failedUrl === value;
 
   const processAndUpload = async (file: File) => {
@@ -48,9 +50,11 @@ export default function SmartImageField({
       toast.error('Selecciona un archivo de imagen válido (PNG, JPG, WebP, SVG…).');
       return;
     }
-    setUploading(true);
+    setUploadError(null);
+    setUploadPhase('optimizing');
     try {
       const optimized = await optimizeImageForWeb(file);
+      setUploadPhase('uploading');
       const asset = await uploadMediaAsset(
         optimized.file,
         getPreferredMediaProvider(),
@@ -58,6 +62,7 @@ export default function SmartImageField({
         'image',
       );
       setFailedUrl(null);
+      setUploadError(null);
       onChange(asset.url);
       if (optimized.converted) {
         const savedPct = Math.max(
@@ -72,9 +77,11 @@ export default function SmartImageField({
       }
     } catch (error) {
       console.error('Error al subir imagen en SmartImageField:', error);
-      toast.error(error instanceof Error ? error.message : 'No se pudo subir la imagen.');
+      const message = error instanceof Error ? error.message : 'No se pudo subir la imagen.';
+      setUploadError({ message, file });
+      toast.error(message);
     } finally {
-      setUploading(false);
+      setUploadPhase('idle');
     }
   };
 
@@ -146,8 +153,11 @@ export default function SmartImageField({
 
         <input
           ref={fileInputRef}
+          id={`${id}-file`}
+          name={`${name ?? id}-file`}
           type="file"
           accept="image/*"
+          aria-label={label ? `Seleccionar archivo para ${label}` : 'Seleccionar archivo de imagen'}
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -163,8 +173,16 @@ export default function SmartImageField({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
           title="Subir imagen (se optimiza automáticamente a WebP)"
         >
-          {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} aria-hidden="true" />}
-          <span>{uploading ? 'Optimizando…' : compact ? 'Subir' : 'Subir archivo'}</span>
+          {uploading ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Upload size={14} aria-hidden="true" />}
+          <span>
+            {uploadPhase === 'optimizing'
+              ? 'Optimizando…'
+              : uploadPhase === 'uploading'
+                ? 'Subiendo…'
+                : compact
+                  ? 'Subir'
+                  : 'Subir archivo'}
+          </span>
         </button>
 
         <MediaAssetPicker
@@ -257,6 +275,26 @@ export default function SmartImageField({
               : 'Arrastra una imagen, haz clic para subir o pega con Ctrl+V'}
           </span>
         </button>
+      )}
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-200"
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{uploadError.message}</span>
+          </span>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => void processAndUpload(uploadError.file)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-50"
+          >
+            <RotateCcw size={12} aria-hidden="true" /> Reintentar
+          </button>
+        </div>
       )}
 
       {hint && <p className="text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>}

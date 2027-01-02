@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
-import './publicNavigationMotion.css';
+import { motion, AnimatePresence } from 'framer-motion';
 import soloLogoColorido from '../../assets/Jerusalén/nueva-identidad/emblema-iglesia-jerusalen.svg';
 import soloLogoBlanco from '../../assets/Jerusalén/nueva-identidad/emblema-iglesia-jerusalen.svg';
 import ThemeToggle from './ThemeToggle';
@@ -12,10 +12,21 @@ import type { MenuItem } from '../../services/menuService';
 import { useScrollVisibility } from '../../hooks/useScrollVisibility';
 import { isPublicPathVisible } from '../../config/publicLaunchVisibility';
 import { useSiteFeatureVisibilityStore } from '../../store/useSiteFeatureVisibilityStore';
+import { useThemeStore } from '../../store/useThemeStore';
 
 const Navigation = () => {
   const featureVisibility = useSiteFeatureVisibilityStore((state) => state.visibility);
+  const theme = useThemeStore((state) => state.theme);
   const location = useLocation();
+  const [prefersDark, setPrefersDark] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setPrefersDark(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  const isDarkTheme = theme === 'dark' || (theme === 'system' && prefersDark);
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
@@ -94,7 +105,7 @@ const Navigation = () => {
 
   const isHome = location.pathname === '/';
   const isHomeAtTop = isHome && !isScrolled;
-  const isTransparent = isHomeAtTop && document.documentElement.classList.contains('dark');
+  const isTransparent = isHomeAtTop && isDarkTheme;
 
   const menuSource = items.length > 0 ? items : DEFAULT_MENU_ITEMS;
 
@@ -115,9 +126,16 @@ const Navigation = () => {
   };
 
   return (
-    <nav
-      style={{ transform: (isMobileViewport ? mobileNavHidden : hidden) ? 'translateY(-100%)' : 'translateY(0)', willChange: 'transform' }}
-      className={`public-nav-motion fixed left-0 right-0 w-full z-[70] ${
+    <motion.nav 
+      variants={{
+        visible: { y: 0 },
+        hidden: { y: "-100%" }
+      }}
+      animate={(isMobileViewport ? mobileNavHidden : hidden) ? "hidden" : "visible"}
+      initial={false}
+      transition={{ type: "tween", duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      style={{ willChange: 'transform' }}
+      className={`fixed left-0 right-0 w-full z-[70] transition-[top] duration-300 ease-out ${
         isScrolled ? 'top-0' : 'top-[46px]'
       } ${isTransparent ? 'bg-slate-950/95 border-transparent' : 'glass-nav'}`}
     >
@@ -126,12 +144,12 @@ const Navigation = () => {
           to="/" 
           className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-lg p-1"
         >
-          <img loading="eager" fetchPriority="high"
+          <img width={54} height={36} loading="eager" fetchPriority="high"
             src={isTransparent ? soloLogoBlanco : soloLogoColorido} 
             alt="Logo Iglesia Jerusalén" 
             className="h-9 w-auto transition-transform duration-300 group-hover:scale-105"
           />
-          <span className={`text-2xl font-serif font-bold tracking-tight transition-all duration-500 ${
+          <span className={`w-32 whitespace-nowrap text-2xl leading-8 font-serif font-bold tracking-tight transition-colors duration-500 ${
             isTransparent 
               ? 'text-white drop-shadow-sm' 
               : 'text-primary dark:text-white group-hover:text-gold'
@@ -194,11 +212,16 @@ const Navigation = () => {
                   {item.label}
                   <ChevronDown size={14} className={`transition-transform duration-200 ${hoveredItemId === item.id ? 'rotate-180' : ''}`} />
                 </button>
+                <AnimatePresence>
                   {(hoveredItemId === item.id || openMenuId === item.id) && (
-                    <div
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      transition={{ duration: 0.15 }}
                       role="menu"
                       aria-label={`Opciones de ${item.label}`}
-                      className={`public-nav-reveal absolute left-0 mt-2 w-60 rounded-2xl py-3 z-50 transition-all duration-300 shadow-2xl ${
+                      className={`absolute left-0 mt-2 w-60 rounded-2xl py-3 z-50 transition-all duration-300 shadow-2xl ${
                         isTransparent 
                           ? 'bg-slate-950/95 backdrop-blur-2xl border border-white/15 text-white/90 transform-gpu' 
                           : 'bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-200 shadow-slate-900/10'
@@ -222,8 +245,9 @@ const Navigation = () => {
                           {child.label}
                         </Link>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
+                </AnimatePresence>
               </li>
             );
           })}
@@ -258,7 +282,7 @@ const Navigation = () => {
           <ThemeToggle />
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 };
 

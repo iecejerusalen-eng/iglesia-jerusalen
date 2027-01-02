@@ -7,6 +7,7 @@ import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
 import { useConfirmStore } from '../../store/useConfirmStore';
 import { usePermissions } from '../../hooks/usePermissions';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import VisibilityTab from './Settings/tabs/VisibilityTab';
 
 import { AdminErrorState } from '../../components/admin/AdminState';
@@ -88,6 +89,7 @@ const SettingsManager = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canSettings = hasPermission('settings', 'view');
+  const canEdit = hasPermission('settings', 'edit');
   const canAppearance = hasPermission('appearance', 'view');
 
   const availableTabs = useMemo(() => {
@@ -136,6 +138,7 @@ const SettingsManager = () => {
   // Catalog States
   const [selectedCategory, setSelectedCategory] = useState<CatalogCategory>('Roles');
   const [catalogItems, setCatalogItems] = useState<CatalogRole[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogSaving, setCatalogSaving] = useState(false);
@@ -158,6 +161,8 @@ const SettingsManager = () => {
   const watchedEmails = useWatch({ control, name: 'enable_email_notifications' });
   const watchedRetention = useWatch({ control, name: 'chat_retention_days' });
   const watchedLogoUrl = useWatch({ control, name: 'logo_url' });
+
+  useUnsavedChanges(canSettings && canEdit && isDirty);
 
   const fetchSettings = useCallback(async () => {
     if (!canSettings) {
@@ -207,6 +212,10 @@ const SettingsManager = () => {
   }, [canSettings, reset]);
 
   const onSubmit = async (data: SettingsForm) => {
+    if (!canEdit) {
+      toast.error('No tienes permiso para modificar la configuración.');
+      return;
+    }
     setSaving(true);
     try {
       const { error } = await supabase
@@ -230,6 +239,7 @@ const SettingsManager = () => {
 
   const fetchCatalogItems = async (category: CatalogCategory) => {
     setCatalogLoading(true);
+    setCatalogError(null);
     try {
       const { data, error } = await supabase
         .from('catalog_roles')
@@ -241,7 +251,9 @@ const SettingsManager = () => {
       setCatalogItems(data || []);
     } catch (err: unknown) {
       console.error('Error loading catalog:', err);
-      toast.error('Error al cargar catálogo: ' + getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setCatalogError(msg);
+      toast.error('Error al cargar catálogo: ' + msg);
     } finally {
       setCatalogLoading(false);
     }
@@ -267,6 +279,10 @@ const SettingsManager = () => {
 
   const handleAddCatalog = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canEdit) {
+      toast.error('No tienes permiso para modificar catálogos.');
+      return;
+    }
     if (!newCatalogName.trim() || catalogSaving) return;
 
     setCatalogSaving(true);
@@ -296,6 +312,10 @@ const SettingsManager = () => {
   };
 
   const handleUpdateCatalog = async (item: CatalogRole) => {
+    if (!canEdit) {
+      toast.error('No tienes permiso para modificar catálogos.');
+      return;
+    }
     if (!editingCatalogName.trim()) return;
 
     try {
@@ -315,6 +335,10 @@ const SettingsManager = () => {
   };
 
   const handleDeleteCatalog = async (id: string) => {
+    if (!canEdit) {
+      toast.error('No tienes permiso para modificar catálogos.');
+      return;
+    }
     const confirmed = await confirm({
       title: 'Eliminar elemento de catálogo',
       message: '¿Estás seguro de eliminar este elemento?\n\nSi está siendo usado por algún miembro en el CRM, esto podría afectar su visualización.',
@@ -558,7 +582,7 @@ const SettingsManager = () => {
                       Las cuentas, destinos y verificaciones de donaciones también se administran en el módulo especializado.
                     </p>
                     <Link
-                      to="/admin/finanzas/donaciones"
+                      to="/admin/finanzas"
                       className="inline-flex shrink-0 items-center gap-1 font-black text-blue-700 hover:underline dark:text-blue-300"
                     >
                       Abrir <ExternalLink size={12} aria-hidden="true" />
@@ -877,8 +901,9 @@ const SettingsManager = () => {
                               <div className="flex items-center gap-1">
                                 <button
                                   type="button"
+                                  disabled={!canEdit}
                                   onClick={() => handleStartEdit(item)}
-                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-blue-500/10 hover:text-blue-600"
+                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-blue-500/10 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
                                   title="Editar"
                                   aria-label={`Editar ${item.name}`}
                                 >
@@ -886,8 +911,9 @@ const SettingsManager = () => {
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={!canEdit}
                                   onClick={() => { void handleDeleteCatalog(item.id); }}
-                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-600"
+                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                                   title="Eliminar"
                                   aria-label={`Eliminar ${item.name}`}
                                 >
@@ -898,6 +924,19 @@ const SettingsManager = () => {
                           )}
                         </div>
                       ))}
+                    </div>
+                  ) : catalogError ? (
+                    <div role="alert" className="py-10 text-center">
+                      <p className="text-xs font-bold text-rose-600 dark:text-rose-300">
+                        No se pudo cargar el catálogo: {catalogError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { void fetchCatalogItems(selectedCategory); }}
+                        className="mt-3 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-rose-700"
+                      >
+                        Reintentar
+                      </button>
                     </div>
                   ) : (
                     <div className="py-12 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">

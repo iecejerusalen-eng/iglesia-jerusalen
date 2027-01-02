@@ -22,6 +22,7 @@ import {
   ThumbsUp,
   Trash2,
   Wallet,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import AdminHeader from '../../components/admin/AdminHeader';
@@ -118,13 +119,16 @@ function RichEditor({ onChange }: { onChange: (value: { json: Record<string, unk
 function NotificationsButton({ userId }: { userId: string | null }) {
   const [items, setItems] = useState<IdeaNotification[]>([]);
   const [open, setOpen] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
     if (!userId) return;
+    setLoadError(false);
     try {
       setItems(await fetchNotifications(userId));
     } catch (error) {
       console.error('No se pudieron cargar las notificaciones de ideas:', error);
+      setLoadError(true);
     }
   }, [userId]);
 
@@ -133,12 +137,23 @@ function NotificationsButton({ userId }: { userId: string | null }) {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   const unread = items.filter((item) => !item.leida).length;
 
   return (
     <div className="relative">
       <button
         type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
         onClick={() => {
           const next = !open;
           setOpen(next);
@@ -148,7 +163,7 @@ function NotificationsButton({ userId }: { userId: string | null }) {
             });
           }
         }}
-        className="relative inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/70 bg-white/70 px-3 text-xs font-black text-slate-700 shadow-sm backdrop-blur-xl transition hover:bg-white dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200"
+        className="relative inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/70 bg-white/70 px-3 text-xs font-black text-slate-700 shadow-sm backdrop-blur-xl transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200"
         aria-label="Notificaciones"
       >
         <Bell size={16} />
@@ -163,7 +178,18 @@ function NotificationsButton({ userId }: { userId: string | null }) {
           <p className="px-2 pb-2 text-xs font-black text-slate-900 dark:text-white">
             Notificaciones ({items.length})
           </p>
-          {items.length ? (
+          {loadError ? (
+            <div className="border-t border-slate-100 px-2 py-3 text-xs text-rose-600 dark:border-white/10 dark:text-rose-300">
+              <p>No se pudieron cargar las notificaciones.</p>
+              <button
+                type="button"
+                onClick={() => { void load(); }}
+                className="mt-2 font-bold underline"
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : items.length ? (
             items.slice(0, 6).map((item) => (
               <div key={item.id} className="border-t border-slate-100 px-2 py-2.5 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
                 <p>{item.mensaje}</p>
@@ -311,7 +337,7 @@ export function IdeasBoard() {
           onClear={clearFilters}
         />
 
-        <main className="min-w-0 space-y-4">
+        <section aria-label="Lista de ideas" className="min-w-0 space-y-4">
           <div className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${glassPanelClass}`}>
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filtrar por estado">
               {STATUS_TABS.map((tab) => {
@@ -440,7 +466,7 @@ export function IdeasBoard() {
               ))}
             </div>
           )}
-        </main>
+        </section>
       </div>
     </div>
   );
@@ -484,6 +510,15 @@ export function NewIdeaPage() {
       toast.error('Completa el título y la descripción.');
       return;
     }
+    let validatedLink: URL | null = null;
+    if (draft.link.trim()) {
+      try {
+        validatedLink = new URL(draft.link.trim());
+      } catch {
+        toast.error('Ingresa un enlace válido que empiece por https:// o http://.');
+        return;
+      }
+    }
     setSaving(true);
     try {
       const id = await createIdea(
@@ -506,15 +541,15 @@ export function NewIdeaPage() {
         draft.tags.split(',').map((item) => item.trim().toLowerCase()).filter(Boolean).slice(0, 8),
         [],
       );
-      if (draft.link.trim()) {
-        const url = new URL(draft.link.trim());
-        await supabase.from('idea_adjuntos').insert({
+      if (validatedLink) {
+        const { error: linkError } = await supabase.from('idea_adjuntos').insert({
           idea_id: id,
-          tipo: url.hostname.includes('youtube') || url.hostname.includes('vimeo') ? 'video_url' : 'link',
-          url: url.toString(),
-          link_dominio: url.hostname,
-          link_titulo: url.hostname,
+          tipo: validatedLink.hostname.includes('youtube') || validatedLink.hostname.includes('vimeo') ? 'video_url' : 'link',
+          url: validatedLink.toString(),
+          link_dominio: validatedLink.hostname,
+          link_titulo: validatedLink.hostname,
         });
+        if (linkError) throw linkError;
       }
       for (const file of files) {
         const uploaded = await uploadIdeaFile(file, user.id);
@@ -673,12 +708,23 @@ export function NewIdeaPage() {
             <p className="mt-1 text-[10px] text-slate-500">Imágenes y documentos hasta 20 MB · máximo 10 archivos</p>
             {files.length > 0 && (
               <div className="mt-3 flex flex-wrap justify-center gap-2">
-                {files.map((file) => (
+                {files.map((file, fileIdx) => (
                   <span
-                    key={`${file.name}-${file.size}`}
-                    className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/10 dark:text-slate-300"
+                    key={`${file.name}-${file.size}-${fileIdx}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-xs dark:border-white/10 dark:bg-white/10 dark:text-slate-300"
                   >
-                    {file.name}
+                    <span className="max-w-[160px] truncate">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setFiles((current) => current.filter((_, idx) => idx !== fileIdx));
+                      }}
+                      className="rounded-full p-0.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-500"
+                      aria-label={`Quitar archivo ${file.name}`}
+                    >
+                      <X size={11} aria-hidden="true" />
+                    </button>
                   </span>
                 ))}
               </div>
@@ -863,9 +909,11 @@ function CommentThread({
   const { user, firstName, lastName, photoUrl } = useAuthStore();
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const submit = async () => {
-    if (!user || !text.trim()) return;
+    if (!user || !text.trim() || submitting) return;
+    setSubmitting(true);
     try {
       await addIdeaComment({
         idea_id: ideaId,
@@ -881,6 +929,8 @@ function CommentThread({
     } catch (error) {
       console.error('No se pudo agregar el comentario:', error);
       toast.error('No se pudo agregar el comentario.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -971,8 +1021,9 @@ function CommentThread({
         />
         <button
           type="button"
+          disabled={!text.trim() || submitting}
           onClick={() => { void submit(); }}
-          className="self-end rounded-xl bg-blue-600 p-3 text-white shadow-sm transition hover:bg-blue-700"
+          className="self-end rounded-xl bg-blue-600 p-3 text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Enviar comentario"
         >
           <Send size={17} />
@@ -1126,7 +1177,7 @@ export function IdeaDetailPage() {
       />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <main className="space-y-5">
+        <section aria-label="Contenido de la idea" className="space-y-5">
           <article className={`p-5 sm:p-7 ${glassPanelClass}`}>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${statusBadge[idea.estado]}`}>
@@ -1203,7 +1254,7 @@ export function IdeaDetailPage() {
           </article>
 
           <CommentThread comments={comments} ideaId={idea.id} canManage={canManage} onAdded={() => { void load(); }} />
-        </main>
+        </section>
 
         <aside className="h-fit space-y-4">
           <section className={`p-5 ${glassPanelClass}`}>

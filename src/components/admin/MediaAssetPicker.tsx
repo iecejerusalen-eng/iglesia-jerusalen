@@ -133,6 +133,7 @@ export default function MediaAssetPicker({ value, onSelect, folder, allowedTypes
     const file = item?.getAsFile();
     if (!file) return;
     event.preventDefault();
+    event.stopPropagation();
     const extension = file.type.split('/')[1] || 'png';
     await uploadFile(new File([file], `portapapeles-${Date.now()}.${extension}`, { type: file.type }));
   };

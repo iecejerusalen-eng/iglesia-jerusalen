@@ -77,8 +77,16 @@ const uploadToR2 = async (file: File, folder: string, resourceType: MediaResourc
   body.append('folder', folder);
   body.append('resourceType', resourceType);
   const response = await fetch(endpoint, { method: 'POST', body });
-  const payload = await response.json() as R2UploadResponse;
-  if (!response.ok || !payload.url) throw new Error('El endpoint de Cloudflare R2 no devolvió una URL válida.');
+  const rawText = await response.text();
+  let payload: R2UploadResponse | null;
+  try {
+    payload = rawText ? (JSON.parse(rawText) as R2UploadResponse) : null;
+  } catch {
+    payload = null;
+  }
+  if (!response.ok || !payload?.url) {
+    throw new Error(`El endpoint de Cloudflare R2 no devolvió una URL válida (HTTP ${response.status}).`);
+  }
   return { url: payload.url, provider: 'r2', storagePath: payload.key || null, publicId: null, format: file.name.split('.').pop()?.toLowerCase() || 'bin', resourceType };
 };
 
@@ -86,9 +94,28 @@ export const uploadMediaAsset = async (file: File, provider: MediaProvider, fold
   // Bound hashing memory; large videos remain explicitly unverified for duplicates.
   const sha256 = file.size <= 100 * 1024 * 1024 ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))).map(byte => byte.toString(16).padStart(2,'0')).join('') : null;
   if (sha256) {
-    const duplicates = await supabase.from('media_vault_files').select('id').contains('metadata',{sha256}).limit(1);
+    const duplicates = await supabase
+      .from('media_vault_files')
+      .select('url, provider, storage_path, metadata')
+      .contains('metadata', { sha256 })
+      .limit(1);
     if (duplicates.error) throw new Error(`No se pudo comprobar duplicados: ${duplicates.error.message}`);
-    if (duplicates.data?.length) throw new Error('Este archivo ya está en la biblioteca. Busca el recurso existente antes de volver a subirlo.');
+    const existing = duplicates.data?.[0] as {
+      url?: string;
+      provider?: MediaProvider;
+      storage_path?: string | null;
+      metadata?: { public_id?: string | null; format?: string; resource_type?: MediaResourceType } | null;
+    } | undefined;
+    if (existing?.url) {
+      return {
+        url: existing.url,
+        provider: existing.provider ?? provider,
+        storagePath: existing.storage_path ?? null,
+        publicId: existing.metadata?.public_id ?? null,
+        format: existing.metadata?.format ?? (file.name.split('.').pop()?.toLowerCase() || 'bin'),
+        resourceType: existing.metadata?.resource_type ?? resourceType,
+      };
+    }
   }
   const asset = provider === 'cloudinary'
     ? { url: await uploadFileToCloudinary(file, folder, resourceType), provider, storagePath: null, publicId: null, format: file.name.split('.').pop()?.toLowerCase() || 'bin', resourceType }

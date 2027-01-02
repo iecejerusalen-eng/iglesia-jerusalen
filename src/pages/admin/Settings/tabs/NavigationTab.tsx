@@ -263,26 +263,30 @@ const NavigationTab = () => {
                         </div>
                         <div className="flex gap-1">
                           <button 
+                            type="button"
+                            aria-label="Mover arriba"
                             disabled={index === 0}
                             onClick={() => {
                               const newOrder = [...array];
                               [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
                               setSidebarCustomOrder(newOrder);
                             }}
-                            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                           >
-                            <ArrowUp size={16} />
+                            <ArrowUp size={16} aria-hidden="true" />
                           </button>
                           <button 
+                            type="button"
+                            aria-label="Mover abajo"
                             disabled={index === array.length - 1}
                             onClick={() => {
                               const newOrder = [...array];
                               [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
                               setSidebarCustomOrder(newOrder);
                             }}
-                            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                           >
-                            <ArrowDown size={16} />
+                            <ArrowDown size={16} aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -337,8 +341,10 @@ const NavigationTab = () => {
         </div>
 
         {sidebarAccordionMode !== 'all_open' && (
-          <label className="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900/50 cursor-pointer hover:border-gold/30 transition-colors">
+          <label htmlFor="sidebar-default-closed" className="flex items-center gap-3 p-4 rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900/50 cursor-pointer hover:border-gold/30 transition-colors">
             <input 
+              id="sidebar-default-closed"
+              name="sidebar_default_closed"
               type="checkbox" 
               checked={sidebarDefaultClosed}
               onChange={(e) => setSidebarDefaultClosed(e.target.checked)}

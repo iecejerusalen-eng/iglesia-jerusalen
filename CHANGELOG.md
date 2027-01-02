@@ -1,3 +1,17 @@
+## [1.14.147] - 2027-01-02
+
+### Corregido
+- **Presupuestos (`budgetsService.ts`) [P0]**: `saveBudget` ahora mapea explícitamente las columnas editables de `church_budget_items` (evitando claves heterogéneas `id` que provocaban error `NOT NULL` tras borrar las partidas previas) y respalda las filas anteriores para restaurarlas si falla la inserción.
+- **Rutas y redirecciones (`AdminRoutes.tsx`, `AppRouter.tsx`, `PublicNotFound.tsx`)**: las 5 redirecciones legacy (`/admin/apariencia`, `/admin/componentes`, `/admin/estilos`, `/admin/apariencia/botones`, `/admin/animaciones`) ya no quedan bloqueadas por `ProtectedRoute`; `/admin/notificaciones` usa roles válidos y se agregó página pública `404` (`noindex`) como ruta catch-all `*`.
+- **Subida y pegado de imágenes (`SmartImageField.tsx`, `MediaAssetPicker.tsx`, `mediaService.ts`, `cloudinaryService.ts`)**: `stopPropagation()` evita subidas duplicadas al pegar dentro de `MediaAssetPicker`, `SmartImageField` añade error inline con botón **Reintentar** y fase de subida, `uploadMediaAsset` reutiliza activos duplicados por `sha256` y ambos clientes parsean respuestas no-JSON de forma segura.
+- **Ideas (`IdeasBoard.tsx`, `IdeaCard.tsx`)**: validación de URL previa a `createIdea`, comprobación de error al insertar enlace, botón para quitar adjuntos seleccionados, bloqueo contra doble envío en comentarios, estado de error con reintento y cierre `Escape` en notificaciones, botón **Fijar** visible en foco/táctil y eliminación de `<main>` anidados.
+- **Tema claro/oscuro y cabecera pública (`App.tsx`, `Navigation.tsx`, `TopBar.tsx`, `ThemeToggle.tsx`)**: `SonnerToaster`, `Navigation` y `TopBar` sincronizados con `useThemeStore`, `<MotionConfig reducedMotion="user">`, enlace del carrito corregido (`/tienda` → `/cart`) con `aria-label` y cierre `Escape` en menús desplegables.
+- **CSP endurecida (`vercel.json`)**: `media-src` ahora permite `blob:` y `https://*.supabase.co`, y se retiró `data:` de `script-src`/`script-src-elem`.
+
+### Mejorado
+- **Modales y Centro Operativo (`BudgetEditorModal.tsx`, `RepairEditorModal.tsx`, `OperationsCenter.tsx`, `BudgetsRepairsManager.tsx`)**: semántica `role="dialog"` / `aria-modal`, cierre con `Escape`, confirmación ante cambios sin guardar (`isDirty`), búsqueda reactiva en Órdenes/Activos/Trabajos, estado de error con reintento, moneda por defecto `USD` (`es-EC`) e `id`/`name`/`htmlFor` en todos los campos.
+- **Configuración y accesibilidad DevTools (`SettingsManager.tsx`, `NotificationsTab.tsx`, `AppearanceTab.tsx`, `NavigationTab.tsx`, `GlobalEffectsTab.tsx`, `SearchPalette.tsx`)**: validación `settings:edit` y `useUnsavedChanges`, estado `catalogError` con reintento, enlace corregido a `/admin/finanzas`, `role="switch"`/`aria-checked`/`aria-label`, `useReducedMotion()` y atributos `id`/`name`/`htmlFor`/`width`/`height` para eliminar avisos de DevTools.
+
 ## [1.14.146] - 2027-01-02
 
 ### Corregido

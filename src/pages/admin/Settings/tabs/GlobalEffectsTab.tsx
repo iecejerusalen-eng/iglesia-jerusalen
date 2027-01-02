@@ -1,9 +1,10 @@
 import { useThemeStore } from '../../../../store/useThemeStore';
 import { Layers, Zap, Eye } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const GlobalEffectsTab = () => {
   const { globalEffects, setGlobalEffects } = useThemeStore();
+  const prefersReducedMotion = useReducedMotion();
 
   const handleToggle = (key: keyof typeof globalEffects) => {
     if (typeof globalEffects[key] === 'boolean') {
@@ -39,8 +40,12 @@ const GlobalEffectsTab = () => {
               </p>
             </div>
             <button
+              type="button"
+              role="switch"
+              aria-checked={globalEffects.glassmorphism}
+              aria-label="Habilitar efecto Glassmorphism"
               onClick={() => handleToggle('glassmorphism')}
-              className={`w-12 h-6 rounded-full transition-colors relative focus:outline-none ${
+              className={`w-12 h-6 rounded-full transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-gold ${
                 globalEffects.glassmorphism ? 'bg-primary dark:bg-gold' : 'bg-gray-300 dark:bg-gray-600'
               }`}
             >
@@ -56,7 +61,7 @@ const GlobalEffectsTab = () => {
           
           {globalEffects.glassmorphism && (
             <div className="pt-4 border-t border-gray-200 dark:border-white/10">
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 block mb-3">Intensidad del Desenfoque (Blur)</label>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 block mb-3">Intensidad del Desenfoque (Blur)</p>
               <div className="flex gap-2">
                 {(['low', 'medium', 'high'] as const).map((level) => (
                   <button
@@ -86,8 +91,12 @@ const GlobalEffectsTab = () => {
               </p>
             </div>
             <button
+              type="button"
+              role="switch"
+              aria-checked={globalEffects.animations}
+              aria-label="Habilitar animaciones globales"
               onClick={() => handleToggle('animations')}
-              className={`w-12 h-6 rounded-full transition-colors relative focus:outline-none ${
+              className={`w-12 h-6 rounded-full transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-gold ${
                 globalEffects.animations ? 'bg-primary dark:bg-gold' : 'bg-gray-300 dark:bg-gray-600'
               }`}
             >
@@ -101,7 +110,7 @@ const GlobalEffectsTab = () => {
             </button>
           </div>
           <div className="flex items-center justify-center p-6 mt-2 bg-white dark:bg-slate-900 rounded-xl border border-dashed border-gray-200 dark:border-white/10 overflow-hidden relative">
-            {globalEffects.animations ? (
+            {globalEffects.animations && !prefersReducedMotion ? (
               <motion.div
                 animate={{ rotate: 360, scale: [1, 1.2, 1] }}
                 transition={{ repeat: Infinity, duration: 3, ease: 'linear' }}

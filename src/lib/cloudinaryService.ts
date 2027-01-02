@@ -50,13 +50,24 @@ export const uploadFileToCloudinary = async (
       body: formData,
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Error al subir archivo a Cloudinary');
+    const rawText = await response.text();
+    let parsed: { secure_url?: string; error?: { message?: string } } | null = null;
+    try {
+      parsed = rawText ? (JSON.parse(rawText) as { secure_url?: string; error?: { message?: string } }) : null;
+    } catch {
+      parsed = null;
     }
 
-    const data = await response.json();
-    return data.secure_url;
+    if (!response.ok) {
+      throw new Error(
+        parsed?.error?.message || `Error al subir archivo a Cloudinary (HTTP ${response.status})`
+      );
+    }
+
+    if (!parsed?.secure_url) {
+      throw new Error(`Cloudinary respondió sin URL válida (HTTP ${response.status})`);
+    }
+    return parsed.secure_url;
   } catch (error) {
     console.error('Cloudinary upload error:', error);
     throw error;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { ShoppingCart, User, LogOut, ChevronDown, ShoppingBag, Heart, LayoutDashboard, Upload, MapPin, Radio, HandHeart } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCartStore } from '../../store/useCartStore';
@@ -9,11 +9,15 @@ import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
 import { uploadMediaFile } from '../../lib/mediaService';
 import { useSiteFeature } from '../../store/useSiteFeatureVisibilityStore';
+import { useThemeStore } from '../../store/useThemeStore';
 
 const NotificationTray = lazy(() => import('./NotificationTray'));
 
 const TopBar = () => {
   const storeVisible = useSiteFeature('store');
+  const theme = useThemeStore((state) => state.theme);
+  const [prefersDark, setPrefersDark] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
   const totalItems = useCartStore((state) => state.getTotalItems());
   const { user, role, firstName, lastName, signOut, photoUrl } = useAuthStore();
   const { hasPermission } = usePermissions();
@@ -64,9 +68,29 @@ const TopBar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setPrefersDark(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setUserMenuOpen(false);
+        profileButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [userMenuOpen]);
+
+  const isDarkTheme = theme === 'dark' || (theme === 'system' && prefersDark);
   const isHome = location.pathname === '/';
   const isHomeAtTop = isHome && !isScrolled;
-  const isTransparent = isHomeAtTop && document.documentElement.classList.contains('dark');
+  const isTransparent = isHomeAtTop && isDarkTheme;
   const roleLower = role?.toLowerCase();
   const isAuthorized = roleLower === 'admin' || roleLower === 'pastor' || hasPermission('dashboard', 'view');
   const googleAvatar = typeof user?.user_metadata?.avatar_url === 'string'
@@ -138,15 +162,16 @@ const TopBar = () => {
 
           {/* Cart Icon Link */}
           {storeVisible && <Link
-            to="/tienda" 
-            className={`relative p-1.5 rounded-full transition-colors cursor-pointer ${
+            to="/cart" 
+            className={`relative p-1.5 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
               isTransparent ? 'text-white hover:text-gold' : 'text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-gold'
             }`}
             title="Ver carrito de compras"
+            aria-label={totalItems > 0 ? `Ver carrito de compras (${totalItems} artículos)` : 'Ver carrito de compras'}
           >
-            <ShoppingCart size={18} />
+            <ShoppingCart size={18} aria-hidden="true" />
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 bg-gold text-slate-950 font-extrabold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-bounce">
+              <span className="absolute -top-1 -right-1 bg-gold text-slate-950 font-extrabold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-bounce motion-reduce:animate-none">
                 {totalItems}
               </span>
             )}
@@ -156,6 +181,7 @@ const TopBar = () => {
             <div className="relative">
               {/* Botón de Perfil / Hola, [Nombre] */}
               <button
+                ref={profileButtonRef}
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 type="button"
                 aria-label={userMenuOpen ? 'Cerrar menú de perfil' : 'Abrir menú de perfil'}
@@ -212,8 +238,8 @@ const TopBar = () => {
                         <img loading="lazy"
                           src={profilePhoto}
                           alt="Avatar"
-                          width={40}
-                          height={40}
+                          width={48}
+                          height={48}
                           referrerPolicy="no-referrer"
                           className="w-12 h-12 rounded-full object-cover border-2 border-gold/40"
                         />

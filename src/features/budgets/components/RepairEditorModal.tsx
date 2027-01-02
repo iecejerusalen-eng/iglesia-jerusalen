@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -59,6 +59,31 @@ export function RepairEditorModal({ initial, budgets, onClose, onSaved }: Repair
     },
   );
   const [saving, setSaving] = useState(false);
+  const [initialSnapshot] = useState(() => JSON.stringify(form));
+  const isDirty = JSON.stringify(form) !== initialSnapshot;
+
+  const requestClose = useCallback(async () => {
+    if (saving) return;
+    if (isDirty) {
+      const ok = await confirm({
+        title: 'Cambios sin guardar',
+        message: '¿Deseas cerrar sin guardar los cambios en este arreglo?',
+        confirmText: 'Descartar cambios',
+        cancelText: 'Seguir editando',
+        variant: 'warning',
+      });
+      if (!ok) return;
+    }
+    onClose();
+  }, [confirm, isDirty, onClose, saving]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') void requestClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [requestClose]);
 
   const set = (key: string, value: unknown) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -125,6 +150,9 @@ export function RepairEditorModal({ initial, budgets, onClose, onSaved }: Repair
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-md">
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="repair-editor-modal-title"
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-2xl rounded-[2rem] border border-white/70 bg-white/95 p-6 shadow-2xl dark:border-white/10 dark:bg-slate-950/95"
@@ -134,15 +162,15 @@ export function RepairEditorModal({ initial, budgets, onClose, onSaved }: Repair
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
               Ficha operativa
             </p>
-            <h2 className="text-xl font-black text-slate-950 dark:text-white">
+            <h2 id="repair-editor-modal-title" className="text-xl font-black text-slate-950 dark:text-white">
               {initial ? 'Editar arreglo' : 'Registrar arreglo'}
             </h2>
           </div>
           <button
             type="button"
             aria-label="Cerrar"
-            onClick={onClose}
-            className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-white/10"
+            onClick={() => { void requestClose(); }}
+            className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           >
             <X size={18} />
           </button>

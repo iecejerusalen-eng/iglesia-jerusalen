@@ -107,9 +107,13 @@ const NotificationsTab = () => {
           </div>
           
           <button
+            type="button"
+            role="switch"
+            aria-checked={isSubscribed}
+            aria-label="Habilitar notificaciones push en este dispositivo"
             onClick={handleToggle}
             disabled={!isSupported || isLoading}
-            className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors disabled:opacity-50 ${
+            className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${
               isSubscribed ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-600'
             }`}
           >
@@ -145,10 +149,12 @@ const NotificationsTab = () => {
 
           <div className="space-y-4 pt-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label htmlFor="broadcast-push-title" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Título
               </label>
               <input
+                id="broadcast-push-title"
+                name="broadcast_title"
                 type="text"
                 value={broadcastTitle}
                 onChange={(e) => setBroadcastTitle(e.target.value)}
@@ -157,10 +163,12 @@ const NotificationsTab = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label htmlFor="broadcast-push-body" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Mensaje
               </label>
               <textarea
+                id="broadcast-push-body"
+                name="broadcast_body"
                 value={broadcastBody}
                 onChange={(e) => setBroadcastBody(e.target.value)}
                 placeholder="Detalles del anuncio..."

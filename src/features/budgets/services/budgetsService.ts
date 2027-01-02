@@ -46,13 +46,48 @@ export async function saveBudget(payload: BudgetPayload, existingId?: string): P
     : await supabase.from('church_budget_proposals').insert(proposal).select('id').single();
   if (error) throw error;
   const proposalId = existingId ?? (data as { id: string }).id;
+
+  // Snapshot existing items so we can restore them if inserting the updated set fails.
+  let previousItems: Record<string, unknown>[] = [];
+  if (existingId) {
+    const { data: existingRows } = await supabase
+      .from('church_budget_items')
+      .select('*')
+      .eq('proposal_id', proposalId)
+      .order('sort_order', { ascending: true });
+    if (Array.isArray(existingRows)) {
+      previousItems = existingRows as Record<string, unknown>[];
+    }
+  }
+
   const { error: deleteError } = await supabase.from('church_budget_items').delete().eq('proposal_id', proposalId);
   if (deleteError) throw deleteError;
   if (items.length === 0) return;
-  const { error: itemsError } = await supabase
-    .from('church_budget_items')
-    .insert(items.map((item, index) => ({ ...item, proposal_id: proposalId, sort_order: index })));
-  if (itemsError) throw itemsError;
+
+  // Map only editable columns so PostgREST never receives heterogeneous keys (id present vs missing).
+  const rowsToInsert = items.map((item, index) => ({
+    proposal_id: proposalId,
+    name: item.name,
+    description: item.description ?? '',
+    quantity: item.quantity,
+    unit_price: item.unit_price,
+    currency: item.currency || proposal.currency || 'USD',
+    vendor: item.vendor ?? '',
+    image_url: item.image_url ?? '',
+    comparison_label: item.comparison_label ?? '',
+    is_recommended: Boolean(item.is_recommended),
+    source_url: item.source_url ?? '',
+    notes: item.notes ?? '',
+    sort_order: index,
+  }));
+
+  const { error: itemsError } = await supabase.from('church_budget_items').insert(rowsToInsert);
+  if (itemsError) {
+    if (previousItems.length > 0) {
+      await supabase.from('church_budget_items').insert(previousItems);
+    }
+    throw itemsError;
+  }
 }
 
 export async function saveRepair(payload: RepairPayload, existingId?: string): Promise<void> {

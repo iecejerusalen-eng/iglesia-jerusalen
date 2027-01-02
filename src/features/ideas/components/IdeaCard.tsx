@@ -144,9 +144,9 @@ export function IdeaCard({
                 type="button"
                 onClick={onPin}
                 aria-label={idea.es_fijada ? 'Desfijar idea' : 'Fijar idea'}
-                className={`rounded-lg border p-1 transition ${idea.es_fijada ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-transparent text-slate-400 opacity-0 hover:bg-slate-500/10 hover:text-amber-500 group-hover:opacity-100'}`}
+                className={`grid min-h-8 min-w-8 place-items-center rounded-lg border p-1.5 transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${idea.es_fijada ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-transparent text-slate-400 opacity-0 hover:bg-slate-500/10 hover:text-amber-500 group-hover:opacity-100 group-focus-within:opacity-100'}`}
               >
-                <Pin size={13} />
+                <Pin size={14} aria-hidden="true" />
               </button>
             )}
             {!canManage && idea.es_fijada && <Pin size={13} className="text-amber-500" aria-label="Fijada" />}
