@@ -1,3 +1,8 @@
+## [1.14.146] - 2027-01-02
+
+### Corregido
+- **Content-Security-Policy (CSP) para subidas a Cloudinary** (`vercel.json`): se añadieron `https://api.cloudinary.com` y `https://res.cloudinary.com` a `connect-src` y `https://res.cloudinary.com` a `media-src`, desbloqueando el pegado desde portapapeles (**Ctrl+V**), arrastrar y soltar y la subida de archivos en `SmartImageField`, `MediaAssetPicker` y todos los editores unificados.
+
 ## [1.14.145] - 2027-01-02
 
 ### Añadido
