@@ -1,3 +1,13 @@
+## [1.14.145] - 2027-01-02
+
+### Añadido
+- **Estudio de Diseño unificado (`/admin/diseno`)** (`DesignStudioHub.tsx`): agrupa **Tokens y Estilos**, **Componentes UI**, **Botones & Glass** y **Animaciones** con carga diferida (`React.lazy`), pestañas WAI-ARIA conscientes de permisos y redirecciones desde las rutas anteriores.
+
+### Mejorado
+- **Centro de Configuración unificado (`/admin/configuracion`)**: integra la pestaña **Apariencia y Panel** (`AdminSettings embedded`), sincronización `?tab=`, redirección desde `/admin/apariencia`, bloqueo `<AdminErrorState />` sin permisos o ante fallo de carga, `reset(data)` tras guardar y navegación por teclado en `tablist` (auditado por `juez_ux` y `juez_ui_accesibilidad`).
+- **Menú lateral más limpio** (`adminModules.ts`): 4 entradas redundantes consolidadas conservando sus IDs de permiso.
+- **LMS**: `src/features/lms/components/LMSLandingEditor.tsx` ahora delega al editor real conectado a Supabase (`lms_landing_content`), eliminando el stub con `setTimeout`.
+
 ## [1.14.144] - 2027-01-02
 
 ### Mejorado

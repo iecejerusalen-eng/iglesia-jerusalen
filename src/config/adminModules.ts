@@ -171,8 +171,8 @@ export const ADMIN_MODULES: AdminModule[] = [
   },
   {
     id: 'settings',
-    label: 'Datos de Iglesia',
-    name: 'Configuración Iglesia',
+    label: 'Configuración y Apariencia',
+    name: 'Configuración y Apariencia',
     path: '/admin/configuracion',
     icon: Settings,
     group: 'sistema'
@@ -253,7 +253,8 @@ export const ADMIN_MODULES: AdminModule[] = [
     name: 'Personalizar Panel',
     path: '/admin/apariencia',
     icon: Palette,
-    group: 'sistema'
+    group: 'sistema',
+    available: false
   },
 
   // --- 2. SISTEMA DE DISEÑO Y COMPONENTES UI ---
@@ -264,7 +265,8 @@ export const ADMIN_MODULES: AdminModule[] = [
     path: '/admin/componentes',
     icon: Component,
     group: 'sistema',
-    isAdvanced: true
+    isAdvanced: true,
+    available: false
   },
   {
     id: 'menu_manager',
@@ -281,12 +283,13 @@ export const ADMIN_MODULES: AdminModule[] = [
     path: '/admin/apariencia/botones',
     icon: Sparkles,
     group: 'sistema',
-    isAdvanced: true
+    isAdvanced: true,
+    available: false
   },
   {
     id: 'design',
-    label: 'Catálogo de Diseño & Estilos',
-    name: 'Guía de Estilo / Tokens',
+    label: 'Estudio de Diseño (Tokens, UI, Botones y Animaciones)',
+    name: 'Estudio de Diseño',
     path: '/admin/diseno',
     icon: Palette,
     group: 'sistema',
@@ -299,7 +302,8 @@ export const ADMIN_MODULES: AdminModule[] = [
     path: '/admin/animaciones',
     icon: Sparkles,
     group: 'sistema',
-    isAdvanced: true
+    isAdvanced: true,
+    available: false
   },
   {
     id: 'logos',

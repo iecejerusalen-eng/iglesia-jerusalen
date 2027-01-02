@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
 import { useConfirmStore } from '../../store/useConfirmStore';
+import { usePermissions } from '../../hooks/usePermissions';
 import VisibilityTab from './Settings/tabs/VisibilityTab';
 
+import { AdminErrorState } from '../../components/admin/AdminState';
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
 import AdminHeader from '../../components/admin/AdminHeader';
 import SmartImageField from '../../components/common/SmartImageField';
@@ -30,8 +32,12 @@ import {
   ShieldCheck,
   Clock3,
   Search,
+  Palette,
 } from 'lucide-react';
 import type { CatalogRole } from '../../types';
+
+const AdminSettings = lazy(() => import('./Settings/AdminSettings'));
+type SettingsTabId = 'settings' | 'apariencia' | 'catalogs' | 'visibility';
 
 const settingsSchema = z.object({
   phone: z.string().min(1, 'El teléfono es obligatorio'),
@@ -78,9 +84,53 @@ const labelClass =
 
 const SettingsManager = () => {
   const confirm = useConfirmStore((state) => state.confirm);
+  const { hasPermission } = usePermissions();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<'settings' | 'catalogs' | 'visibility'>('settings');
-  const [loading, setLoading] = useState(true);
+  const canSettings = hasPermission('settings', 'view');
+  const canAppearance = hasPermission('appearance', 'view');
+
+  const availableTabs = useMemo(() => {
+    const list: Array<{ id: SettingsTabId; label: string; icon: typeof Settings }> = [];
+    if (canSettings) list.push({ id: 'settings', label: 'Datos de la Iglesia', icon: Settings });
+    if (canAppearance) list.push({ id: 'apariencia', label: 'Apariencia y Panel', icon: Palette });
+    if (canSettings) {
+      list.push({ id: 'catalogs', label: 'Catálogos CRM', icon: Tags });
+      list.push({ id: 'visibility', label: 'Visibilidad', icon: Eye });
+    }
+    return list;
+  }, [canAppearance, canSettings]);
+
+  const requestedTab = searchParams.get('tab') as SettingsTabId | null;
+  const activeTab: SettingsTabId | null = useMemo(() => {
+    if (availableTabs.length === 0) return null;
+    if (requestedTab && availableTabs.some((t) => t.id === requestedTab)) return requestedTab;
+    return availableTabs[0].id;
+  }, [availableTabs, requestedTab]);
+
+  const setActiveTab = (tabId: SettingsTabId) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tabId);
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    if (availableTabs.length === 0) return;
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % availableTabs.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + availableTabs.length) % availableTabs.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = availableTabs.length - 1;
+    if (nextIdx !== null) {
+      event.preventDefault();
+      const target = availableTabs[nextIdx];
+      setActiveTab(target.id);
+      document.getElementById(`settings-tab-${target.id}`)?.focus();
+    }
+  };
+
+  const [loading, setLoading] = useState(canSettings);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Catalog States
@@ -110,7 +160,12 @@ const SettingsManager = () => {
   const watchedLogoUrl = useWatch({ control, name: 'logo_url' });
 
   const fetchSettings = useCallback(async () => {
+    if (!canSettings) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from('church_settings')
@@ -143,11 +198,13 @@ const SettingsManager = () => {
       }
     } catch (err: unknown) {
       console.error('Error fetching settings:', err);
-      toast.error('Error al cargar la configuración: ' + getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setLoadError(msg);
+      toast.error('Error al cargar la configuración: ' + msg);
     } finally {
       setLoading(false);
     }
-  }, [reset]);
+  }, [canSettings, reset]);
 
   const onSubmit = async (data: SettingsForm) => {
     setSaving(true);
@@ -161,6 +218,7 @@ const SettingsManager = () => {
         });
 
       if (error) throw error;
+      reset(data);
       toast.success('Configuración guardada correctamente.');
     } catch (err: unknown) {
       console.error('Error saving settings:', err);
@@ -281,13 +339,46 @@ const SettingsManager = () => {
     }
   };
 
-  if (loading) {
+  if (!activeTab) {
     return (
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="relative max-w-6xl space-y-6 font-sans">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-96 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.11),transparent_38%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.09),transparent_35%)]"
+          aria-hidden="true"
+        />
+        <AdminHeader
+          eyebrow="Sistema"
+          title="Configuración de la Iglesia"
+          description="Gestiona la información global, cuentas bancarias, apariencia y listas dinámicas del CRM."
+        />
+        <AdminErrorState description="No tienes permisos para acceder a ninguna pestaña de configuración." />
+      </div>
+    );
+  }
+
+  if (canSettings && loading) {
+    return (
+      <div role="status" aria-busy="true" aria-live="polite" className="grid gap-4 md:grid-cols-3">
         {[1, 2, 3].map((item) => (
           <div key={item} className={`${glassPanelClass} h-28 animate-pulse`} />
         ))}
         <div className={`${glassPanelClass} h-96 animate-pulse md:col-span-3`} />
+      </div>
+    );
+  }
+
+  if (canSettings && loadError && activeTab === 'settings') {
+    return (
+      <div className="relative max-w-6xl space-y-6 font-sans">
+        <AdminHeader
+          eyebrow="Sistema"
+          title="Configuración de la Iglesia"
+          description="Gestiona la información global, cuentas bancarias, apariencia y listas dinámicas del CRM."
+        />
+        <AdminErrorState
+          description={`No se pudieron cargar los datos guardados: ${loadError}`}
+          onAction={() => { void fetchSettings(); }}
+        />
       </div>
     );
   }
@@ -305,8 +396,8 @@ const SettingsManager = () => {
         description="Gestiona la información global, cuentas bancarias, redes sociales, parámetros del sistema y listas dinámicas del CRM."
       />
 
-      {/* Live Status Strip */}
-      <section aria-label="Estado rápido del sistema" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {/* Live Status Strip (only for users with settings permission) */}
+      {canSettings && <section aria-label="Estado rápido del sistema" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className={`${glassPanelClass} flex items-center gap-3.5 p-4`}>
           <span
             className={`grid size-11 shrink-0 place-items-center rounded-2xl border ${
@@ -360,16 +451,12 @@ const SettingsManager = () => {
             </p>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Glass Pill Tabs */}
       <div className={`${glassPanelClass} flex flex-wrap items-center justify-between gap-2 p-2`}>
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Secciones de configuración">
-          {[
-            { id: 'settings', label: 'Datos de la Iglesia', icon: Settings },
-            { id: 'catalogs', label: 'Catálogos CRM', icon: Tags },
-            { id: 'visibility', label: 'Visibilidad', icon: Eye },
-          ].map((item) => {
+          {availableTabs.map((item, idx) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -378,10 +465,12 @@ const SettingsManager = () => {
                 id={`settings-tab-${item.id}`}
                 type="button"
                 role="tab"
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 aria-controls={`settings-panel-${item.id}`}
-                onClick={() => setActiveTab(item.id as 'settings' | 'catalogs' | 'visibility')}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                onClick={() => setActiveTab(item.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, idx)}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${
                   active
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-950/20'
                     : 'text-slate-600 hover:bg-slate-500/10 dark:text-slate-300 dark:hover:bg-white/10'
@@ -393,14 +482,19 @@ const SettingsManager = () => {
             );
           })}
         </div>
-        {isDirty && (
+        {canSettings && isDirty && (
           <span className="mr-2 inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-            Cambios sin guardar
+            Datos de la Iglesia sin guardar
           </span>
         )}
       </div>
 
-      <div className="relative">
+      <section
+        id={`settings-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeTab}`}
+        className="relative"
+      >
         {activeTab === 'settings' ? (
           <AnimeFadeUp key="settings-tab">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -814,12 +908,25 @@ const SettingsManager = () => {
               </section>
             </div>
           </AnimeFadeUp>
+        ) : activeTab === 'apariencia' ? (
+          <AnimeFadeUp key="apariencia-tab">
+            <Suspense
+              fallback={
+                <div className={`${glassPanelClass} flex min-h-[280px] items-center justify-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300`}>
+                  <Loader2 className="animate-spin text-blue-600" size={20} aria-hidden="true" />
+                  Cargando Apariencia…
+                </div>
+              }
+            >
+              <AdminSettings embedded />
+            </Suspense>
+          </AnimeFadeUp>
         ) : (
           <AnimeFadeUp key="visibility-tab">
             <VisibilityTab />
           </AnimeFadeUp>
         )}
-      </div>
+      </section>
     </AnimeFadeUp>
   );
 };

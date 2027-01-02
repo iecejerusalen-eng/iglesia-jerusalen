@@ -33,7 +33,6 @@ const CredentialsVault = lazyWithRetry(() => import('../pages/admin/CredentialsV
 const LogosManager = lazyWithRetry(() => import('../pages/admin/LogosManager'));
 const UsersManager = lazyWithRetry(() => import('../pages/admin/UsersManager'));
 const SettingsManager = lazyWithRetry(() => import('../pages/admin/SettingsManager'));
-const AdminSettings = lazyWithRetry(() => import('../pages/admin/Settings/AdminSettings'));
 const MembersManager = lazyWithRetry(() => import('../pages/admin/MembersManager'));
 const EventsManager = lazyWithRetry(() => import('../pages/admin/EventsManager'));
 const ChurchAnnouncementsManager = lazyWithRetry(() => import('../pages/admin/ChurchAnnouncementsManager'));
@@ -53,8 +52,6 @@ const LMSCourseSettings = lazyWithRetry(() => import('../pages/admin/LMSCourseSe
 const LMSGradebook = lazyWithRetry(() => import('../pages/admin/LMSGradebook'));
 const ChatManager = lazyWithRetry(() => import('../pages/admin/ChatManager'));
 const OpenResourcesManager = lazyWithRetry(() => import('../pages/admin/OpenResourcesManager'));
-const ComponentStylesManager = lazyWithRetry(() => import('../pages/admin/ComponentStylesManager'));
-const ComponentLibrary = lazyWithRetry(() => import('../pages/admin/ComponentLibrary'));
 const OpenResourceBuilder = lazyWithRetry(() => import('../pages/admin/OpenResourceBuilder'));
 const StudyProgramsManager = lazyWithRetry(() => import('../pages/admin/StudyProgramsManager'));
 const StudyProgramBuilder = lazyWithRetry(() => import('../pages/admin/StudyProgramBuilder'));
@@ -68,7 +65,6 @@ const HolyricsConnectionManager = lazyWithRetry(() => import('../pages/admin/Hol
 const MediaVault = lazyWithRetry(() => import('../pages/admin/MediaVault'));
 const InventoryManager = lazyWithRetry(() => import('../pages/admin/InventoryManager'));
 const BudgetsRepairsManager = lazyWithRetry(() => import('../pages/admin/BudgetsRepairsManager'));
-const AnimationCatalog = lazyWithRetry(() => import('../pages/admin/AnimationCatalog'));
 const PresentationEditor = lazyWithRetry(() => import('../pages/admin/PresentationEditor').then(m => ({ default: m.PresentationEditor })));
 const GamesManager = lazyWithRetry(() => import('../pages/admin/GamesManager').then(m => ({ default: m.GamesManager })));
 const BiblionarioEditor = lazyWithRetry(() => import('../pages/admin/games/BiblionarioEditor').then(m => ({ default: m.BiblionarioEditor })));
@@ -76,7 +72,7 @@ const HangmanEditor = lazyWithRetry(() => import('../pages/admin/games/HangmanEd
 const MemoryEditor = lazyWithRetry(() => import('../pages/admin/games/MemoryEditor').then(m => ({ default: m.MemoryEditor })));
 const GuessCharacterEditor = lazyWithRetry(() => import('../pages/admin/games/GuessCharacterEditor').then(m => ({ default: m.GuessCharacterEditor })));
 const AudioLibrary = lazyWithRetry(() => import('../pages/admin/games/AudioLibrary').then(m => ({ default: m.AudioLibrary })));
-const DesignCatalog = lazyWithRetry(() => import('../pages/admin/DesignCatalog'));
+const DesignStudioHub = lazyWithRetry(() => import('../pages/admin/DesignStudioHub'));
 const CertificatesManager = lazyWithRetry(() => import('../pages/admin/CertificatesManager'));
 const CrmSubmissions = lazyWithRetry(() => import('../pages/admin/CrmSubmissions'));
 const ContentHub = lazyWithRetry(() => import('../pages/admin/ContentHub'));
@@ -199,8 +195,8 @@ export default function AdminRoutes() {
           </Route>
         </Route>
         <Route element={<ProtectedRoute module="presentation_editor" />}><Route element={<AdminLayout />}><Route path="presentacion" element={<PresentationEditor />} /></Route></Route>
-        <Route element={<ProtectedRoute module="design" />}><Route element={<AdminLayout />}><Route path="diseno" element={<DesignCatalog />} /></Route></Route>
-        <Route element={<ProtectedRoute module="animations" />}><Route element={<AdminLayout />}><Route path="animaciones" element={<AnimationCatalog />} /></Route></Route>
+        <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="diseno" element={<DesignStudioHub />} /></Route></Route>
+        <Route element={<ProtectedRoute module="animations" />}><Route element={<AdminLayout />}><Route path="animaciones" element={<Navigate to="/admin/diseno?tab=animaciones" replace />} /></Route></Route>
         <Route element={<ProtectedRoute module="pages" />}><Route element={<AdminLayout />}><Route path="contenido" element={<ContentHub />} /><Route path="paginas" element={<PageEditor />} /><Route path="paginas/lecturas" element={<LearningEditor />} /></Route></Route>
         <Route element={<ProtectedRoute module="analytics" />}><Route element={<AdminLayout />}><Route path="analisis" element={<AnalyticsDashboard />} /></Route></Route>
         <Route element={<ProtectedRoute />}><Route element={<AdminLayout />}><Route path="finanzas" element={<FinanceDashboard />} /><Route path="finanzas/donaciones" element={<Navigate to="/admin/finanzas" replace />} /></Route></Route>
@@ -212,7 +208,7 @@ export default function AdminRoutes() {
         </Route>
         <Route element={<ProtectedRoute module="orders" />}><Route element={<AdminLayout />}><Route path="ordenes" element={<OrdersManager />} /></Route></Route>
         <Route element={<ProtectedRoute module="store_settings" />}><Route element={<AdminLayout />}><Route path="pagos-envios" element={<StoreSettings />} /></Route></Route>
-        <Route element={<ProtectedRoute module="settings" />}>
+        <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="configuracion" element={<SettingsManager />} />
           </Route>
@@ -220,12 +216,12 @@ export default function AdminRoutes() {
         <Route element={<ProtectedRoute module="plugins" />}><Route element={<AdminLayout />}><Route path="extensiones" element={<PluginManager />} /></Route></Route>
         <Route element={<ProtectedRoute module="appearance" />}>
           <Route element={<AdminLayout />}>
-            <Route path="apariencia" element={<AdminSettings />} />
+            <Route path="apariencia" element={<Navigate to="/admin/configuracion?tab=apariencia" replace />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute module="menu_manager" />}><Route element={<AdminLayout />}><Route path="apariencia/menu" element={<MenuManager />} /></Route></Route>
-        <Route element={<ProtectedRoute module="components" />}><Route element={<AdminLayout />}><Route path="componentes" element={<ComponentLibrary />} /></Route></Route>
-        <Route element={<ProtectedRoute module="button_studio" />}><Route element={<AdminLayout />}><Route path="estilos" element={<Navigate to="/admin/apariencia/botones" replace />} /><Route path="apariencia/botones" element={<ComponentStylesManager />} /></Route></Route>
+        <Route element={<ProtectedRoute module="components" />}><Route element={<AdminLayout />}><Route path="componentes" element={<Navigate to="/admin/diseno?tab=componentes" replace />} /></Route></Route>
+        <Route element={<ProtectedRoute module="button_studio" />}><Route element={<AdminLayout />}><Route path="estilos" element={<Navigate to="/admin/diseno?tab=botones" replace />} /><Route path="apariencia/botones" element={<Navigate to="/admin/diseno?tab=botones" replace />} /></Route></Route>
         <Route element={<ProtectedRoute module="users" />}><Route element={<AdminLayout />}><Route path="usuarios" element={<UsersManager />} /><Route path="actividad" element={<AuditLogViewer />} /></Route></Route>
         <Route element={<ProtectedRoute module="petitions" />}><Route element={<AdminLayout />}><Route path="peticiones" element={<PetitionsManager />} /></Route></Route>
         <Route element={<ProtectedRoute allowedRoles={['admin', 'pastor', 'leader']} />}><Route element={<AdminLayout />}><Route path="ideas" element={<IdeasBoard />} /><Route path="ideas/nueva" element={<NewIdeaPage />} /><Route path="ideas/:id" element={<IdeaDetailPage />} /></Route></Route>

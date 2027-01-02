@@ -21,22 +21,31 @@ const TABS = [
 
 type TabId = typeof TABS[number]['id'];
 
-const AdminSettings = () => {
+interface AdminSettingsProps {
+  /** Cuando se renderiza dentro de SettingsManager, oculta el encabezado y halo duplicados. */
+  embedded?: boolean;
+}
+
+const AdminSettings = ({ embedded = false }: AdminSettingsProps = {}) => {
   const [activeTab, setActiveTab] = useState<TabId>('appearance');
   const activeTabMeta = TABS.find((t) => t.id === activeTab);
 
   return (
-    <AnimeFadeUp className="relative max-w-6xl space-y-6">
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-96 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.11),transparent_38%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.09),transparent_35%)]"
-        aria-hidden="true"
-      />
+    <AnimeFadeUp className={embedded ? 'space-y-6' : 'relative max-w-6xl space-y-6'}>
+      {!embedded && (
+        <>
+          <div
+            className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-96 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.11),transparent_38%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.09),transparent_35%)]"
+            aria-hidden="true"
+          />
 
-      <AdminHeader
-        eyebrow="Personalización"
-        title="Apariencia y preferencias"
-        description="Personaliza la identidad pública de la iglesia y la forma en que trabajas dentro del panel."
-      />
+          <AdminHeader
+            eyebrow="Personalización"
+            title="Apariencia y preferencias"
+            description="Personaliza la identidad pública de la iglesia y la forma en que trabajas dentro del panel."
+          />
+        </>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
         {/* Sidebar / Menu for Tabs (horizontal on mobile, vertical on desktop) */}
