@@ -36,6 +36,7 @@ import {
 interface Props {
   content: string;
   onChange: (html: string) => void;
+  onJsonChange?: (value: { json: Record<string, unknown>; text: string }) => void;
   disabled?: boolean;
 }
 
@@ -49,7 +50,7 @@ const PRESET_COLORS = [
   { name: 'Púrpura Imperial', value: '#7C3AED' },
 ];
 
-const RichTextEditor = ({ content, onChange, disabled = false }: Props) => {
+const RichTextEditor = ({ content, onChange, onJsonChange, disabled = false }: Props) => {
   const editor = useEditor({
     editable: !disabled,
     extensions: [
@@ -88,6 +89,12 @@ const RichTextEditor = ({ content, onChange, disabled = false }: Props) => {
         ] 
       });
       onChange(cleanHtml);
+      if (onJsonChange) {
+        onJsonChange({
+          json: editor.getJSON() as unknown as Record<string, unknown>,
+          text: editor.getText(),
+        });
+      }
     },
   });
 

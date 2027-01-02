@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import { ExternalLink, Eye, Pencil, Plus, Save, Sparkles, Star, Trash2, Video, X } from 'lucide-react';
 import { toast } from 'sonner';
 import SmartImageField from '../../../components/common/SmartImageField';
+import UnifiedBlockEditor from '../../blocks/UnifiedBlockEditor';
 import { useConfirmStore } from '../../../store/useConfirmStore';
-import { deleteBudget, newBlock, saveBudget } from '../services/budgetsService';
+import { deleteBudget, saveBudget } from '../services/budgetsService';
 import { calculateBudgetTotal, emptyBudgetItem } from '../types';
-import type { BlockType, BudgetItem, BudgetPriority, BudgetProposal, BudgetStatus, ContentBlock } from '../types';
+import type { BudgetItem, BudgetPriority, BudgetProposal, BudgetStatus } from '../types';
 import { formatMoney, inputClass, PRIORITY_BADGE, PRIORITY_LABELS, STATUS_BADGE, STATUS_LABELS } from '../styles';
 
 const emptyBudget = (): Partial<BudgetProposal> & { items: BudgetItem[] } => ({
@@ -44,190 +45,6 @@ function Field({
         {label}
       </label>
       {children}
-    </div>
-  );
-}
-
-const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
-  heading: 'Título',
-  text: 'Texto',
-  image: 'Imagen',
-  video: 'Video',
-  link: 'Enlace',
-  comparison: 'Comparación',
-  callout: 'Llamado',
-};
-
-function BlockBuilder({
-  blocks,
-  onChange,
-}: {
-  blocks: ContentBlock[];
-  onChange: (blocks: ContentBlock[]) => void;
-}) {
-  const update = (id: string, changes: Partial<ContentBlock>) =>
-    onChange(blocks.map((block) => (block.id === id ? { ...block, ...changes } : block)));
-
-  return (
-    <div className="space-y-3">
-      {blocks.map((block, index) => (
-        <div
-          key={block.id}
-          className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-white/[0.03]"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center rounded-lg bg-blue-600 text-[11px] font-black text-white">
-                {index + 1}
-              </span>
-              <select
-                id={`block-type-${block.id}`}
-                name={`block_type_${index}`}
-                aria-label={`Tipo de bloque ${index + 1}`}
-                className={`${inputClass} w-auto py-1.5`}
-                value={block.type}
-                onChange={(event) => update(block.id, { type: event.target.value as BlockType })}
-              >
-                {(Object.keys(BLOCK_TYPE_LABELS) as BlockType[]).map((type) => (
-                  <option key={type} value={type}>{BLOCK_TYPE_LABELS[type]}</option>
-                ))}
-              </select>
-            </div>
-            <button
-              type="button"
-              aria-label="Eliminar bloque"
-              onClick={() => onChange(blocks.filter((item) => item.id !== block.id))}
-              className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field id={`block-title-${block.id}`} label="Título">
-              <input
-                id={`block-title-${block.id}`}
-                name={`block_title_${index}`}
-                className={inputClass}
-                value={block.title ?? ''}
-                onChange={(event) => update(block.id, { title: event.target.value })}
-              />
-            </Field>
-            <Field id={`block-label-${block.id}`} label="Etiqueta">
-              <input
-                id={`block-label-${block.id}`}
-                name={`block_label_${index}`}
-                className={inputClass}
-                value={block.label ?? ''}
-                onChange={(event) => update(block.id, { label: event.target.value })}
-              />
-            </Field>
-          </div>
-
-          {block.type === 'comparison' ? (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {(block.columns ?? []).map((column, columnIndex) => (
-                <div
-                  key={`${block.id}-${columnIndex}`}
-                  className="rounded-xl border border-slate-200/70 bg-white p-2.5 dark:border-white/10 dark:bg-slate-900"
-                >
-                  <input
-                    id={`block-col-label-${block.id}-${columnIndex}`}
-                    name={`block_col_label_${index}_${columnIndex}`}
-                    aria-label={`Etiqueta opción ${columnIndex + 1}`}
-                    className={`${inputClass} mb-2`}
-                    value={column.label}
-                    onChange={(event) =>
-                      update(block.id, {
-                        columns: (block.columns ?? []).map((item, i) =>
-                          i === columnIndex ? { ...item, label: event.target.value } : item,
-                        ),
-                      })
-                    }
-                  />
-                  <input
-                    id={`block-col-val-${block.id}-${columnIndex}`}
-                    name={`block_col_val_${index}_${columnIndex}`}
-                    aria-label={`Detalle opción ${columnIndex + 1}`}
-                    className={inputClass}
-                    placeholder="Detalle, precio o ventaja"
-                    value={column.value}
-                    onChange={(event) =>
-                      update(block.id, {
-                        columns: (block.columns ?? []).map((item, i) =>
-                          i === columnIndex ? { ...item, value: event.target.value } : item,
-                        ),
-                      })
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          ) : block.type === 'image' ? (
-            <div className="mt-3">
-              <SmartImageField
-                id={`block-body-${block.id}`}
-                name={`block_body_${index}`}
-                label="Imagen del bloque"
-                value={block.url ?? ''}
-                onChange={(url) => update(block.id, { url })}
-                folder="budgets"
-              />
-            </div>
-          ) : (
-            <Field
-              id={`block-body-${block.id}`}
-              label={block.type === 'video' || block.type === 'link' ? 'URL' : 'Contenido'}
-              className="mt-3"
-            >
-              {block.type === 'text' || block.type === 'callout' ? (
-                <textarea
-                  id={`block-body-${block.id}`}
-                  name={`block_body_${index}`}
-                  className={`${inputClass} min-h-24 resize-y`}
-                  value={block.content ?? ''}
-                  onChange={(event) => update(block.id, { content: event.target.value })}
-                />
-              ) : (
-                <input
-                  id={`block-body-${block.id}`}
-                  name={`block_body_${index}`}
-                  className={inputClass}
-                  value={block.url ?? ''}
-                  placeholder="https://…"
-                  onChange={(event) => update(block.id, { url: event.target.value })}
-                />
-              )}
-            </Field>
-          )}
-
-          {(block.type === 'image' || block.type === 'video') && (
-            <Field id={`block-caption-${block.id}`} label="Descripción" className="mt-3">
-              <input
-                id={`block-caption-${block.id}`}
-                name={`block_caption_${index}`}
-                className={inputClass}
-                value={block.caption ?? ''}
-                onChange={(event) => update(block.id, { caption: event.target.value })}
-              />
-            </Field>
-          )}
-        </div>
-      ))}
-
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Añadir bloque:</span>
-        {(Object.keys(BLOCK_TYPE_LABELS) as BlockType[]).map((type) => (
-          <button
-            type="button"
-            key={type}
-            onClick={() => onChange([...blocks, newBlock(type)])}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-blue-500/50 hover:text-blue-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-blue-300"
-          >
-            <Plus size={12} /> {BLOCK_TYPE_LABELS[type]}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -597,7 +414,11 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
                   </div>
                   <Sparkles size={18} className="text-amber-500" />
                 </div>
-                <BlockBuilder blocks={form.blocks ?? []} onChange={(blocks) => set('blocks', blocks)} />
+                <UnifiedBlockEditor
+                  blocks={form.blocks ?? []}
+                  onChange={(blocks) => set('blocks', blocks)}
+                  folder="budgets"
+                />
               </section>
             </div>
 

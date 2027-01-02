@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import DOMPurify from 'dompurify';
 import RichTextEditor from './RichTextEditor';
-import MediaUploader from '../common/MediaUploader';
+import SmartImageField from '../common/SmartImageField';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Type, Image as ImageIcon, Code, Heading, HelpCircle,
@@ -740,35 +740,17 @@ const BlockEditor = ({ content, onChange, disabled = false, excludeTypes = [] }:
                             {/* 2. IMAGE BLOCK */}
                             {block.type === 'image' && (
                               <div className="space-y-3">
-                                {block.image_url ? (
-                                  <div className="relative inline-block w-full max-w-sm rounded-lg overflow-hidden border border-gray-200 dark:border-white/10">
-                                    <img loading="lazy" src={block.image_url} alt="" className="w-full h-40 object-cover" />
-                                    <button
-                                      type="button"
-                                      onClick={() => updateBlockValue(block.id, { image_url: '' })}
-                                      className="absolute top-2 right-2 bg-red-650 text-white p-1 rounded-full cursor-pointer hover:bg-red-750"
-                                      aria-label="Eliminar imagen"
-                                    >
-                                      <X size={14} />
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-3">
-                                    <MediaUploader
-                                      folder="lecciones"
-                                      onUploadSuccess={(url) => updateBlockValue(block.id, { image_url: url })}
-                                    />
-                                    <span className="text-xs text-gray-400">o</span>
-                                    <input
-                                      type="text"
-                                      value={block.image_url || ''}
-                                      onChange={(e) => updateBlockValue(block.id, { image_url: e.target.value })}
-                                      placeholder="Pega la URL de la imagen aquí..."
-                                      className="flex-1 bg-white dark:bg-slate-800 border border-gray-300 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3 py-2 text-sm focus:border-indigo-400 outline-none"
-                                    />
-                                  </div>
-                                )}
+                                <SmartImageField
+                                  id={`lesson-block-img-${block.id}`}
+                                  name={`lesson_block_img_${block.id}`}
+                                  label="Imagen de la lección"
+                                  value={block.image_url || ''}
+                                  onChange={(url) => updateBlockValue(block.id, { image_url: url })}
+                                  folder="lecciones"
+                                />
                                 <input
+                                  id={`lesson-block-caption-${block.id}`}
+                                  name={`lesson_block_caption_${block.id}`}
                                   type="text"
                                   value={block.text || ''}
                                   onChange={(e) => updateBlockValue(block.id, { text: e.target.value })}

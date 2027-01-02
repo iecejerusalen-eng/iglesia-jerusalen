@@ -1,3 +1,13 @@
+## [1.14.143] - 2027-01-02
+
+### Añadido
+- **`BlockRegistry`** (`src/features/blocks/registry.ts`) con los **26 tipos de bloque**, presets por módulo (`budget`, `page`, `lesson`) y *Schema Adapter* `normalizeBlockImageUrl`.
+- **`UnifiedBlockEditor`** (`src/features/blocks/UnifiedBlockEditor.tsx`) en estilo Glassmorphism con colapsar/expandir (`aria-expanded`), reordenar, duplicar, estado vacío, columnas automáticas en `comparison`, `type="url"` y bloque `image` con `SmartImageField`.
+
+### Mejorado
+- Reemplazado el `BlockBuilder` inline de `BudgetEditorModal` por `UnifiedBlockEditor` y el `RichEditor` duplicado de `IdeasBoard` por `RichTextEditor` (con soporte `onJsonChange`).
+- Integrado `SmartImageField` en `BlockBuilder.tsx` y `BlockEditor.tsx`, y aplicadas todas las correcciones de `juez_ui_accesibilidad` y `juez_ux`.
+
 ## [1.14.142] - 2027-01-02
 
 ### Añadido

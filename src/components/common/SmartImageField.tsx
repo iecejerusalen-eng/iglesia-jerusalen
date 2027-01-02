@@ -97,6 +97,12 @@ export default function SmartImageField({
     if (file) void processAndUpload(file);
   };
 
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+      setDragging(false);
+    }
+  };
+
   return (
     <div
       className="space-y-2.5"
@@ -105,7 +111,7 @@ export default function SmartImageField({
         e.preventDefault();
         setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
       {label && (
@@ -116,8 +122,8 @@ export default function SmartImageField({
           >
             {label}
           </label>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-            <Clipboard size={11} aria-hidden="true" /> Ctrl+V · Auto WebP
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+            <Clipboard size={12} aria-hidden="true" /> Ctrl+V · Auto WebP
           </span>
         </div>
       )}
@@ -128,13 +134,14 @@ export default function SmartImageField({
           id={id}
           name={name ?? id}
           type="url"
+          aria-label={label ? undefined : placeholder}
           value={value}
           onChange={(event) => {
             setFailedUrl(null);
             onChange(event.target.value);
           }}
           placeholder={placeholder}
-          className="min-w-[180px] flex-1 rounded-xl border border-slate-200/80 bg-white/85 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-slate-900/75 dark:text-white dark:placeholder:text-slate-500"
+          className="min-w-[180px] flex-1 rounded-xl border border-slate-200/80 bg-white/85 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-slate-900/75 dark:text-white dark:placeholder:text-slate-400"
         />
 
         <input
@@ -173,9 +180,13 @@ export default function SmartImageField({
 
       {/* Live Preview */}
       {value ? (
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100/70 dark:border-white/10 dark:bg-slate-900/60">
+        <div
+          className={`group relative overflow-hidden rounded-2xl border bg-slate-100/70 transition dark:bg-slate-900/60 ${
+            dragging ? 'border-blue-500 ring-2 ring-blue-500/40' : 'border-slate-200/80 dark:border-white/10'
+          }`}
+        >
           {previewFailed ? (
-            <div className={`flex flex-col items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400 ${compact ? 'h-24' : 'h-40'}`}>
+            <div className={`flex flex-col items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 ${compact ? 'h-24' : 'h-40'}`}>
               <ImageOff size={20} aria-hidden="true" />
               <span className="text-xs font-semibold">No se pudo cargar la vista previa de esta URL</span>
             </div>
@@ -191,12 +202,19 @@ export default function SmartImageField({
             />
           )}
 
+          {uploading && (
+            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/55 text-xs font-bold text-white backdrop-blur-xs">
+              <Loader2 size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              Optimizando y subiendo…
+            </div>
+          )}
+
           <div className="absolute right-2 top-2 flex items-center gap-1.5">
             <a
               href={value}
               target="_blank"
               rel="noopener noreferrer"
-              className="grid size-8 place-items-center rounded-lg bg-slate-950/70 text-white backdrop-blur-md transition hover:bg-slate-950"
+              className="grid size-8 place-items-center rounded-lg bg-slate-950/75 text-white backdrop-blur-md transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               title="Abrir imagen en nueva pestaña"
               aria-label="Abrir imagen en nueva pestaña"
             >
@@ -208,7 +226,7 @@ export default function SmartImageField({
                 setFailedUrl(null);
                 onChange('');
               }}
-              className="grid size-8 place-items-center rounded-lg bg-rose-600/85 text-white backdrop-blur-md transition hover:bg-rose-600"
+              className="grid size-8 place-items-center rounded-lg bg-rose-600/90 text-white backdrop-blur-md transition hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
               title="Quitar imagen"
               aria-label="Quitar imagen"
             >
@@ -217,32 +235,28 @@ export default function SmartImageField({
           </div>
         </div>
       ) : (
-        <div
-          tabIndex={0}
+        <button
+          type="button"
+          disabled={uploading}
+          aria-busy={uploading}
           onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed transition focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-wait disabled:opacity-70 ${
             dragging
               ? 'border-blue-500 bg-blue-500/10'
-              : 'border-slate-300/80 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-500/5 dark:border-white/15 dark:bg-white/[0.02]'
+              : 'border-slate-300/90 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-500/5 dark:border-white/15 dark:bg-white/[0.02]'
           } ${compact ? 'p-3' : 'p-5'}`}
         >
           {uploading ? (
-            <Loader2 size={20} className="animate-spin text-blue-600" />
+            <Loader2 size={20} className="animate-spin text-blue-600 motion-reduce:animate-none" aria-hidden="true" />
           ) : (
-            <Upload size={18} className="text-slate-400" aria-hidden="true" />
+            <Upload size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
           )}
-          <p className="mt-1.5 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span className="mt-1.5 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
             {uploading
               ? 'Optimizando y subiendo imagen…'
               : 'Arrastra una imagen, haz clic para subir o pega con Ctrl+V'}
-          </p>
-        </div>
+          </span>
+        </button>
       )}
 
       {hint && <p className="text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>}

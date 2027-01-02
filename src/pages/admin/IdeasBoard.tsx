@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Link from '@tiptap/extension-link';
-import Placeholder from '@tiptap/extension-placeholder';
-import CharacterCount from '@tiptap/extension-character-count';
-import Highlight from '@tiptap/extension-highlight';
-import Underline from '@tiptap/extension-underline';
-import TextAlign from '@tiptap/extension-text-align';
 import { useDropzone } from 'react-dropzone';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import RichTextEditor from '../../components/admin/RichTextEditor';
 import {
   ArrowLeft,
   Bell,
@@ -113,58 +106,12 @@ function ColumnsIcon() {
 }
 
 function RichEditor({ onChange }: { onChange: (value: { json: Record<string, unknown>; text: string }) => void }) {
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      Link.configure({ openOnClick: false, HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } }),
-      Placeholder.configure({ placeholder: 'Describe tu idea en detalle…' }),
-      CharacterCount.configure({ limit: 5000 }),
-      Highlight,
-      Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-    ],
-    content: '',
-    editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Descripción ampliada de la idea' } },
-    onUpdate: ({ editor: current }) =>
-      onChange({ json: current.getJSON() as unknown as Record<string, unknown>, text: current.getText() }),
-  });
-
-  if (!editor) return <div className="h-40 animate-pulse rounded-xl bg-slate-200/70 dark:bg-white/5" />;
-
-  const toolbar: Array<[string, () => boolean, boolean]> = [
-    ['B', () => editor.chain().focus().toggleBold().run(), editor.isActive('bold')],
-    ['I', () => editor.chain().focus().toggleItalic().run(), editor.isActive('italic')],
-    ['U', () => editor.chain().focus().toggleUnderline().run(), editor.isActive('underline')],
-    ['H1', () => editor.chain().focus().toggleHeading({ level: 1 }).run(), editor.isActive('heading', { level: 1 })],
-    ['H2', () => editor.chain().focus().toggleHeading({ level: 2 }).run(), editor.isActive('heading', { level: 2 })],
-    ['•', () => editor.chain().focus().toggleBulletList().run(), editor.isActive('bulletList')],
-    ['1.', () => editor.chain().focus().toggleOrderedList().run(), editor.isActive('orderedList')],
-    ['“', () => editor.chain().focus().toggleBlockquote().run(), editor.isActive('blockquote')],
-  ];
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 dark:border-white/10 dark:bg-slate-950/60">
-      <div className="flex flex-wrap gap-1 border-b border-slate-200/70 bg-slate-50/80 p-2 dark:border-white/10 dark:bg-white/[0.03]">
-        {toolbar.map(([label, action, active]) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => { action(); }}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-black transition ${
-              active
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <EditorContent editor={editor} className="prose prose-sm min-h-40 max-w-none p-4 dark:prose-invert" />
-      <p className="border-t border-slate-200/70 px-3 py-1.5 text-right text-[10px] text-slate-400 dark:border-white/10">
-        {editor.storage.characterCount.characters()}/5000
-      </p>
-    </div>
+    <RichTextEditor
+      content=""
+      onChange={() => undefined}
+      onJsonChange={onChange}
+    />
   );
 }
 

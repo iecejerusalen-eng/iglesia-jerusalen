@@ -6,7 +6,7 @@ import {
   AlignLeft, AlignCenter, AlignRight, ClipboardList, Plus, HelpCircle,
   Heading, CheckSquare, CheckCircle2, Search
 } from 'lucide-react';
-import MediaUploader from '../common/MediaUploader';
+import SmartImageField from '../common/SmartImageField';
 import MediaSearchModal from './MediaSearchModal';
 import { useConfirmStore } from '../../store/useConfirmStore';
 import { toast } from 'sonner';
@@ -433,43 +433,28 @@ const BlockBuilder: React.FC<BlockBuilderProps> = ({ blocks, onChange, disabled 
                       {/* Image Source & Options Grid */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                            URL de la Imagen
-                          </label>
-                          <div className="flex gap-2">
-                            <input
-                              type="url"
-                              value={block.imageUrl || ''}
-                              onChange={(e) => updateBlockProperty(block.id, 'imageUrl', e.target.value)}
-                              disabled={disabled}
-                              className="flex-grow px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
-                              placeholder="https://ejemplo.com/imagen.jpg"
-                            />
-                            {!disabled && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveBlockIdForMedia(block.id);
-                                    setIsMediaModalOpen(true);
-                                  }}
-                                  className="px-3 py-1.5 border border-slate-200 dark:border-white/10 hover:border-primary hover:text-primary rounded-xl text-xs font-semibold shadow-2xs bg-white dark:bg-slate-800 text-gray-800 dark:text-gray-250 transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap"
-                                >
-                                  <Search size={13} />
-                                  Buscar
-                                </button>
-                                <MediaUploader
-                                  folder="paginas"
-                                  allowedFormats={['jpg', 'jpeg', 'png', 'webp']}
-                                  onUploadSuccess={(url) => {
-                                    updateBlockProperty(block.id, 'imageUrl', url);
-                                  }}
-                                  label="Subir"
-                                  className="!py-1.5"
-                                />
-                              </>
-                            )}
-                          </div>
+                          <SmartImageField
+                            id={`page-block-img-${block.id}`}
+                            name={`page_block_img_${block.id}`}
+                            label="Imagen del bloque"
+                            value={block.imageUrl || ''}
+                            onChange={(url) => updateBlockProperty(block.id, 'imageUrl', url)}
+                            folder="paginas"
+                            compact
+                          />
+                          {!disabled && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveBlockIdForMedia(block.id);
+                                setIsMediaModalOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 shadow-2xs transition-all hover:border-primary hover:text-primary dark:border-white/10 dark:bg-slate-800 dark:text-gray-200"
+                            >
+                              <Search size={13} />
+                              Buscar en galería de páginas
+                            </button>
+                          )}
                         </div>
 
                         <div className="space-y-2">
