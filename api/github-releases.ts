@@ -124,9 +124,11 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
+    const channel = singleQuery(req.query?.channel).trim().toLowerCase();
     const data = (await upstream.json()) as GitHubRelease[];
     const releases = (Array.isArray(data) ? data : [])
       .filter((r) => !r.draft)
+      .filter((r) => (channel === 'stable' ? !r.prerelease : true))
       .sort(compareSemverDesc);
 
     res.setHeader(
@@ -135,7 +137,7 @@ export default async function handler(req: Request, res: Response) {
         ? 'no-store'
         : 'public, s-maxage=120, stale-while-revalidate=600'
     );
-    return res.status(200).json({ repo, releases });
+    return res.status(200).json({ repo, channel: channel || 'all', releases });
   } catch (err) {
     console.error('Error consultando GitHub Releases', repo, err);
     res.setHeader('Cache-Control', 'no-store');

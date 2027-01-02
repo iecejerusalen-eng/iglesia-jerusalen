@@ -1,3 +1,9 @@
+## [1.14.136] - 2027-01-02
+
+### Añadido
+- Selector de canal (`Estable` / `Beta`), insignia **SLSA Provenance** y botón directo de **Rollback** por versión en `/admin/apps`.
+- Soporte de parámetro `?channel=stable|beta|all` en `/api/github-releases`.
+
 ## [1.14.135] - 2027-01-02
 
 ### Mejorado

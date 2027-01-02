@@ -75,6 +75,7 @@ export default function AppsHub() {
   const [repoInput, setRepoInput] = useState<string>(() => readStoredRepo());
   const [activeRepo, setActiveRepo] = useState<string>(() => readStoredRepo());
   const [releases, setReleases] = useState<GitHubRelease[]>([]);
+  const [channel, setChannel] = useState<'stable' | 'beta'>('stable');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
@@ -133,15 +134,19 @@ export default function AppsHub() {
     void fetchReleases(activeRepo);
   }, [activeRepo, fetchReleases]);
 
+  const visibleReleases = useMemo(() => {
+    return channel === 'stable' ? releases.filter((r) => !r.prerelease) : releases;
+  }, [releases, channel]);
+
   const latestRelease = useMemo(() => {
-    if (releases.length === 0) return null;
-    return releases.find((r) => !r.prerelease) ?? releases[0];
-  }, [releases]);
+    if (visibleReleases.length === 0) return null;
+    return visibleReleases[0];
+  }, [visibleReleases]);
 
   const previousReleases = useMemo(() => {
     if (!latestRelease) return [];
-    return releases.filter((r) => r.id !== latestRelease.id).slice(0, 5);
-  }, [latestRelease, releases]);
+    return visibleReleases.filter((r) => r.id !== latestRelease.id).slice(0, 5);
+  }, [latestRelease, visibleReleases]);
 
   const exeAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
   const msiAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
@@ -332,6 +337,28 @@ export default function AppsHub() {
                   Estable
                 </span>
               )}
+              {latestRelease?.prerelease && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                  Beta
+                </span>
+              )}
+              <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/60 p-0.5 dark:border-white/10 dark:bg-white/[0.04]">
+                {(['stable', 'beta'] as const).map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    aria-pressed={channel === ch}
+                    onClick={() => setChannel(ch)}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                      channel === ch
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {ch === 'stable' ? 'Estable' : 'Beta'}
+                  </button>
+                ))}
+              </div>
               {lastCheckedAt && (
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   Verificado a las {lastCheckedAt}
@@ -404,6 +431,16 @@ export default function AppsHub() {
                 SHA-256
               </a>
             )}
+
+            <a
+              href={`https://github.com/${activeRepo}/attestations`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-violet-500/25 bg-violet-500/10 px-3.5 py-2.5 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-500/20 dark:text-violet-300"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              SLSA Provenance
+            </a>
           </div>
         </div>
 
@@ -476,27 +513,49 @@ export default function AppsHub() {
             </p>
           ) : (
             <ul className="mt-4 divide-y divide-slate-200/70 dark:divide-white/10">
-              {previousReleases.map((rel) => (
-                <li key={rel.id} className="flex items-center justify-between py-2.5 text-xs">
-                  <div>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
-                      {rel.tag_name}
-                    </span>
-                    <span className="ml-2 text-slate-500 dark:text-slate-400">
-                      {formatDateEs(rel.published_at)}
-                    </span>
-                  </div>
-                  <a
-                    href={rel.html_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
-                  >
-                    Ver
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </li>
-              ))}
+              {previousReleases.map((rel) => {
+                const rollbackAsset =
+                  rel.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
+                  rel.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
+                  null;
+                return (
+                  <li key={rel.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                        {rel.tag_name}
+                      </span>
+                      {rel.prerelease && (
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300">
+                          Beta
+                        </span>
+                      )}
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {formatDateEs(rel.published_at)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {rollbackAsset && (
+                        <a
+                          href={rollbackAsset.browser_download_url}
+                          className="inline-flex items-center gap-1 font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400"
+                        >
+                          <Download className="h-3 w-3" />
+                          Rollback
+                        </a>
+                      )}
+                      <a
+                        href={rel.html_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                      >
+                        Ver
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
