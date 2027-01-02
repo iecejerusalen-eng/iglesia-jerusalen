@@ -72,7 +72,7 @@ export default function AppsHub() {
   const [downloadingAuto, setDownloadingAuto] = useState<boolean>(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
-  const fetchReleases = useCallback(async (repo: string) => {
+  const fetchReleases = useCallback(async (repo: string, forceRefresh = false) => {
     const cleanRepo = repo.trim();
     if (!REPO_PATTERN.test(cleanRepo)) {
       setError('El formato del repositorio debe ser usuario/repositorio.');
@@ -84,29 +84,26 @@ export default function AppsHub() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(
-        `https://api.github.com/repos/${cleanRepo}/releases?per_page=6`,
-        {
-          headers: { Accept: 'application/vnd.github+json' },
-        }
-      );
+      const qs = new URLSearchParams({ repo: cleanRepo });
+      if (forceRefresh) qs.set('refresh', '1');
+      const response = await fetch(`/api/github-releases?${qs.toString()}`, {
+        cache: forceRefresh ? 'no-store' : 'default',
+      });
+
+      const payload = (await response.json()) as {
+        releases?: GitHubRelease[];
+        error?: string;
+      };
 
       if (!response.ok) {
         setReleases([]);
-        if (response.status === 404) {
-          setError(
-            `El repositorio "${cleanRepo}" aún no está publicado o es privado en GitHub.`
-          );
-        } else if (response.status === 403) {
-          setError('Límite temporal de consultas de GitHub API alcanzado. Intenta en unos minutos.');
-        } else {
-          setError(`No se pudo consultar GitHub Releases (HTTP ${response.status}).`);
-        }
+        setError(payload.error || `No se pudo consultar GitHub Releases (HTTP ${response.status}).`);
         return;
       }
 
-      const data = (await response.json()) as GitHubRelease[];
-      const published = data.filter((r) => !r.draft);
+      const published = Array.isArray(payload.releases)
+        ? payload.releases.filter((r) => !r.draft)
+        : [];
       setReleases(published);
       setLastCheckedAt(
         new Date().toLocaleTimeString('es-EC', {
@@ -117,7 +114,7 @@ export default function AppsHub() {
       );
     } catch {
       setReleases([]);
-      setError('No se pudo conectar con la API de GitHub Releases.');
+      setError('No se pudo conectar con /api/github-releases.');
     } finally {
       setLoading(false);
     }
@@ -166,18 +163,29 @@ export default function AppsHub() {
       let target = primaryAsset;
       if (!target) {
         const res = await fetch(
-          `https://api.github.com/repos/${activeRepo}/releases/latest`,
-          { headers: { Accept: 'application/vnd.github+json' } }
+          `/api/github-releases?repo=${encodeURIComponent(activeRepo)}&refresh=1`,
+          { cache: 'no-store' }
         );
+        const payload = (await res.json()) as {
+          releases?: GitHubRelease[];
+          error?: string;
+        };
         if (!res.ok) {
-          setError(`No se encontró un instalador listo en ${activeRepo} (HTTP ${res.status}).`);
+          setError(
+            payload.error ||
+              `No se encontró un instalador listo en ${activeRepo} (HTTP ${res.status}).`
+          );
           return;
         }
-        const latest = (await res.json()) as GitHubRelease;
-        target =
-          latest.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
-          latest.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
-          null;
+        const list = Array.isArray(payload.releases) ? payload.releases : [];
+        const latest = list.find((r) => !r.prerelease) ?? list[0] ?? null;
+        if (latest) {
+          setReleases(list);
+          target =
+            latest.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
+            latest.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
+            null;
+        }
       }
       if (!target) {
         setError('El último release aún no tiene un instalador .exe o .msi adjunto.');
@@ -245,7 +253,7 @@ export default function AppsHub() {
           <button
             type="button"
             disabled={loading}
-            onClick={() => void fetchReleases(activeRepo)}
+            onClick={() => void fetchReleases(activeRepo, true)}
             className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />

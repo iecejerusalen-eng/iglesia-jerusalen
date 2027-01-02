@@ -30,7 +30,7 @@ interface GitHubRelease {
 
 const GITHUB_REPO = 'iecejerusalen-eng/jerusalen-control';
 const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
-const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const LATEST_RELEASE_API = `/api/github-releases?repo=${encodeURIComponent(GITHUB_REPO)}`;
 
 function formatSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -110,9 +110,19 @@ export default function AppsPage() {
           }
           return;
         }
-        const data = (await res.json()) as GitHubRelease;
+        const payload = (await res.json()) as {
+          releases?: GitHubRelease[];
+          error?: string;
+        };
+        const list = Array.isArray(payload.releases) ? payload.releases : [];
+        const latest = list.find((r) => !(r as { prerelease?: boolean }).prerelease) ?? list[0] ?? null;
         if (active) {
-          setRelease(data);
+          setRelease(latest);
+          if (!latest) {
+            setStatusMessage(
+              payload.error || 'La primera publicación en GitHub Releases aún está en preparación.'
+            );
+          }
         }
       } catch {
         if (active) {
@@ -144,10 +154,12 @@ export default function AppsPage() {
           setStatusMessage(`No se encontró un instalador listo en GitHub Releases (HTTP ${res.status}).`);
           return;
         }
-        const latest = (await res.json()) as GitHubRelease;
+        const payload = (await res.json()) as { releases?: GitHubRelease[] };
+        const list = Array.isArray(payload.releases) ? payload.releases : [];
+        const latest = list[0];
         target =
-          latest.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
-          latest.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
+          latest?.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
+          latest?.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
           null;
       }
       if (!target) {

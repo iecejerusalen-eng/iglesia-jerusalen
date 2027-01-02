@@ -1,3 +1,8 @@
+## [1.14.133] - 2027-01-01
+
+### Corregido
+- Se creó el proxy same-origin `/api/github-releases` en Vercel y se migraron `/admin/apps` y `/apps` para eliminar definitivamente cualquier bloqueo de CSP `connect-src` o caché de Service Worker.
+
 ## [1.14.132] - 2027-01-01
 
 ### Corregido
