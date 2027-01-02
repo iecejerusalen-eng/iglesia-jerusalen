@@ -1,3 +1,10 @@
+## [1.14.144] - 2027-01-02
+
+### Mejorado
+- **Shared Kernel UI** (`src/lib/adminUi.ts`): tokens Glassmorphism y `formatMoney` (insensible a mayúsculas y seguro ante `NaN`) reutilizados por `budgets/styles.ts`.
+- **Optimización WebP automática** extendida a `src/utils/cloudinary.ts` (`uploadImage`) y `src/features/certificates/utils/cloudinary.ts` (`uploadCertificateAsset`, 2400 px / calidad `0.9` con opción `optimize: false`).
+- **`RichTextRenderer` unificado** (`src/components/common/RichTextRenderer.tsx`): soporta HTML sanitizado con **DOMPurify** y JSON estructurado de TipTap (con `bibleVerse`, `mailto:`/`tel:`/`/` y `horizontalRule`); `src/features/ideas/components/RichTextRenderer.tsx` pasa a ser un wrapper delgado.
+
 ## [1.14.143] - 2027-01-02
 
 ### Añadido

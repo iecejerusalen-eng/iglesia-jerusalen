@@ -56,22 +56,8 @@ export const PRIORITY_WEIGHT: Record<string, number> = {
   low: 1,
 };
 
-export const glassPanelClass =
-  'rounded-3xl border border-white/70 bg-white/70 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60';
-
-export const inputClass =
-  'w-full rounded-xl border border-slate-200/80 bg-white/85 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-slate-900/75 dark:text-white dark:placeholder:text-slate-500';
-
-export const formatMoney = (value: number, currency = 'COP'): string => {
-  const safeCurrency = currency || 'COP';
-  const locale = safeCurrency === 'USD' ? 'es-EC' : safeCurrency === 'EUR' ? 'es-ES' : 'es-CO';
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: safeCurrency,
-      maximumFractionDigits: safeCurrency === 'COP' ? 0 : 2,
-    }).format(value);
-  } catch {
-    return `${safeCurrency} ${value.toLocaleString('es-EC')}`;
-  }
-};
+export {
+  glassPanelClass,
+  adminInputClass as inputClass,
+  formatMoney,
+} from '../../lib/adminUi';

@@ -1,18 +1,16 @@
 // Utility wrapper for Cloudinary uploads used throughout the project.
-// Re-exports the generic upload function from the lib folder and provides a
-// convenience `uploadImage` helper that defaults the resource type to "image".
+// Automatically optimizes raster images to WebP via `optimizeImageForWeb`.
 
+import { optimizeImageForWeb } from '../lib/imageOptimizer';
 import { uploadMediaFile } from '../lib/mediaService';
 
 /**
- * Upload an image file to Cloudinary.
- * @param file - The image file to upload.
- * @param folder - Destination folder inside the Cloudinary account.
- * @returns Promise resolving to the secure URL of the uploaded image.
+ * Upload an image file to Cloudinary / preferred media provider.
+ * Raster images are resized (max 1600px) and converted to WebP automatically.
  */
 export const uploadImage = async (file: File, folder: string): Promise<{ secure_url: string }> => {
-  // Force the resource type to "image" for clarity.
-  const secure_url = await uploadMediaFile(file, folder, 'image');
+  const { file: optimizedFile } = await optimizeImageForWeb(file);
+  const secure_url = await uploadMediaFile(optimizedFile, folder, 'image');
   return { secure_url };
 };
 
