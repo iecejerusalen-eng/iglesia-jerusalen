@@ -1,3 +1,12 @@
+## [1.14.140] - 2027-01-02
+
+### Añadido
+- Rediseño integral de **Presupuestos & Arreglos** (`/admin/presupuestos-arreglos`) con estética Glassmorphism adaptable a modo claro y oscuro, 4 KPIs en vivo, filtros por estado, ordenamiento, vista Lista/Tarjetas para arreglos, vinculación visible entre presupuestos y arreglos y avance rápido de estado.
+- `BudgetEditorModal` y `RepairEditorModal` ahora incluyen selector de moneda (`USD`/`COP`/`EUR`), **Vista Presentación** lista para reunión, eliminación con confirmación (`useConfirmStore`), atributos `id`/`name`/`htmlFor` y dimensiones explícitas en imágenes.
+
+### Corregido
+- Se eliminaron las clases Tailwind interpoladas dinámicamente (`bg-${tone}/15`) sustituyéndolas por mapas explícitos en `src/features/budgets/styles.ts`.
+
 ## [1.14.139] - 2027-01-02
 
 ### Añadido
