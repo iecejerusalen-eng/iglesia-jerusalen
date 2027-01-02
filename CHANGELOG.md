@@ -1,3 +1,10 @@
+## [1.14.130] - 2027-01-01
+
+### Añadido
+- Se publicó la página pública `/apps` con descarga directa de **Jerusalén Control** (`.exe` y `.msi`) conectada al último release estable de GitHub Releases.
+- Se agregó el módulo administrativo **Apps** (`/admin/apps`) en el grupo Sistema para consultar estado, descargas, notas de versión e historial de releases desde GitHub.
+- Se añadió el enlace **Apps y Descargas** en el pie de página público.
+
 ## [1.14.128] - 2027-01-01
 
 ### Corregido

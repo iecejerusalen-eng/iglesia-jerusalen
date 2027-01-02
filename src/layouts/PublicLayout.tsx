@@ -65,6 +65,7 @@ const ROUTE_METADATA: Array<{ match: string; title: string; description: string;
   { match: '/comunidad', title: 'Comunidad | Iglesia Jerusalén', description: 'Comparte testimonios, peticiones y noticias con la comunidad de la Iglesia Jerusalén.' },
   { match: '/reservas', title: 'Reservas | Iglesia Jerusalén', description: 'Consulta espacios disponibles y solicita una reserva en la Iglesia Jerusalén.' },
   { match: '/en-vivo', title: 'Culto en vivo | Iglesia Jerusalén', description: 'Participa en el culto en vivo de Iglesia Jerusalén.' },
+  { match: '/apps', title: 'Apps y Descargas | Iglesia Jerusalén', description: 'Descarga Jerusalén Control para Windows con actualización automática.' },
   { match: '/programas', title: 'Programas de estudio | Iglesia Jerusalén', description: 'Encuentra programas de formación bíblica y discipulado de la Iglesia Jerusalén.' },
   { match: '/publicaciones', title: 'Publicaciones | Iglesia Jerusalén', description: 'Lee artículos, recursos y publicaciones de la Iglesia Jerusalén.' },
   { match: '/escuela-dominical', title: 'Escuela dominical | Iglesia Jerusalén', description: 'Materiales y actividades de formación para la Escuela Dominical.' },

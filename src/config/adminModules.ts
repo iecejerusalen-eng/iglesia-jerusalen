@@ -40,6 +40,7 @@ import {
   Lightbulb,
   Newspaper,
   WalletCards,
+  Download,
 } from 'lucide-react';
 
 export type ModuleGroup =
@@ -186,6 +187,17 @@ export const ADMIN_MODULES: AdminModule[] = [
     permission: 'settings',
     showInPermissions: false,
     keywords: ['changelog', 'novedades', 'versiones', 'actualizaciones', 'cambios', 'releases', 'notas de versión']
+  },
+  {
+    id: 'apps_hub',
+    label: 'Apps y Descargas',
+    name: 'Apps',
+    path: '/admin/apps',
+    icon: Download,
+    group: 'sistema',
+    permission: 'dashboard',
+    showInPermissions: false,
+    keywords: ['apps', 'descargas', 'jerusalen control', 'windows', 'github', 'releases', 'instalador', 'actualización']
   },
   {
     id: 'map',

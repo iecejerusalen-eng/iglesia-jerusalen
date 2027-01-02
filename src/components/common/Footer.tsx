@@ -6,7 +6,7 @@ import logoHorizontalClaro from '../../assets/Jerusalén/nueva-identidad/logo-ig
 import { 
   Mail, Phone, MapPin, Heart, ShieldCheck, Scale,
   Users, GraduationCap, Gamepad2, ShoppingBag, Globe, Video,
-  Sparkles, Music, Radio, HeartHandshake
+  Sparkles, Music, Radio, HeartHandshake, Download
 } from 'lucide-react';
 import { isPublicPathVisible } from '../../config/publicLaunchVisibility';
 import { useSiteFeatureVisibilityStore } from '../../store/useSiteFeatureVisibilityStore';
@@ -69,6 +69,7 @@ const Footer = () => {
         { name: 'Himnario & Alabanzas', path: '/recursos/alabanzas', icon: Music },
         { name: 'Aula Virtual', path: '/aula-virtual', icon: GraduationCap },
         { name: 'Juegos', path: '/recursos/juegos', icon: Gamepad2 },
+        { name: 'Apps y Descargas', path: '/apps', icon: Download },
         { name: 'Tienda', path: '/tienda', icon: ShoppingBag },
       ]
     }

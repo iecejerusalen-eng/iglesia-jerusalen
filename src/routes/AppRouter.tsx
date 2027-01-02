@@ -77,6 +77,7 @@ const Podcast = lazyWithRetry(() => import('../pages/public/Podcast'));
 const CommunityFeed = lazyWithRetry(() => import('../pages/public/CommunityFeed'));
 const DynamicFormRenderer = lazyWithRetry(() => import('../pages/public/DynamicFormRenderer'));
 const LiveStream = lazyWithRetry(() => import('../pages/public/LiveStream'));
+const AppsPage = lazyWithRetry(() => import('../pages/public/AppsPage'));
 
 // --- LMS PAGES ---
 const Checkout = lazyWithRetry(() => import('../pages/public/Checkout'));
@@ -168,6 +169,7 @@ export default function AppRouter() {
           <Route path="/comunidad" element={<CommunityFeed />} />
           <Route path="/comunidad/culto-en-vivo" element={<LiveStream />} />
           <Route path="/en-vivo" element={<LiveStream />} />
+          <Route path="/apps" element={<AppsPage />} />
           <Route path="/formularios/:formId" element={<DynamicFormRenderer />} />
           <Route path="/cert-verify/:hash" element={<CertificateVerification />} />
         </Route>

@@ -91,6 +91,7 @@ const IdeasBoard = lazyWithRetry(() => import('../pages/admin/IdeasBoard'));
 const NewIdeaPage = lazyWithRetry(() => import('../pages/admin/IdeasBoard').then((module) => ({ default: module.NewIdeaPage })));
 const IdeaDetailPage = lazyWithRetry(() => import('../pages/admin/IdeasBoard').then((module) => ({ default: module.IdeaDetailPage })));
 const ChangelogManager = lazyWithRetry(() => import('../pages/admin/ChangelogManager'));
+const AppsHub = lazyWithRetry(() => import('../pages/admin/AppsHub'));
 const BulletinManager = lazyWithRetry(() => import('../pages/admin/BulletinManager'));
 const MyMinistryBudget = lazyWithRetry(() => import('../pages/admin/MinistryBudgets').then((module) => ({ default: module.MyMinistryBudget })));
 const MinistryBudgetsAdmin = lazyWithRetry(() => import('../pages/admin/MinistryBudgets').then((module) => ({ default: module.MinistryBudgetsAdmin })));
@@ -101,6 +102,7 @@ export default function AdminRoutes() {
         <Route element={<ProtectedRoute module="dashboard" />}>
           <Route element={<AdminLayout />}>
             <Route index element={<DashboardHome />} />
+            <Route path="apps" element={<AppsHub />} />
           </Route>
         </Route>
 

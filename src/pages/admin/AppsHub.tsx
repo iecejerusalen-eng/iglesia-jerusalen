@@ -1,0 +1,399 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FolderGit2,
+  Monitor,
+  RefreshCw,
+  ShieldCheck,
+  Terminal,
+} from 'lucide-react';
+
+interface GitHubReleaseAsset {
+  id: number;
+  name: string;
+  size: number;
+  download_count: number;
+  browser_download_url: string;
+}
+
+interface GitHubRelease {
+  id: number;
+  tag_name: string;
+  name: string | null;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+  html_url: string;
+  body: string | null;
+  assets: GitHubReleaseAsset[];
+}
+
+const DEFAULT_REPO = 'iecejerusalen-eng/jerusalen-control';
+const REPO_STORAGE_KEY = 'iglesia_apps_github_repo';
+const REPO_PATTERN = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
+
+function formatMb(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatDateEs(iso: string | null): string {
+  if (!iso) return 'Sin fecha';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return 'Sin fecha';
+  return parsed.toLocaleDateString('es-EC', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function readStoredRepo(): string {
+  try {
+    const saved = window.localStorage.getItem(REPO_STORAGE_KEY);
+    if (saved && REPO_PATTERN.test(saved.trim())) return saved.trim();
+  } catch {
+    // Fallback al repositorio oficial por defecto
+  }
+  return DEFAULT_REPO;
+}
+
+export default function AppsHub() {
+  const [repoInput, setRepoInput] = useState<string>(() => readStoredRepo());
+  const [activeRepo, setActiveRepo] = useState<string>(() => readStoredRepo());
+  const [releases, setReleases] = useState<GitHubRelease[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
+
+  const fetchReleases = useCallback(async (repo: string) => {
+    const cleanRepo = repo.trim();
+    if (!REPO_PATTERN.test(cleanRepo)) {
+      setError('El formato del repositorio debe ser usuario/repositorio.');
+      setReleases([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        `https://api.github.com/repos/${cleanRepo}/releases?per_page=6`,
+        {
+          headers: { Accept: 'application/vnd.github+json' },
+        }
+      );
+
+      if (!response.ok) {
+        setReleases([]);
+        if (response.status === 404) {
+          setError(
+            `El repositorio "${cleanRepo}" aún no está publicado o es privado en GitHub.`
+          );
+        } else if (response.status === 403) {
+          setError('Límite temporal de consultas de GitHub API alcanzado. Intenta en unos minutos.');
+        } else {
+          setError(`No se pudo consultar GitHub Releases (HTTP ${response.status}).`);
+        }
+        return;
+      }
+
+      const data = (await response.json()) as GitHubRelease[];
+      const published = data.filter((r) => !r.draft);
+      setReleases(published);
+      setLastCheckedAt(
+        new Date().toLocaleTimeString('es-EC', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      );
+    } catch {
+      setReleases([]);
+      setError('No se pudo conectar con la API de GitHub Releases.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchReleases(activeRepo);
+  }, [activeRepo, fetchReleases]);
+
+  const latestRelease = useMemo(() => {
+    if (releases.length === 0) return null;
+    return releases.find((r) => !r.prerelease) ?? releases[0];
+  }, [releases]);
+
+  const previousReleases = useMemo(() => {
+    if (!latestRelease) return [];
+    return releases.filter((r) => r.id !== latestRelease.id).slice(0, 5);
+  }, [latestRelease, releases]);
+
+  const exeAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
+  const msiAsset = latestRelease?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
+  const totalDownloads = useMemo(() => {
+    return releases.reduce(
+      (sum, rel) => sum + rel.assets.reduce((aSum, asset) => aSum + asset.download_count, 0),
+      0
+    );
+  }, [releases]);
+
+  const handleSaveRepo = (event: React.FormEvent) => {
+    event.preventDefault();
+    const clean = repoInput.trim();
+    if (!REPO_PATTERN.test(clean)) {
+      setError('Ingresa un repositorio válido en formato usuario/repositorio.');
+      return;
+    }
+    try {
+      window.localStorage.setItem(REPO_STORAGE_KEY, clean);
+    } catch {
+      // Ignorar si almacenamiento local está restringido
+    }
+    setActiveRepo(clean);
+  };
+
+  return (
+    <div className="relative mx-auto max-w-6xl space-y-6 pb-10">
+      <div className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-96 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.11),transparent_38%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.09),transparent_35%)]" />
+
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+            Sistema · Distribución
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            Apps
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Descarga siempre la última versión de Jerusalén Control directamente desde GitHub Releases.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/apps"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/70 px-4 py-2 text-xs font-semibold text-slate-700 backdrop-blur-xl transition-colors hover:bg-white dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Ver página pública /apps
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void fetchReleases(activeRepo)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Actualizar desde GitHub
+          </button>
+        </div>
+      </header>
+
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="flex items-center gap-4 rounded-3xl border border-white/70 bg-white/70 p-5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <Monitor className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Última versión
+            </p>
+            <p className="mt-0.5 truncate font-mono text-lg font-bold text-slate-900 dark:text-white">
+              {latestRelease ? latestRelease.tag_name : loading ? 'Consultando...' : 'Sin release'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 rounded-3xl border border-white/70 bg-white/70 p-5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <Download className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Descargas totales
+            </p>
+            <p className="mt-0.5 tabular-nums text-lg font-bold text-slate-900 dark:text-white">
+              {totalDownloads}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 rounded-3xl border border-white/70 bg-white/70 p-5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <FolderGit2 className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Repositorio conectado
+            </p>
+            <p className="mt-0.5 truncate font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+              {activeRepo}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Windows 10 / 11 (x64)
+              </span>
+              {latestRelease && !latestRelease.prerelease && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Estable
+                </span>
+              )}
+              {lastCheckedAt && (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Verificado a las {lastCheckedAt}
+                </span>
+              )}
+            </div>
+
+            <h2 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
+              {latestRelease
+                ? `Jerusalén Control ${latestRelease.name || latestRelease.tag_name}`
+                : 'Jerusalén Control'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {latestRelease
+                ? `Publicado el ${formatDateEs(latestRelease.published_at)}. Los enlaces descargan siempre la última versión subida a GitHub.`
+                : error || 'Conecta el repositorio donde se publican los instaladores de GitHub Releases.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            {exeAsset ? (
+              <a
+                href={exeAsset.browser_download_url}
+                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              >
+                <Download className="h-4 w-4" />
+                Descargar .exe ({formatMb(exeAsset.size)})
+              </a>
+            ) : (
+              <a
+                href={`https://github.com/${activeRepo}/releases/latest`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              >
+                <Download className="h-4 w-4" />
+                Abrir último release
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+
+            {msiAsset && (
+              <a
+                href={msiAsset.browser_download_url}
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
+              >
+                <Download className="h-4 w-4" />
+                Descargar .msi ({formatMb(msiAsset.size)})
+              </a>
+            )}
+          </div>
+        </div>
+
+        {latestRelease?.body && (
+          <div className="mt-5 border-t border-slate-200/70 pt-4 dark:border-white/10">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Notas de la versión
+            </p>
+            <p className="mt-2 whitespace-pre-line text-sm text-slate-700 dark:text-slate-300">
+              {latestRelease.body}
+            </p>
+          </div>
+        )}
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+            Conexión con GitHub
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
+            Repositorio fuente de Releases
+          </h3>
+          <form onSubmit={handleSaveRepo} className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <input
+              aria-label="Repositorio GitHub de la app"
+              value={repoInput}
+              onChange={(e) => setRepoInput(e.target.value)}
+              placeholder="iecejerusalen-eng/jerusalen-control"
+              className="flex-1 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            >
+              Conectar
+            </button>
+          </form>
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-slate-200/70 bg-slate-100/60 p-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+            <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+            <div>
+              <p className="font-medium text-slate-800 dark:text-slate-200">
+                Publicar una nueva versión
+              </p>
+              <p className="mt-0.5">
+                Cada vez que subas un release con <code className="font-mono">.exe</code> y{' '}
+                <code className="font-mono">.msi</code> usando <code className="font-mono">publicar-github.ps1</code>, esta
+                página y la app de escritorio detectan la actualización automáticamente.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+            Historial
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-white">
+            Versiones anteriores
+          </h3>
+          {previousReleases.length === 0 ? (
+            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+              {loading ? 'Cargando historial...' : 'No hay versiones anteriores publicadas.'}
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-200/70 dark:divide-white/10">
+              {previousReleases.map((rel) => (
+                <li key={rel.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <div>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      {rel.tag_name}
+                    </span>
+                    <span className="ml-2 text-slate-500 dark:text-slate-400">
+                      {formatDateEs(rel.published_at)}
+                    </span>
+                  </div>
+                  <a
+                    href={rel.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                  >
+                    Ver
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
