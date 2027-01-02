@@ -1,3 +1,8 @@
+## [1.14.131] - 2027-01-01
+
+### Mejorado
+- Se agregó el botón **Descargar automáticamente** y **Copiar enlace** en /admin/apps para iniciar la descarga directa de la última versión estable de Jerusalén Control desde GitHub Releases.
+
 ## [1.14.130] - 2027-01-01
 
 ### AÃ±adido

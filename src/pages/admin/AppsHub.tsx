@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
   FolderGit2,
@@ -68,6 +69,8 @@ export default function AppsHub() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
+  const [downloadingAuto, setDownloadingAuto] = useState<boolean>(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const fetchReleases = useCallback(async (repo: string) => {
     const cleanRepo = repo.trim();
@@ -142,6 +145,62 @@ export default function AppsHub() {
       0
     );
   }, [releases]);
+
+  const primaryAsset = exeAsset ?? msiAsset ?? null;
+
+  const triggerBrowserDownload = (url: string, fileName: string) => {
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  };
+
+  const handleAutoDownload = async () => {
+    setDownloadingAuto(true);
+    setActionMessage(null);
+    setError(null);
+    try {
+      let target = primaryAsset;
+      if (!target) {
+        const res = await fetch(
+          `https://api.github.com/repos/${activeRepo}/releases/latest`,
+          { headers: { Accept: 'application/vnd.github+json' } }
+        );
+        if (!res.ok) {
+          setError(`No se encontró un instalador listo en ${activeRepo} (HTTP ${res.status}).`);
+          return;
+        }
+        const latest = (await res.json()) as GitHubRelease;
+        target =
+          latest.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
+          latest.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
+          null;
+      }
+      if (!target) {
+        setError('El último release aún no tiene un instalador .exe o .msi adjunto.');
+        return;
+      }
+      triggerBrowserDownload(target.browser_download_url, target.name);
+      setActionMessage(`Descarga automática iniciada: ${target.name} (${formatMb(target.size)})`);
+    } catch {
+      setError('No se pudo iniciar la descarga automática desde GitHub Releases.');
+    } finally {
+      setDownloadingAuto(false);
+    }
+  };
+
+  const handleCopyDownloadUrl = async () => {
+    const url = primaryAsset?.browser_download_url ?? `https://github.com/${activeRepo}/releases/latest`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setActionMessage('Enlace directo de descarga copiado al portapapeles.');
+    } catch {
+      setError('No se pudo copiar el enlace al portapapeles.');
+    }
+  };
 
   const handleSaveRepo = (event: React.FormEvent) => {
     event.preventDefault();
@@ -273,24 +332,36 @@ export default function AppsHub() {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            {exeAsset ? (
+            <button
+              type="button"
+              disabled={downloadingAuto || loading}
+              onClick={() => void handleAutoDownload()}
+              className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              {downloadingAuto
+                ? 'Iniciando descarga...'
+                : primaryAsset
+                  ? `Descargar automáticamente (${latestRelease?.tag_name ?? 'última'})`
+                  : 'Descargar automáticamente'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyDownloadUrl()}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
+            >
+              <Copy className="h-4 w-4" />
+              Copiar enlace
+            </button>
+
+            {exeAsset && (
               <a
                 href={exeAsset.browser_download_url}
-                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
               >
                 <Download className="h-4 w-4" />
-                Descargar .exe ({formatMb(exeAsset.size)})
-              </a>
-            ) : (
-              <a
-                href={`https://github.com/${activeRepo}/releases/latest`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-              >
-                <Download className="h-4 w-4" />
-                Abrir último release
-                <ExternalLink className="h-3.5 w-3.5" />
+                .exe ({formatMb(exeAsset.size)})
               </a>
             )}
 
@@ -300,11 +371,17 @@ export default function AppsHub() {
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
               >
                 <Download className="h-4 w-4" />
-                Descargar .msi ({formatMb(msiAsset.size)})
+                .msi ({formatMb(msiAsset.size)})
               </a>
             )}
           </div>
         </div>
+
+        {actionMessage && (
+          <p className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+            {actionMessage}
+          </p>
+        )}
 
         {latestRelease?.body && (
           <div className="mt-5 border-t border-slate-200/70 pt-4 dark:border-white/10">
