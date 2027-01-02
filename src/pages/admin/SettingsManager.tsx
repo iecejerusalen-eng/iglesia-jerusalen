@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '../../config/supabase';
@@ -10,9 +10,25 @@ import VisibilityTab from './Settings/tabs/VisibilityTab';
 
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
 import AdminHeader from '../../components/admin/AdminHeader';
-import { 
-  Phone, Landmark, Share2, Save, Loader2, ExternalLink,
-  Settings, Tags, Plus, Trash2, Edit2, Check, X, Eye
+import {
+  Phone,
+  Landmark,
+  Share2,
+  Save,
+  Loader2,
+  ExternalLink,
+  Settings,
+  Tags,
+  Plus,
+  Trash2,
+  Edit2,
+  Check,
+  X,
+  Eye,
+  Mail,
+  ShieldCheck,
+  Clock3,
+  Search,
 } from 'lucide-react';
 import type { CatalogRole } from '../../types';
 
@@ -39,16 +55,25 @@ const settingsSchema = z.object({
 type SettingsForm = z.infer<typeof settingsSchema>;
 type SettingsInput = z.input<typeof settingsSchema>;
 
-const getErrorMessage = (error: unknown): string => error instanceof Error ? error.message : String(error);
+const getErrorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 const CATEGORIES = [
   { id: 'Roles', label: 'Roles de Liderazgo' },
   { id: 'Talentos', label: 'Habilidades y Talentos' },
   { id: 'Dones', label: 'Dones Espirituales' },
-  { id: 'Área de Servicios', label: 'Áreas de Servicio' }
+  { id: 'Área de Servicios', label: 'Áreas de Servicio' },
 ] as const;
 
 type CatalogCategory = typeof CATEGORIES[number]['id'];
+
+const glassPanelClass =
+  'rounded-3xl border border-white/70 bg-white/70 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60';
+
+const inputClass =
+  'w-full rounded-xl border border-slate-200/80 bg-white/85 px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-slate-900/75 dark:text-white dark:placeholder:text-slate-500';
+
+const labelClass =
+  'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400';
 
 const SettingsManager = () => {
   const confirm = useConfirmStore((state) => state.confirm);
@@ -60,14 +85,26 @@ const SettingsManager = () => {
   // Catalog States
   const [selectedCategory, setSelectedCategory] = useState<CatalogCategory>('Roles');
   const [catalogItems, setCatalogItems] = useState<CatalogRole[]>([]);
+  const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogSaving, setCatalogSaving] = useState(false);
   const [newCatalogName, setNewCatalogName] = useState('');
   const [editingCatalogItem, setEditingCatalogItem] = useState<CatalogRole | null>(null);
   const [editingCatalogName, setEditingCatalogName] = useState('');
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<SettingsInput, unknown, SettingsForm>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isDirty },
+  } = useForm<SettingsInput, unknown, SettingsForm>({
     resolver: zodResolver(settingsSchema),
   });
+
+  const watchedMaintenance = useWatch({ control, name: 'maintenance_mode' });
+  const watchedEmails = useWatch({ control, name: 'enable_email_notifications' });
+  const watchedRetention = useWatch({ control, name: 'chat_retention_days' });
 
   const fetchSettings = useCallback(async () => {
     setLoading(true);
@@ -78,9 +115,7 @@ const SettingsManager = () => {
         .eq('id', 1)
         .single();
 
-      if (error && error.code !== 'PGRST116') { // PGRST116 is empty results
-        throw error;
-      }
+      if (error && error.code !== 'PGRST116') throw error;
 
       if (data) {
         reset({
@@ -96,10 +131,10 @@ const SettingsManager = () => {
           youtube_url: data.youtube_url || '',
           logo_url: data.logo_url || '',
           chat_retention_days: data.chat_retention_days !== undefined ? data.chat_retention_days : 7,
-          payphone_fee_percent: data.payphone_fee_percent !== undefined ? data.payphone_fee_percent : 6.00,
-          de_una_fee_percent: data.de_una_fee_percent !== undefined ? data.de_una_fee_percent : 2.00,
+          payphone_fee_percent: data.payphone_fee_percent !== undefined ? data.payphone_fee_percent : 6.0,
+          de_una_fee_percent: data.de_una_fee_percent !== undefined ? data.de_una_fee_percent : 2.0,
           maintenance_mode: data.maintenance_mode || false,
-          enable_email_notifications: data.enable_email_notifications !== false, // default true
+          enable_email_notifications: data.enable_email_notifications !== false,
           global_announcement: data.global_announcement || '',
         });
       }
@@ -132,7 +167,6 @@ const SettingsManager = () => {
     }
   };
 
-  // Catalog Functions
   const fetchCatalogItems = async (category: CatalogCategory) => {
     setCatalogLoading(true);
     try {
@@ -141,7 +175,7 @@ const SettingsManager = () => {
         .select('*')
         .eq('category', category)
         .order('name');
-      
+
       if (error) throw error;
       setCatalogItems(data || []);
     } catch (err: unknown) {
@@ -164,25 +198,34 @@ const SettingsManager = () => {
     return () => window.clearTimeout(timer);
   }, [activeTab, selectedCategory]);
 
+  const filteredCatalogItems = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    if (!q) return catalogItems;
+    return catalogItems.filter((item) => item.name.toLowerCase().includes(q));
+  }, [catalogItems, catalogSearch]);
+
   const handleAddCatalog = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCatalogName.trim()) return;
+    if (!newCatalogName.trim() || catalogSaving) return;
 
+    setCatalogSaving(true);
     try {
       const { error } = await supabase
         .from('catalog_roles')
         .insert({
           name: newCatalogName.trim(),
-          category: selectedCategory
+          category: selectedCategory,
         });
 
       if (error) throw error;
       toast.success('Elemento agregado con éxito.');
       setNewCatalogName('');
-      fetchCatalogItems(selectedCategory);
+      await fetchCatalogItems(selectedCategory);
     } catch (err: unknown) {
       console.error('Error adding catalog item:', err);
       toast.error('No se pudo agregar el elemento: ' + getErrorMessage(err));
+    } finally {
+      setCatalogSaving(false);
     }
   };
 
@@ -203,7 +246,7 @@ const SettingsManager = () => {
       if (error) throw error;
       toast.success('Elemento actualizado.');
       setEditingCatalogItem(null);
-      fetchCatalogItems(selectedCategory);
+      await fetchCatalogItems(selectedCategory);
     } catch (err: unknown) {
       console.error('Error updating catalog item:', err);
       toast.error('No se pudo actualizar: ' + getErrorMessage(err));
@@ -228,7 +271,7 @@ const SettingsManager = () => {
 
       if (error) throw error;
       toast.success('Elemento eliminado.');
-      fetchCatalogItems(selectedCategory);
+      await fetchCatalogItems(selectedCategory);
     } catch (err: unknown) {
       console.error('Error deleting catalog item:', err);
       toast.error('No se pudo eliminar: ' + getErrorMessage(err));
@@ -237,497 +280,534 @@ const SettingsManager = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-20">
-        <Loader2 className="animate-spin text-primary" size={32} />
+      <div className="grid gap-4 md:grid-cols-3">
+        {[1, 2, 3].map((item) => (
+          <div key={item} className={`${glassPanelClass} h-28 animate-pulse`} />
+        ))}
+        <div className={`${glassPanelClass} h-96 animate-pulse md:col-span-3`} />
       </div>
     );
   }
 
   return (
-    <AnimeFadeUp className="min-h-full max-w-6xl space-y-6 bg-slate-50/50 p-4 font-sans dark:bg-slate-950/20 sm:p-6">
-      <AdminHeader 
-        title="Datos y Parámetros del Sistema" 
-        description="Gestiona la información global de la iglesia, enlaces a redes sociales y las listas dinámicas de cargos, talentos y dones."
+    <AnimeFadeUp className="relative max-w-6xl space-y-6 font-sans">
+      <div
+        className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-96 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.11),transparent_38%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.09),transparent_35%)]"
+        aria-hidden="true"
       />
 
-      {/* Tabs Selector */}
-      <div className="flex border-b border-gray-250 mb-6 overflow-x-auto gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('settings')}
-          className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'settings' 
-              ? 'border-primary text-primary' 
-              : 'border-transparent text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Settings size={14} />
-          Datos de la Iglesia
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('catalogs')}
-          className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'catalogs' 
-              ? 'border-primary text-primary' 
-              : 'border-transparent text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Tags size={14} />
-          Parámetros y Catálogos
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('visibility')}
-          className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'visibility'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Eye size={14} />
-          Visibilidad
-        </button>
+      <AdminHeader
+        eyebrow="Sistema"
+        title="Configuración de la Iglesia"
+        description="Gestiona la información global, cuentas bancarias, redes sociales, parámetros del sistema y listas dinámicas del CRM."
+      />
+
+      {/* Live Status Strip */}
+      <section aria-label="Estado rápido del sistema" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className={`${glassPanelClass} flex items-center gap-3.5 p-4`}>
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-2xl border ${
+              watchedMaintenance
+                ? 'border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+            }`}
+          >
+            <ShieldCheck size={20} />
+          </span>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Sitio público
+            </p>
+            <p className="text-sm font-black text-slate-950 dark:text-white">
+              {watchedMaintenance ? 'En mantenimiento' : 'Activo y visible'}
+            </p>
+          </div>
+        </div>
+
+        <div className={`${glassPanelClass} flex items-center gap-3.5 p-4`}>
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-2xl border ${
+              watchedEmails !== false
+                ? 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                : 'border-slate-500/20 bg-slate-500/10 text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            <Mail size={20} />
+          </span>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Correos automáticos
+            </p>
+            <p className="text-sm font-black text-slate-950 dark:text-white">
+              {watchedEmails !== false ? 'Activados' : 'Pausados'}
+            </p>
+          </div>
+        </div>
+
+        <div className={`${glassPanelClass} flex items-center gap-3.5 p-4`}>
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-violet-500/25 bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <Clock3 size={20} />
+          </span>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              Retención de chat
+            </p>
+            <p className="text-sm font-black text-slate-950 dark:text-white">
+              {watchedRetention || 7} día{Number(watchedRetention || 7) === 1 ? '' : 's'}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Glass Pill Tabs */}
+      <div className={`${glassPanelClass} flex flex-wrap items-center justify-between gap-2 p-2`}>
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Secciones de configuración">
+          {[
+            { id: 'settings', label: 'Datos de la Iglesia', icon: Settings },
+            { id: 'catalogs', label: 'Catálogos CRM', icon: Tags },
+            { id: 'visibility', label: 'Visibilidad', icon: Eye },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                id={`settings-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`settings-panel-${item.id}`}
+                onClick={() => setActiveTab(item.id as 'settings' | 'catalogs' | 'visibility')}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                  active
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-950/20'
+                    : 'text-slate-600 hover:bg-slate-500/10 dark:text-slate-300 dark:hover:bg-white/10'
+                }`}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        {isDirty && (
+          <span className="mr-2 inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+            Cambios sin guardar
+          </span>
+        )}
       </div>
 
       <div className="relative">
         {activeTab === 'settings' ? (
           <AnimeFadeUp key="settings-tab">
-            <form 
-              onSubmit={handleSubmit(onSubmit)} 
-              className="space-y-6"
-            >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Card 1: Contact Information */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-150 dark:border-white/10 p-6 shadow-xs space-y-4">
-                <h3 className="font-sans font-bold text-lg text-primary dark:text-church-gold-bright flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-2">
-                  <Phone size={18} className="text-gold" />
-                  Información de Contacto
-                </h3>
-                <div className="flex items-start justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs dark:border-blue-500/20 dark:bg-blue-500/10">
-                  <p className="leading-5 text-blue-800 dark:text-blue-200">Estos datos alimentan la página pública. El contenido, destinos y verificaciones se administran en el módulo especializado.</p>
-                  <Link to="/admin/finanzas/donaciones" className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline dark:text-blue-300">Abrir <ExternalLink size={12} /></Link>
-                </div>
-                
-                <div className="space-y-3">
-                  <div>
-                    <label htmlFor="phone" className="block text-xs font-semibold text-gray-500 dark:text-gray-450 uppercase tracking-wider mb-1">Teléfono Secretaría</label>
-                    <input 
-                      id="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      {...register('phone')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="+593 98 526 3122"
-                    />
-                    {errors.phone && <p className="text-accent-red text-xs mt-1">{errors.phone.message}</p>}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {/* Card 1: Contact Information */}
+                <section className={`${glassPanelClass} space-y-4 p-6`}>
+                  <div className="flex items-center gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+                    <span className="grid size-10 place-items-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                      <Phone size={18} aria-hidden="true" />
+                    </span>
+                    <h2 className="text-lg font-black text-slate-950 dark:text-white">Información de Contacto</h2>
                   </div>
 
-                  <div>
-                    <label htmlFor="email" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Correo Electrónico</label>
-                    <input 
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      {...register('email')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="iece_jerusalen@hotmail.com"
-                    />
-                    {errors.email && <p className="text-accent-red text-xs mt-1">{errors.email.message}</p>}
+                  <div className="space-y-3.5">
+                    <div>
+                      <label htmlFor="phone" className={labelClass}>Teléfono Secretaría</label>
+                      <input id="phone" type="tel" autoComplete="tel" {...register('phone')} className={inputClass} placeholder="+593 98 526 3122" />
+                      {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="email" className={labelClass}>Correo Electrónico</label>
+                      <input id="email" type="email" autoComplete="email" {...register('email')} className={inputClass} placeholder="iece_jerusalen@hotmail.com" />
+                      {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="address" className={labelClass}>Dirección Física</label>
+                      <input id="address" type="text" autoComplete="street-address" {...register('address')} className={inputClass} placeholder="Baquerizo Moreno entre Av. Colón y Tulcán" />
+                      {errors.address && <p className="mt-1 text-xs text-rose-500">{errors.address.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="google_maps_url" className={labelClass}>URL Google Maps (Embed)</label>
+                      <input id="google_maps_url" type="text" autoComplete="url" {...register('google_maps_url')} className={`${inputClass} font-mono text-xs`} placeholder="https://www.google.com/maps/embed?pb=..." />
+                      {errors.google_maps_url && <p className="mt-1 text-xs text-rose-500">{errors.google_maps_url.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="logo_url" className={labelClass}>Favicon / Logo URL</label>
+                      <input id="logo_url" type="url" autoComplete="url" {...register('logo_url')} className={inputClass} placeholder="https://tudominio.com/logo.png" />
+                      {errors.logo_url && <p className="mt-1 text-xs text-rose-500">{errors.logo_url.message}</p>}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Card 2: Financial Details */}
+                <section className={`${glassPanelClass} space-y-4 p-6`}>
+                  <div className="flex items-center gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+                    <span className="grid size-10 place-items-center rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                      <Landmark size={18} aria-hidden="true" />
+                    </span>
+                    <h2 className="text-lg font-black text-slate-950 dark:text-white">Cuentas y Finanzas</h2>
                   </div>
 
-                  <div>
-                    <label htmlFor="address" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Dirección Física</label>
-                    <input 
-                      id="address"
-                      type="text"
-                      autoComplete="street-address"
-                      {...register('address')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="Baquerizo Moreno entre Av. Colón y Tulcán"
-                    />
-                    {errors.address && <p className="text-accent-red text-xs mt-1">{errors.address.message}</p>}
+                  <div className="flex items-start justify-between gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/10 p-3.5 text-xs">
+                    <p className="leading-5 text-blue-900 dark:text-blue-200">
+                      Las cuentas, destinos y verificaciones de donaciones también se administran en el módulo especializado.
+                    </p>
+                    <Link
+                      to="/admin/finanzas/donaciones"
+                      className="inline-flex shrink-0 items-center gap-1 font-black text-blue-700 hover:underline dark:text-blue-300"
+                    >
+                      Abrir <ExternalLink size={12} aria-hidden="true" />
+                    </Link>
                   </div>
 
-                  <div>
-                    <label htmlFor="google_maps_url" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">URL Google Maps (Iframe/Embed Link)</label>
-                    <input 
-                      id="google_maps_url"
-                      type="text"
-                      autoComplete="url"
-                      {...register('google_maps_url')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none font-mono text-xs"
-                      placeholder="https://www.google.com/maps/embed?pb=..."
-                    />
-                    {errors.google_maps_url && <p className="text-accent-red text-xs mt-1">{errors.google_maps_url.message}</p>}
+                  <div className="space-y-3.5">
+                    <div>
+                      <label htmlFor="bank_name" className={labelClass}>Nombre del Banco</label>
+                      <input id="bank_name" type="text" autoComplete="off" {...register('bank_name')} className={inputClass} placeholder="Banco Guayaquil" />
+                      {errors.bank_name && <p className="mt-1 text-xs text-rose-500">{errors.bank_name.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="bank_account" className={labelClass}>Número de Cuenta</label>
+                      <input id="bank_account" type="text" autoComplete="off" {...register('bank_account')} className={inputClass} placeholder="15830697" />
+                      {errors.bank_account && <p className="mt-1 text-xs text-rose-500">{errors.bank_account.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="ruc" className={labelClass}>RUC de la Iglesia</label>
+                      <input id="ruc" type="text" autoComplete="off" {...register('ruc')} className={inputClass} placeholder="0991437045001" />
+                      {errors.ruc && <p className="mt-1 text-xs text-rose-500">{errors.ruc.message}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="chat_retention_days" className={labelClass}>Días de Retención del Chat (pg_cron)</label>
+                      <input
+                        id="chat_retention_days"
+                        type="number"
+                        autoComplete="off"
+                        {...register('chat_retention_days', { valueAsNumber: true })}
+                        className={`${inputClass} font-bold`}
+                        placeholder="7"
+                        min="1"
+                        max="365"
+                      />
+                      {errors.chat_retention_days && <p className="mt-1 text-xs text-rose-500">{errors.chat_retention_days.message}</p>}
+                    </div>
                   </div>
-
-                  <div>
-                    <label htmlFor="logo_url" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Favicon / Logo URL (Personalizado)</label>
-                    <input 
-                      id="logo_url"
-                      type="url"
-                      autoComplete="url"
-                      {...register('logo_url')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="https://tudominio.com/logo.png"
-                    />
-                    {errors.logo_url && <p className="text-accent-red text-xs mt-1">{errors.logo_url.message}</p>}
-                  </div>
-                </div>
+                </section>
               </div>
 
-              {/* Card 2: Financial Details */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-150 dark:border-white/10 p-6 shadow-xs space-y-4">
-                <h3 className="font-sans font-bold text-lg text-primary dark:text-church-gold-bright flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-2">
-                  <Landmark size={18} className="text-gold" />
-                  Cuentas y Finanzas
-                </h3>
-                
-                <div className="space-y-3">
+              {/* Card 3: Social Media */}
+              <section className={`${glassPanelClass} space-y-4 p-6`}>
+                <div className="flex items-center gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+                  <span className="grid size-10 place-items-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                    <Share2 size={18} />
+                  </span>
+                  <h2 className="text-lg font-black text-slate-950 dark:text-white">Redes Sociales</h2>
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div>
-                    <label htmlFor="bank_name" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Nombre del Banco</label>
-                    <input 
-                      id="bank_name"
-                      type="text"
-                      autoComplete="off"
-                      {...register('bank_name')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="Banco Guayaquil"
-                    />
-                    {errors.bank_name && <p className="text-accent-red text-xs mt-1">{errors.bank_name.message}</p>}
+                    <label htmlFor="facebook_url" className={labelClass}>Facebook URL</label>
+                    <input id="facebook_url" type="url" autoComplete="url" {...register('facebook_url')} className={inputClass} placeholder="https://facebook.com/..." />
+                    {errors.facebook_url && <p className="mt-1 text-xs text-rose-500">{errors.facebook_url.message}</p>}
                   </div>
-
                   <div>
-                    <label htmlFor="bank_account" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Número de Cuenta</label>
-                    <input 
-                      id="bank_account"
-                      type="text"
-                      autoComplete="off"
-                      {...register('bank_account')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="15830697"
-                    />
-                    {errors.bank_account && <p className="text-accent-red text-xs mt-1">{errors.bank_account.message}</p>}
+                    <label htmlFor="instagram_url" className={labelClass}>Instagram URL</label>
+                    <input id="instagram_url" type="url" autoComplete="url" {...register('instagram_url')} className={inputClass} placeholder="https://instagram.com/..." />
+                    {errors.instagram_url && <p className="mt-1 text-xs text-rose-500">{errors.instagram_url.message}</p>}
                   </div>
-
                   <div>
-                    <label htmlFor="ruc" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">RUC de la Iglesia</label>
-                    <input 
-                      id="ruc"
-                      type="text"
-                      autoComplete="off"
-                      {...register('ruc')}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                      placeholder="0991437045001"
-                    />
-                    {errors.ruc && <p className="text-accent-red text-xs mt-1">{errors.ruc.message}</p>}
+                    <label htmlFor="youtube_url" className={labelClass}>YouTube URL</label>
+                    <input id="youtube_url" type="url" autoComplete="url" {...register('youtube_url')} className={inputClass} placeholder="https://youtube.com/..." />
+                    {errors.youtube_url && <p className="mt-1 text-xs text-rose-500">{errors.youtube_url.message}</p>}
                   </div>
+                </div>
+              </section>
 
+              {/* Card 4: Payment Gateways */}
+              <section className={`${glassPanelClass} space-y-4 p-6`}>
+                <div className="flex items-center gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+                  <span className="grid size-10 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <Landmark size={18} />
+                  </span>
+                  <h2 className="text-lg font-black text-slate-950 dark:text-white">Pasarelas de Pago e Impuestos</h2>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Configura los recargos adicionales de cada pasarela. El cálculo se aplica automáticamente solo sobre el costo de los productos.
+                </p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label htmlFor="chat_retention_days" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Días de Retención del Chat Efímero (pg_cron)</label>
-                    <input 
-                      id="chat_retention_days"
+                    <label htmlFor="payphone_fee_percent" className={labelClass}>Comisión PayPhone (%)</label>
+                    <input
+                      id="payphone_fee_percent"
                       type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
                       autoComplete="off"
-                      {...register('chat_retention_days', { valueAsNumber: true })}
-                      className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none font-semibold text-gray-800 dark:text-gray-100"
-                      placeholder="7"
-                      min="1"
-                      max="365"
+                      {...register('payphone_fee_percent', { valueAsNumber: true })}
+                      className={`${inputClass} font-bold`}
+                      placeholder="6.00"
                     />
-                    {errors.chat_retention_days && <p className="text-accent-red text-xs mt-1">{errors.chat_retention_days.message}</p>}
+                    {errors.payphone_fee_percent && <p className="mt-1 text-xs text-rose-500">{errors.payphone_fee_percent.message}</p>}
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3: Social Media Links */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-150 dark:border-white/10 p-6 shadow-xs space-y-4">
-              <h3 className="font-sans font-bold text-lg text-primary dark:text-church-gold-bright flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-2">
-                <Share2 size={18} className="text-gold" />
-                Redes Sociales
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label htmlFor="facebook_url" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Facebook URL</label>
-                  <input 
-                    id="facebook_url"
-                    type="url"
-                    autoComplete="url"
-                    {...register('facebook_url')}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="https://facebook.com/..."
-                  />
-                  {errors.facebook_url && <p className="text-accent-red text-xs mt-1">{errors.facebook_url.message}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="instagram_url" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Instagram URL</label>
-                  <input 
-                    id="instagram_url"
-                    type="url"
-                    autoComplete="url"
-                    {...register('instagram_url')}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="https://instagram.com/..."
-                  />
-                  {errors.instagram_url && <p className="text-accent-red text-xs mt-1">{errors.instagram_url.message}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="youtube_url" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">YouTube Channel URL</label>
-                  <input 
-                    id="youtube_url"
-                    type="url"
-                    autoComplete="url"
-                    {...register('youtube_url')}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="https://youtube.com/..."
-                  />
-                  {errors.youtube_url && <p className="text-accent-red text-xs mt-1">{errors.youtube_url.message}</p>}
-                </div>
-              </div>
-            </div>
-
-            {/* Card 4: Payment Gateways */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-150 dark:border-white/10 p-6 shadow-xs space-y-4">
-              <h3 className="font-sans font-bold text-lg text-primary dark:text-church-gold-bright flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-2">
-                <Landmark size={18} className="text-gold" />
-                Pasarelas de Pago e Impuestos
-              </h3>
-              <p className="text-xs text-gray-500 mb-2">
-                Configura los recargos adicionales que cobran las pasarelas al procesar un pago. 
-                El recargo se calcula y añade de forma automática y transparente solo sobre el costo de los productos.
-              </p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="payphone_fee_percent" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Comisión PayPhone (%)</label>
-                  <input 
-                    id="payphone_fee_percent"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    autoComplete="off"
-                    {...register('payphone_fee_percent', { valueAsNumber: true })}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm font-semibold text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="6.00"
-                  />
-                  {errors.payphone_fee_percent && <p className="text-accent-red text-xs mt-1">{errors.payphone_fee_percent.message}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="de_una_fee_percent" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Comisión De Una (%)</label>
-                  <input 
-                    id="de_una_fee_percent"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    autoComplete="off"
-                    {...register('de_una_fee_percent', { valueAsNumber: true })}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm font-semibold text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="2.00"
-                  />
-                  {errors.de_una_fee_percent && <p className="text-accent-red text-xs mt-1">{errors.de_una_fee_percent.message}</p>}
-                </div>
-              </div>
-            </div>
-
-            {/* Card 5: System Preferences */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-150 dark:border-white/10 p-6 shadow-xs space-y-4">
-              <h3 className="font-sans font-bold text-lg text-primary dark:text-church-gold-bright flex items-center gap-2 border-b border-gray-100 dark:border-white/5 pb-2">
-                <Settings size={18} className="text-gold" />
-                Preferencias del Sistema
-              </h3>
-              
-              <div className="grid grid-cols-1 gap-4">
-                <div className="flex items-center justify-between bg-gray-50 dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-white/5">
                   <div>
-                    <label htmlFor="maintenance_mode" className="block text-sm font-bold text-gray-800 dark:text-gray-100">Modo de Mantenimiento</label>
-                    <p className="text-xs text-gray-500 mt-0.5">Activa esta opción para deshabilitar el acceso al sitio público mientras realizas cambios.</p>
+                    <label htmlFor="de_una_fee_percent" className={labelClass}>Comisión De Una (%)</label>
+                    <input
+                      id="de_una_fee_percent"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      autoComplete="off"
+                      {...register('de_una_fee_percent', { valueAsNumber: true })}
+                      className={`${inputClass} font-bold`}
+                      placeholder="2.00"
+                    />
+                    {errors.de_una_fee_percent && <p className="mt-1 text-xs text-rose-500">{errors.de_una_fee_percent.message}</p>}
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="maintenance_mode" className="sr-only peer" {...register('maintenance_mode')} />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                  </label>
+                </div>
+              </section>
+
+              {/* Card 5: System Preferences */}
+              <section className={`${glassPanelClass} space-y-4 p-6`}>
+                <div className="flex items-center gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+                  <span className="grid size-10 place-items-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                    <Settings size={18} />
+                  </span>
+                  <h2 className="text-lg font-black text-slate-950 dark:text-white">Preferencias del Sistema</h2>
                 </div>
 
-                <div className="flex items-center justify-between bg-gray-50 dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-white/5">
-                  <div>
-                    <label htmlFor="enable_email_notifications" className="block text-sm font-bold text-gray-800 dark:text-gray-100">Notificaciones por Correo</label>
-                    <p className="text-xs text-gray-500 mt-0.5">Activa o desactiva el envío automático de correos (registros, pagos, etc).</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="enable_email_notifications" className="sr-only peer" {...register('enable_email_notifications')} />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                  </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                      <div>
+                        <span id="maintenance_mode_label" className="block text-sm font-bold text-slate-900 dark:text-white">
+                          Modo de Mantenimiento
+                        </span>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          Deshabilita temporalmente el sitio público.
+                        </p>
+                      </div>
+                      <label htmlFor="maintenance_mode" className="relative inline-flex shrink-0 cursor-pointer items-center">
+                        <input type="checkbox" id="maintenance_mode" aria-labelledby="maintenance_mode_label" className="peer sr-only" {...register('maintenance_mode')} />
+                        <div className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-amber-500 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400/60 peer-focus-visible:ring-offset-2 dark:bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:size-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full" />
+                      </label>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                      <div>
+                        <span id="enable_email_notifications_label" className="block text-sm font-bold text-slate-900 dark:text-white">
+                          Notificaciones por Correo
+                        </span>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          Envío automático de correos del sistema.
+                        </p>
+                      </div>
+                      <label htmlFor="enable_email_notifications" className="relative inline-flex shrink-0 cursor-pointer items-center">
+                        <input type="checkbox" id="enable_email_notifications" aria-labelledby="enable_email_notifications_label" className="peer sr-only" {...register('enable_email_notifications')} />
+                        <div className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400/60 peer-focus-visible:ring-offset-2 dark:bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:size-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full" />
+                      </label>
+                    </div>
                 </div>
 
                 <div>
-                  <label htmlFor="global_announcement" className="block text-xs font-semibold text-gray-500 dark:text-gray-455 uppercase tracking-wider mb-1">Anuncio Global del Dashboard</label>
-                  <p className="text-xs text-gray-500 mb-2">Este mensaje se mostrará a todos los administradores en el inicio del panel.</p>
-                  <textarea 
+                  <label htmlFor="global_announcement" className={labelClass}>Anuncio Global del Dashboard</label>
+                  <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+                    Este mensaje se mostrará a todos los administradores en el inicio del panel.
+                  </p>
+                  <textarea
                     id="global_announcement"
                     rows={3}
                     {...register('global_announcement')}
-                    className="w-full px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                    placeholder="Ej. El domingo tendremos mantenimiento programado..."
+                    className={`${inputClass} resize-y`}
+                    placeholder="Ej. El domingo tendremos mantenimiento programado…"
                   />
-                  {errors.global_announcement && <p className="text-accent-red text-xs mt-1">{errors.global_announcement.message}</p>}
+                  {errors.global_announcement && <p className="mt-1 text-xs text-rose-500">{errors.global_announcement.message}</p>}
                 </div>
-              </div>
-            </div>
+              </section>
 
-            {/* Action Button */}
-            <div className="flex justify-end pt-4">
-              <button
-                type="submit"
-                disabled={saving}
-                className="bg-primary hover:bg-blue-900 disabled:bg-gray-200 text-white px-8 py-3.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
-              >
-                {saving ? (
-                  <Loader2 className="animate-spin" size={18} />
-                ) : (
-                  <Save size={18} />
-                )}
-                {saving ? 'Guardando...' : 'Guardar Cambios'}
-              </button>
-            </div>
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-950/20 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60"
+                >
+                  {saving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
+                  {saving ? 'Guardando…' : 'Guardar Cambios'}
+                </button>
+              </div>
             </form>
           </AnimeFadeUp>
         ) : activeTab === 'catalogs' ? (
           <AnimeFadeUp key="catalogs-tab">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/* Category selection list (left sidebar) */}
-            <div className="md:col-span-1 bg-white dark:bg-slate-900 border border-gray-150 dark:border-white/10 p-4 rounded-2xl shadow-xs space-y-1.5 flex flex-col">
-              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-2 block px-2">Categorías de Catálogo</span>
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    setEditingCatalogItem(null);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    selectedCategory === cat.id
-                      ? 'bg-blue-50 dark:bg-blue-950/20 text-primary dark:text-blue-400 border border-blue-100 dark:border-blue-900/50 shadow-2xs'
-                      : 'text-gray-550 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+              <aside className={`${glassPanelClass} h-fit space-y-1.5 p-4 md:col-span-1`}>
+                <span className="mb-2 block px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  Categorías
+                </span>
+                {CATEGORIES.map((cat) => {
+                  const active = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        setEditingCatalogItem(null);
+                        setCatalogSearch('');
+                      }}
+                      className={`w-full cursor-pointer rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition-all ${
+                        active
+                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-950/20'
+                          : 'text-slate-600 hover:bg-slate-500/10 dark:text-slate-300 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </aside>
 
-            {/* Catalog content panel (right 3 cols) */}
-            <div className="md:col-span-3 bg-white dark:bg-slate-900 border border-gray-150 dark:border-white/10 p-6 rounded-2xl shadow-xs space-y-6">
-              <div>
-                <h3 className="font-sans font-bold text-gray-800 dark:text-gray-100 text-lg">
-                  {CATEGORIES.find(c => c.id === selectedCategory)?.label}
-                </h3>
-                <p className="text-gray-400 text-xs mt-1">
-                  Agrega y edita los valores predeterminados para la ficha de miembros en el CRM.
-                </p>
-              </div>
-
-              {/* Add form */}
-              <form onSubmit={handleAddCatalog} className="flex gap-2">
-                <label htmlFor="new_catalog_name" className="sr-only">Nombre del catálogo</label>
-                <input
-                  id="new_catalog_name"
-                  type="text"
-                  autoComplete="off"
-                  value={newCatalogName}
-                  onChange={(e) => setNewCatalogName(e.target.value)}
-                  className="flex-grow px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-sm text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                  placeholder={`Agregar nuevo a ${CATEGORIES.find(c => c.id === selectedCategory)?.label.toLowerCase()}...`}
-                />
-                <button
-                  type="submit"
-                  disabled={!newCatalogName.trim()}
-                  className="bg-primary hover:bg-blue-900 disabled:bg-gray-200 disabled:cursor-not-allowed text-white px-5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Plus size={16} />
-                  Agregar
-                </button>
-              </form>
-
-              {/* List grid */}
-              <div className="border border-gray-100 dark:border-white/5 rounded-xl overflow-hidden">
-                {catalogLoading ? (
-                  <div className="flex justify-center items-center py-12">
-                    <Loader2 className="animate-spin text-primary" size={24} />
+              <section className={`${glassPanelClass} space-y-5 p-6 md:col-span-3`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-black text-slate-950 dark:text-white">
+                      {CATEGORIES.find((c) => c.id === selectedCategory)?.label}
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      Agrega, busca y edita los valores predeterminados para la ficha de miembros en el CRM.
+                    </p>
                   </div>
-                ) : catalogItems.length > 0 ? (
-                  <div className="divide-y divide-gray-100 dark:divide-white/5 max-h-[400px] overflow-y-auto custom-scrollbar">
-                    {catalogItems.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between p-3.5 hover:bg-gray-50/50 transition-colors">
-                        {editingCatalogItem?.id === item.id ? (
-                          <div className="flex items-center gap-2 w-full">
-                            <label htmlFor={`edit_catalog_${item.id}`} className="sr-only">Editar catálogo</label>
-                            <input
-                              id={`edit_catalog_${item.id}`}
-                              type="text"
-                              autoComplete="off"
-                              value={editingCatalogName}
-                              onChange={(e) => setEditingCatalogName(e.target.value)}
-                              className="flex-grow px-3 py-1 bg-white dark:bg-slate-850 border border-gray-200 dark:border-white/10 rounded-lg text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-primary/20 font-semibold"
-                            />
-                            <button
-                              onClick={() => handleUpdateCatalog(item)}
-                              className="text-green-600 hover:bg-green-50 p-1.5 rounded-lg cursor-pointer transition-colors"
-                              title="Guardar"
-                            >
-                              <Check size={14} />
-                            </button>
-                            <button
-                              onClick={() => setEditingCatalogItem(null)}
-                              className="text-gray-400 hover:bg-gray-100 p-1.5 rounded-lg cursor-pointer transition-colors"
-                              title="Cancelar"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <span className="text-xs font-bold text-gray-750 dark:text-gray-300">{item.name}</span>
-                            <div className="flex items-center gap-1">
+                  <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                    {catalogItems.length} elemento{catalogItems.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
+                  <form onSubmit={handleAddCatalog} className="flex gap-2">
+                    <label htmlFor="new_catalog_name" className="sr-only">Nombre del catálogo</label>
+                    <input
+                      id="new_catalog_name"
+                      name="new_catalog_name"
+                      type="text"
+                      autoComplete="off"
+                      value={newCatalogName}
+                      onChange={(e) => setNewCatalogName(e.target.value)}
+                      className={inputClass}
+                      placeholder={`Agregar nuevo a ${CATEGORIES.find((c) => c.id === selectedCategory)?.label.toLowerCase()}…`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newCatalogName.trim() || catalogSaving}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {catalogSaving ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />}
+                      Agregar
+                    </button>
+                  </form>
+
+                  <div className="relative">
+                    <label htmlFor="catalog_search" className="sr-only">Buscar en catálogo</label>
+                    <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      id="catalog_search"
+                      name="catalog_search"
+                      type="search"
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                      placeholder="Filtrar lista…"
+                      className={`${inputClass} pl-9`}
+                    />
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/50 dark:border-white/10 dark:bg-white/[0.02]">
+                  {catalogLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 className="animate-spin text-blue-600" size={24} />
+                    </div>
+                  ) : filteredCatalogItems.length > 0 ? (
+                    <div className="max-h-[420px] divide-y divide-slate-200/60 overflow-y-auto dark:divide-white/10">
+                      {filteredCatalogItems.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-2 p-3.5 transition hover:bg-slate-500/5">
+                          {editingCatalogItem?.id === item.id ? (
+                            <div className="flex w-full items-center gap-2">
+                              <label htmlFor={`edit_catalog_${item.id}`} className="sr-only">Editar catálogo</label>
+                              <input
+                                id={`edit_catalog_${item.id}`}
+                                name={`edit_catalog_${item.id}`}
+                                type="text"
+                                autoComplete="off"
+                                value={editingCatalogName}
+                                onChange={(e) => setEditingCatalogName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    void handleUpdateCatalog(item);
+                                  } else if (e.key === 'Escape') {
+                                    setEditingCatalogItem(null);
+                                  }
+                                }}
+                                className={`${inputClass} py-1.5 text-xs font-semibold`}
+                              />
                               <button
-                                onClick={() => handleStartEdit(item)}
-                                className="text-gray-400 hover:text-primary p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-                                title="Editar"
+                                type="button"
+                                onClick={() => { void handleUpdateCatalog(item); }}
+                                className="cursor-pointer rounded-lg p-2 text-emerald-600 transition hover:bg-emerald-500/10"
+                                title="Guardar"
+                                aria-label="Guardar"
                               >
-                                <Edit2 size={13} />
+                                <Check size={14} />
                               </button>
                               <button
-                                onClick={() => handleDeleteCatalog(item.id)}
-                                className="text-gray-400 hover:text-accent-red p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Eliminar"
+                                type="button"
+                                onClick={() => setEditingCatalogItem(null)}
+                                className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-500/10"
+                                title="Cancelar"
+                                aria-label="Cancelar"
                               >
-                                <Trash2 size={13} />
+                                <X size={14} />
                               </button>
                             </div>
-                          </>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-xs text-gray-400 font-semibold">
-                    No hay elementos en esta categoría.
-                  </div>
-                )}
-              </div>
-            </div>
+                          ) : (
+                            <>
+                              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{item.name}</span>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartEdit(item)}
+                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-blue-500/10 hover:text-blue-600"
+                                  title="Editar"
+                                  aria-label={`Editar ${item.name}`}
+                                >
+                                  <Edit2 size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => { void handleDeleteCatalog(item.id); }}
+                                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-600"
+                                  title="Eliminar"
+                                  aria-label={`Eliminar ${item.name}`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {catalogSearch ? 'No hay coincidencias con ese filtro.' : 'No hay elementos en esta categoría.'}
+                    </div>
+                  )}
+                </div>
+              </section>
             </div>
           </AnimeFadeUp>
         ) : (
-          <AnimeFadeUp key="visibility-tab"><VisibilityTab /></AnimeFadeUp>
+          <AnimeFadeUp key="visibility-tab">
+            <VisibilityTab />
+          </AnimeFadeUp>
         )}
       </div>
     </AnimeFadeUp>

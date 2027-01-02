@@ -117,9 +117,13 @@ const AdminLayout = () => {
 
   return (
     <div
-      className="admin-surface min-h-[100dvh] overflow-x-hidden bg-[#eef0f6] font-sans text-slate-800 transition-colors duration-300 dark:bg-[#060d1f] dark:text-slate-100"
+      className="admin-surface relative min-h-[100dvh] overflow-x-hidden bg-[#eef2f8] font-sans text-slate-800 transition-colors duration-300 dark:bg-[#050b1a] dark:text-slate-100"
       style={accentStyle}
     >
+      <div
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.12),transparent_45%),radial-gradient(ellipse_at_bottom_right,rgba(139,92,246,0.09),transparent_45%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.12),transparent_42%)]"
+        aria-hidden="true"
+      />
       <a
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950 focus:shadow-xl"
@@ -135,12 +139,12 @@ const AdminLayout = () => {
 
       <div className={`flex min-h-[100dvh] flex-col transition-[padding] duration-300 ${desktopPadding}`}>
         {/* ─── Header Premium Glassmorphism ─── */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/50 bg-white/80 px-3 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] shadow-[0_2px_28px_-6px_rgba(15,23,42,0.10)] backdrop-blur-2xl dark:border-white/[0.06] dark:bg-[#060d1f]/80 sm:px-5 md:px-6">
+        <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 px-3 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] shadow-[0_8px_32px_-12px_rgba(15,23,42,0.12)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#060e22]/75 sm:px-5 md:px-6">
           <div className="mx-auto flex min-h-11 max-w-[1600px] items-center gap-3">
             <button
               type="button"
               onClick={() => openNavigation()}
-              className={`${isDrawer ? 'md:flex' : 'md:hidden'} flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white/90 text-slate-600 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:shadow dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700/80`}
+              className={`${isDrawer ? 'md:flex' : 'md:hidden'} flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/75 text-slate-600 shadow-sm backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10`}
               aria-label="Abrir navegación"
               aria-expanded={isSidebarOpen}
             >
@@ -149,8 +153,8 @@ const AdminLayout = () => {
 
             {/* Mobile: logo + page title */}
             <div className="flex min-w-0 items-center gap-2.5 md:hidden">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary shadow-md shadow-blue-700/20">
-                <img src={soloLogoBlanco} alt="Iglesia Jerusalén" className="h-5 w-auto" />
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 shadow-md shadow-blue-700/25">
+                <img src={soloLogoBlanco} alt="Iglesia Jerusalén" width={20} height={20} className="h-5 w-auto" />
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">Panel administrativo</p>
@@ -158,45 +162,44 @@ const AdminLayout = () => {
               </div>
             </div>
 
-            {/* Desktop: Search bar */}
-            <div className="relative hidden max-w-xl flex-1 md:flex">
-              <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="button"
-                aria-label="Abrir búsqueda global"
-                value="Buscar herramientas o miembros..."
-                onClick={openCommandMenu}
-                className="h-10 w-full cursor-pointer rounded-xl border border-slate-200/80 bg-slate-50/80 pl-10 pr-20 text-sm font-medium text-slate-500 outline-none transition-all duration-200 hover:border-slate-300 hover:bg-white hover:text-slate-700 dark:border-white/[0.08] dark:bg-slate-900/60 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-white"
-              />
-              <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-200/80 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-400 dark:border-white/10 dark:bg-slate-800">
+            {/* Desktop: Search button (semantic, avoids form-field warnings) */}
+            <button
+              type="button"
+              aria-label="Abrir búsqueda global"
+              onClick={openCommandMenu}
+              className="group relative hidden h-10 max-w-xl flex-1 cursor-pointer items-center gap-2.5 rounded-2xl border border-white/70 bg-white/60 pl-3.5 pr-16 text-left text-sm font-medium text-slate-500 shadow-inner backdrop-blur-xl transition-all duration-200 hover:border-blue-500/30 hover:bg-white/90 hover:text-slate-800 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400 dark:hover:border-blue-400/30 dark:hover:bg-white/[0.09] dark:hover:text-white md:flex"
+            >
+              <Search size={15} className="shrink-0 text-slate-400 transition group-hover:text-blue-500" />
+              <span className="truncate">Buscar herramientas o miembros…</span>
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg border border-slate-200/80 bg-white/90 px-2 py-0.5 text-[10px] font-bold text-slate-500 shadow-2xs dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-400">
                 Ctrl K
               </kbd>
-            </div>
+            </button>
 
             {/* Right actions */}
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
               {/* Role badge */}
-              <div className="hidden items-center gap-1.5 rounded-xl border border-slate-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/5 dark:text-slate-300 xl:flex">
-                <ShieldCheck size={13} className="text-gold" />
+              <div className="hidden items-center gap-1.5 rounded-2xl border border-white/70 bg-white/70 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-600 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 xl:flex">
+                <ShieldCheck size={13} className="text-amber-500" />
                 {userRole ?? 'Sin rol'}
               </div>
               {/* Onboarding points */}
               {adminOnboardingEnabled && <button
                 type="button"
                 onClick={reopenOnboarding}
-                className="hidden items-center gap-1 rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-1.5 text-[10px] font-extrabold text-amber-700 hover:bg-amber-100/80 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300 dark:hover:bg-amber-400/20 transition-all cursor-pointer xl:flex"
+                className="hidden items-center gap-1 rounded-2xl border border-amber-300/60 bg-amber-50/75 px-3 py-1.5 text-[10px] font-extrabold text-amber-700 backdrop-blur-xl transition-all hover:bg-amber-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300 dark:hover:bg-amber-400/20 cursor-pointer xl:flex"
                 title="Ver progreso de onboarding / activación"
               >
-                ⚡ {onboarding.puntos} pts
+                <span aria-hidden="true">⚡</span> {onboarding.puntos} pts
               </button>}
               {/* Mobile search */}
               <button
                 type="button"
                 onClick={openCommandMenu}
-                className="flex size-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
+                className="flex size-10 items-center justify-center rounded-2xl border border-white/60 bg-white/60 text-slate-600 backdrop-blur-xl transition-colors hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10 md:hidden"
                 aria-label="Buscar herramientas"
               >
-                <Search size={19} />
+                <Search size={18} />
               </button>
               <ThemeToggle />
 
@@ -204,34 +207,34 @@ const AdminLayout = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/apariencia')}
-                  className="hidden size-10 items-center justify-center rounded-xl text-slate-500 transition-all duration-200 hover:bg-slate-100 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 lg:flex"
+                  className="hidden size-10 items-center justify-center rounded-2xl border border-white/60 bg-white/60 text-slate-600 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-blue-600 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white lg:flex"
                   title="Personalizar panel"
                   aria-label="Personalizar panel"
                 >
-                  <Settings size={18} />
+                  <Settings size={17} aria-hidden="true" />
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="hidden size-10 items-center justify-center rounded-xl text-slate-500 transition-all duration-200 hover:bg-slate-100 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 lg:flex"
+                className="hidden size-10 items-center justify-center rounded-2xl border border-white/60 bg-white/60 text-slate-600 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-blue-600 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white lg:flex"
                 title="Ir al sitio web"
                 aria-label="Ir al sitio web"
               >
-                <Globe size={18} />
+                <Globe size={17} aria-hidden="true" />
               </button>
 
-              <div className="hidden h-7 w-px bg-slate-200/80 dark:bg-white/[0.08] md:block" />
+              <div className="hidden h-7 w-px bg-slate-300/60 dark:bg-white/10 md:block" />
               {/* User avatar + logout */}
               <div className="hidden items-center gap-2 md:flex">
-                <div className="flex size-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary to-blue-700 text-xs font-extrabold text-white shadow-md shadow-blue-700/25 ring-2 ring-white/80 dark:ring-slate-800">
-                  {photoUrl ? <img src={photoUrl} alt="Perfil" className="h-full w-full object-cover" /> : (firstName?.[0] ?? 'A').toUpperCase()}
+                <div className="flex size-9 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-xs font-extrabold text-white shadow-md shadow-blue-700/25 ring-2 ring-white/80 dark:ring-white/15">
+                  {photoUrl ? <img src={photoUrl} alt="Perfil" width={36} height={36} className="h-full w-full object-cover" /> : (firstName?.[0] ?? 'A').toUpperCase()}
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex size-9 items-center justify-center rounded-xl text-slate-400 transition-all duration-200 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                  className="flex size-9 items-center justify-center rounded-2xl border border-transparent text-slate-500 transition-all duration-200 hover:border-rose-500/20 hover:bg-rose-500/10 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-300"
                   title="Cerrar sesión"
                   aria-label="Cerrar sesión"
                 >

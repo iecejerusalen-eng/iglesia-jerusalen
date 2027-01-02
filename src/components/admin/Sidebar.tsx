@@ -204,22 +204,22 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
   const responsiveWidthClass = isMobile ? 'w-[min(88vw,20rem)]' : sidebarWidthClass;
 
   const sidebarContent = (
-    <div className={`${responsiveWidthClass} bg-gradient-to-b from-[#10224c] via-[#0b1938] to-[#071126] dark:from-slate-900 dark:via-slate-950 dark:to-black border-r border-white/5 text-white ${isFloating ? 'h-[calc(100vh-2rem)] rounded-3xl m-4' : 'h-[100dvh]'} flex flex-col shadow-2xl transition-all duration-300`}>
+    <div className={`${responsiveWidthClass} border-r border-white/10 bg-gradient-to-b from-[#0b1838]/95 via-[#081229]/95 to-[#050b1a]/95 text-white backdrop-blur-2xl ${isFloating ? 'm-3 h-[calc(100dvh-1.5rem)] rounded-3xl border border-white/15' : 'h-[100dvh]'} flex flex-col shadow-[0_24px_60px_-20px_rgba(2,6,23,0.65)] transition-all duration-300`}>
       {/* Sidebar Header */}
-      <div className={`relative p-4 border-b border-white/[0.07] flex ${isCollapsed ? 'justify-center' : 'justify-between'} items-center shrink-0 transition-all duration-500`}>
+      <div className={`relative m-3 mb-1 flex shrink-0 items-center rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-xl transition-all duration-500 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
           <img loading="lazy" src={soloLogoColorido} alt="Logo" width={36} height={36} className="h-9 w-auto flex-shrink-0 drop-shadow-lg" />
           {!isCollapsed && (
             <div className="min-w-0 animate-fade-in">
             <h2 className="font-serif text-base font-bold tracking-wide text-white">Panel Admin</h2>
-            <div className="mt-1 text-sm text-gray-300">
+            <div className="mt-0.5 text-sm text-gray-300">
               <p 
-                className="truncate font-semibold text-xs text-white max-w-[130px]" 
+                className="max-w-[130px] truncate text-xs font-semibold text-white/90" 
                 title={firstName && lastName ? `${firstName} ${lastName}` : user?.email || ''}
               >
                 {firstName && lastName ? `${firstName} ${lastName}` : user?.email}
               </p>
-              <p className="inline-flex items-center rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[9px] font-extrabold capitalize tracking-[0.12em] text-gold mt-1.5">
+              <p className="mt-1.5 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-2 py-0.5 text-[9px] font-extrabold capitalize tracking-[0.12em] text-amber-300">
                 {userRole || 'Cargando...'}
               </p>
             </div>
@@ -229,7 +229,7 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
         {!isCollapsed && isMobile && (
           <button 
             onClick={onClose}
-            className="p-2 rounded hover:bg-white/10 transition-colors cursor-pointer"
+            className="cursor-pointer rounded-xl p-2 transition-colors hover:bg-white/10"
             aria-label="Cerrar menú"
           >
             <X size={18} />
@@ -239,15 +239,17 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
 
       {!isCollapsed && isMobile && onSearchChange && (
         <div className="shrink-0 border-b border-white/10 px-3 py-3 md:hidden">
-          <label className="relative block">
+          <label htmlFor="sidebar-mobile-search" className="relative block">
+            <span className="sr-only">Buscar herramienta</span>
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
+              id="sidebar-mobile-search"
+              name="sidebar_mobile_search"
               type="search"
-              autoFocus
               value={searchQuery}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Buscar herramienta..."
-              className="h-11 w-full rounded-xl border border-white/10 bg-white/10 pl-10 pr-9 text-sm font-semibold text-white outline-none placeholder:text-slate-400 focus:border-gold/50 focus:bg-white/15 focus:ring-4 focus:ring-gold/10"
+              className="h-11 w-full rounded-xl border border-white/10 bg-white/10 pl-10 pr-10 text-sm font-semibold text-white outline-none placeholder:text-slate-400 focus:border-amber-400/50 focus:bg-white/15 focus:ring-4 focus:ring-amber-400/10"
             />
             {searchQuery && (
               <button
@@ -264,7 +266,7 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
       )}
       
       {/* Navigation Links */}
-      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4 custom-scrollbar-dark">
+      <nav aria-label="Navegación principal del panel" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4 custom-scrollbar-dark">
         {searchQuery.trim() !== '' ? (
           /* Search Results view: Flat list of matching items */
           <div className="space-y-1">
@@ -281,10 +283,10 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
                     if (isMobile) onClose();
                   }}
                   className={({ isActive }) => 
-                    `flex flex-col gap-0.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 border-l-2 ${
+                    `flex flex-col gap-0.5 rounded-xl border-l-2 px-3.5 py-2.5 transition-all duration-200 ${
                       isActive 
-                        ? 'bg-white/10 dark:bg-slate-900 border-gold text-white font-bold shadow-inner' 
-                        : 'hover:bg-white/5 dark:hover:bg-slate-900/50 border-transparent text-gray-300 hover:text-white'
+                        ? 'border-amber-400 bg-gradient-to-r from-blue-600/25 via-indigo-500/15 to-transparent font-bold text-white shadow-sm' 
+                        : 'border-transparent text-gray-300 hover:bg-white/[0.06] hover:text-white'
                     }`
                   }
                 >
@@ -298,7 +300,7 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
                 </NavLink>
               ))
             ) : (
-              <div className="text-center py-8 text-xs text-gray-600 dark:text-gray-300 font-semibold bg-white/5 rounded-xl border border-dashed border-white/10 mx-2">
+              <div className="mx-2 rounded-xl border border-dashed border-white/15 bg-white/5 py-8 text-center text-xs font-semibold text-slate-300">
                 Sin coincidencias
               </div>
             )}
@@ -308,9 +310,9 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
           <div className="space-y-4 pb-4 animate-fade-in pt-2">
             {groupedItems.map(group => (
               <div key={group.key} className="space-y-2">
-                <div className="flex justify-center border-b border-white/5 pb-2">
-                   <span className="text-[10px] text-gray-500" title={group.label}>
-                     <group.icon size={16} />
+                <div className="flex justify-center border-b border-white/10 pb-2">
+                   <span className="text-xs text-slate-400" title={group.label}>
+                     <group.icon size={16} aria-hidden="true" />
                    </span>
                 </div>
                 <div className="space-y-1">
@@ -320,12 +322,13 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
                       to={item.path}
                       end={item.path === '/admin'}
                       title={item.name}
+                      aria-label={item.name}
                       onClick={() => { if (isMobile) onClose(); }}
                       className={({ isActive }) => 
-                        `flex justify-center p-3 rounded-xl mx-2 transition-all duration-200 border-l-2 ${
+                        `mx-2 flex justify-center rounded-xl border-l-2 p-3 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                           isActive 
-                            ? 'bg-white/10 dark:bg-slate-900 border-gold text-white font-bold shadow-inner' 
-                            : 'hover:bg-white/5 border-transparent text-gray-300 hover:text-white'
+                            ? 'border-amber-400 bg-gradient-to-r from-blue-600/30 to-indigo-500/15 font-bold text-white shadow-sm' 
+                            : 'border-transparent text-slate-300 hover:bg-white/[0.08] hover:text-white'
                         }`
                       }
                     >

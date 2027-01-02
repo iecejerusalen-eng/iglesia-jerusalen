@@ -1,3 +1,9 @@
+## [1.14.141] - 2027-01-02
+
+### Mejorado
+- Rediseño **Glassmorphism** moderno del shell administrativo (`AdminLayout`, `Sidebar`), **Apariencia** (`/admin/apariencia`) y **Configuración de la Iglesia** (`/admin/configuracion`), auditado por jueces de UX y accesibilidad.
+- Tira de estado rápido en vivo, indicador de cambios sin guardar (`isDirty`), pestañas WAI-ARIA compactas en móvil, búsqueda instantánea y atajos `Enter`/`Escape` en Catálogos CRM, contraste corregido en Sidebar oscuro y `focus-visible`.
+
 ## [1.14.140] - 2027-01-02
 
 ### Añadido
