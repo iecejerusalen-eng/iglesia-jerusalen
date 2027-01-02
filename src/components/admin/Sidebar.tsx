@@ -208,7 +208,7 @@ const Sidebar = ({ isOpen, onClose, searchQuery = '', onSearchChange }: SidebarP
       {/* Sidebar Header */}
       <div className={`relative p-4 border-b border-white/[0.07] flex ${isCollapsed ? 'justify-center' : 'justify-between'} items-center shrink-0 transition-all duration-500`}>
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
-          <img loading="lazy" src={soloLogoColorido} alt="Logo" className="h-9 w-auto flex-shrink-0 drop-shadow-lg" />
+          <img loading="lazy" src={soloLogoColorido} alt="Logo" width={36} height={36} className="h-9 w-auto flex-shrink-0 drop-shadow-lg" />
           {!isCollapsed && (
             <div className="min-w-0 animate-fade-in">
             <h2 className="font-serif text-base font-bold tracking-wide text-white">Panel Admin</h2>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Loader2, FileCode, Check, Copy, Palette, ExternalLink, FolderHeart, Trash2, Image as ImageIcon } from 'lucide-react';
-import { supabase } from '../../../config/supabase';
+import { getStorageUrl } from '../../../lib/cloudinaryService';
 import type { LogoData } from '../types';
 import { useDeleteLogo } from '../hooks/useLogosMutations';
 import { toast } from 'sonner';
@@ -19,13 +19,13 @@ export default function LogoGrid({ logos, isLoading, onEditSvg }: LogoGridProps)
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const getPublicUrl = (logoPath: string) => {
-    return supabase.storage.from('logos').getPublicUrl(logoPath).data.publicUrl;
+    return getStorageUrl(logoPath, 'logos');
   };
 
   const copyToClipboard = (logoPath: string, logoId: string) => {
-    const { data } = supabase.storage.from('logos').getPublicUrl(logoPath);
-    if (data?.publicUrl) {
-      navigator.clipboard.writeText(data.publicUrl);
+    const publicUrl = getPublicUrl(logoPath);
+    if (publicUrl) {
+      navigator.clipboard.writeText(publicUrl);
       setCopiedId(logoId);
       toast.success('URL del logo copiada al portapapeles.');
       setTimeout(() => setCopiedId(null), 2000);
@@ -99,6 +99,8 @@ export default function LogoGrid({ logos, isLoading, onEditSvg }: LogoGridProps)
                 <img 
                   src={publicUrl} 
                   alt={`Logo ${logo.variant}`}
+                  width={240}
+                  height={128}
                   className="max-w-full max-h-full object-contain drop-shadow-xs transition-transform duration-200 group-hover:scale-105"
                   loading="lazy"
                 />

@@ -4,8 +4,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCartStore } from '../../store/useCartStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { usePermissions } from '../../hooks/usePermissions';
+import { AnimatePresence, motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
 import { toast } from 'sonner';
+import { uploadMediaFile } from '../../lib/mediaService';
 import { useSiteFeature } from '../../store/useSiteFeatureVisibilityStore';
 
 const NotificationTray = lazy(() => import('./NotificationTray'));
@@ -27,7 +29,6 @@ const TopBar = () => {
 
     setUpdatingProfilePhoto(true);
     try {
-      const { uploadMediaFile } = await import('../../lib/mediaService');
       const newPhotoUrl = await uploadMediaFile(file, 'profiles', 'image');
 
       // Update in Supabase profiles table
@@ -167,6 +168,8 @@ const TopBar = () => {
                   <img loading="lazy"
                     src={profilePhoto}
                     alt="Perfil"
+                    width={36}
+                    height={36}
                     referrerPolicy="no-referrer"
                     className="w-8 h-8 sm:w-6 sm:h-6 rounded-full object-cover border border-gray-250 ring-2 ring-white/20"
                   />
@@ -189,9 +192,14 @@ const TopBar = () => {
               )}
 
               {/* Dropdown Menu */}
+              <AnimatePresence>
                 {userMenuOpen && (
-                  <div
-                    className={`public-nav-reveal absolute right-0 mt-2 w-48 rounded-xl shadow-2xl py-2 z-[110] overflow-hidden border ${
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.15 }}
+                    className={`absolute right-0 mt-2 w-48 rounded-xl shadow-2xl py-2 z-[110] overflow-hidden border ${
                       isTransparent 
                         ? 'bg-slate-950/95 backdrop-blur-md border-white/15 text-white/90' 
                         : 'bg-white dark:bg-slate-900 border-gray-150 dark:border-white/10 text-gray-700 dark:text-gray-200'
@@ -204,6 +212,8 @@ const TopBar = () => {
                         <img loading="lazy"
                           src={profilePhoto}
                           alt="Avatar"
+                          width={40}
+                          height={40}
                           referrerPolicy="no-referrer"
                           className="w-12 h-12 rounded-full object-cover border-2 border-gold/40"
                         />
@@ -328,8 +338,9 @@ const TopBar = () => {
                       <LogOut size={14} />
                       <span>Cerrar Sesión</span>
                     </button>
-                  </div>
+                  </motion.div>
                 )}
+              </AnimatePresence>
             </div>
           ) : (
             <Link 

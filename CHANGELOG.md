@@ -1,3 +1,13 @@
+## [1.14.139] - 2027-01-02
+
+### Añadido
+- Rediseño integral del Muro de Ideas (`/admin/ideas`) con estética Glassmorphism, KPIs en vivo, filtros avanzados con ordenamiento y etiquetas clicables, vista Kanban interactiva con cambio rápido de etapa y vista previa en vivo al crear una idea.
+- Renderizado seguro de contenido enriquecido (`contenido_rico` TipTap) sin `dangerouslySetInnerHTML`, votos optimistas con estado activo, fijado de ideas, eliminación con confirmación y marcado de comentarios como resolución.
+
+### Corregido
+- `LogoGrid.tsx` ahora resuelve correctamente URLs de Cloudinary y Supabase Storage mediante `getStorageUrl`, y se reemplazó el catálogo en Supabase Storage por la identidad vigente.
+- Se agregaron dimensiones explícitas (`width`/`height`) a imágenes `loading="lazy"` del panel admin (`Sidebar`, `TopBar`, `LogoGrid`) y atributos `id`/`name`/`htmlFor` en todos los formularios del Muro de Ideas.
+
 ## [1.14.138] - 2027-01-02
 
 ### Añadido
