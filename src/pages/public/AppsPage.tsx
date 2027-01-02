@@ -91,6 +91,7 @@ export default function AppsPage() {
   const [release, setRelease] = useState<GitHubRelease | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [downloadingAuto, setDownloadingAuto] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -129,6 +130,44 @@ export default function AppsPage() {
 
   const exeAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
   const msiAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
+  const primaryAsset = exeAsset ?? msiAsset ?? null;
+
+  const handleAutoDownload = async () => {
+    setDownloadingAuto(true);
+    try {
+      let target = primaryAsset;
+      if (!target) {
+        const res = await fetch(LATEST_RELEASE_API, {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) {
+          setStatusMessage(`No se encontró un instalador listo en GitHub Releases (HTTP ${res.status}).`);
+          return;
+        }
+        const latest = (await res.json()) as GitHubRelease;
+        target =
+          latest.assets.find((a) => a.name.toLowerCase().endsWith('.exe')) ??
+          latest.assets.find((a) => a.name.toLowerCase().endsWith('.msi')) ??
+          null;
+      }
+      if (!target) {
+        setStatusMessage('El último release aún no tiene un instalador .exe o .msi adjunto.');
+        return;
+      }
+      const anchor = document.createElement('a');
+      anchor.href = target.browser_download_url;
+      anchor.download = target.name;
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setStatusMessage(`Descarga automática iniciada: ${target.name} (${formatSize(target.size)}).`);
+    } catch {
+      setStatusMessage('No se pudo iniciar la descarga automática desde GitHub Releases.');
+    } finally {
+      setDownloadingAuto(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -190,44 +229,37 @@ export default function AppsPage() {
               </div>
 
               <div className="flex flex-wrap gap-3">
-                {exeAsset ? (
+                <button
+                  type="button"
+                  disabled={downloadingAuto || loading}
+                  onClick={() => void handleAutoDownload()}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" />
+                  {downloadingAuto
+                    ? 'Iniciando descarga...'
+                    : primaryAsset
+                      ? `Descargar automáticamente (${release?.tag_name ?? 'última'})`
+                      : 'Descargar automáticamente'}
+                </button>
+
+                {exeAsset && (
                   <a
                     href={exeAsset.browser_download_url}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700"
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
                   >
                     <Download className="h-4 w-4" />
-                    Descargar .exe
-                    {exeAsset.size > 0 && (
-                      <span className="text-xs font-normal text-blue-100">
-                        ({formatSize(exeAsset.size)})
-                      </span>
-                    )}
-                  </a>
-                ) : (
-                  <a
-                    href={RELEASES_PAGE_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700"
-                  >
-                    <Download className="h-4 w-4" />
-                    Ir a Releases en GitHub
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    .exe ({formatSize(exeAsset.size)})
                   </a>
                 )}
 
                 {msiAsset && (
                   <a
                     href={msiAsset.browser_download_url}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
                   >
                     <Download className="h-4 w-4" />
-                    Instalador .msi
-                    {msiAsset.size > 0 && (
-                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                        ({formatSize(msiAsset.size)})
-                      </span>
-                    )}
+                    .msi ({formatSize(msiAsset.size)})
                   </a>
                 )}
 

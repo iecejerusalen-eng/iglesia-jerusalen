@@ -1,3 +1,9 @@
+## [1.14.132] - 2027-01-01
+
+### Corregido
+- Se permitió `api.github.com` y los dominios de descarga de GitHub Releases en la directiva `connect-src` de `Content-Security-Policy` (`vercel.json`) para desbloquear `/admin/apps` y `/apps`.
+- Se agregó el botón **Descargar automáticamente** también en la página pública `/apps`.
+
 ## [1.14.131] - 2027-01-01
 
 ### Mejorado
