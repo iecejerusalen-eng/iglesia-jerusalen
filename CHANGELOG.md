@@ -1,3 +1,8 @@
+## [1.14.138] - 2027-01-02
+
+### Añadido
+- La página pública `/apps` ahora detecta y ofrece descarga directa de **Android `.apk`**, además de las insignias **`SHA-256`** y **`SLSA Provenance`** junto a los instaladores `.exe` y `.msi`.
+
 ## [1.14.137] - 2027-01-02
 
 ### Mejorado

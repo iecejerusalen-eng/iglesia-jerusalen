@@ -140,6 +140,10 @@ export default function AppsPage() {
 
   const exeAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith('.exe'));
   const msiAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith('.msi'));
+  const apkAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith('.apk'));
+  const checksumAsset = release?.assets.find(
+    (a) => a.name.toLowerCase() === 'sha256sums.txt'
+  );
   const primaryAsset = exeAsset ?? msiAsset ?? null;
 
   const handleAutoDownload = async () => {
@@ -214,7 +218,7 @@ export default function AppsPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Windows 10 / 11 (x64)
+                    {apkAsset ? 'Windows 10 / 11 & Android' : 'Windows 10 / 11 (x64)'}
                   </span>
                   {release?.tag_name && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -274,6 +278,38 @@ export default function AppsPage() {
                     .msi ({formatSize(msiAsset.size)})
                   </a>
                 )}
+
+                {apkAsset && (
+                  <a
+                    href={apkAsset.browser_download_url}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                  >
+                    <Download className="h-4 w-4" />
+                    Android .apk ({formatSize(apkAsset.size)})
+                  </a>
+                )}
+
+                {checksumAsset && (
+                  <a
+                    href={checksumAsset.browser_download_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    SHA-256
+                  </a>
+                )}
+
+                <a
+                  href={`https://github.com/${GITHUB_REPO}/attestations`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-2xl border border-violet-500/25 bg-violet-500/10 px-3.5 py-3 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-500/20 dark:text-violet-300"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  SLSA Provenance
+                </a>
 
                 <a
                   href={release?.html_url ?? RELEASES_PAGE_URL}
