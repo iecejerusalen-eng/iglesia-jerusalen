@@ -1,3 +1,12 @@
+## [1.14.142] - 2027-01-02
+
+### Añadido
+- **Editor unificado de imágenes (`SmartImageField`)** con optimización automática a **WebP** (`imageOptimizer.ts`, máx. 1600 px, reporte de ahorro de peso), pegado directo desde portapapeles (**Ctrl+V** / Cmd+V), Drag & Drop, URL externa, selector de **Bóveda de Medios** y vista previa inmediata con acciones de abrir/quitar.
+
+### Mejorado
+- Integrado `SmartImageField` en `BudgetEditorModal` (portada, bloques de imagen e imágenes de partidas), `RepairEditorModal` (foto de evidencia) y `SettingsManager` (logo/favicon).
+- Actualizado `MediaAssetPicker` con optimización automática a WebP, `id`/`name` en campos y dimensiones explícitas en miniaturas.
+
 ## [1.14.141] - 2027-01-02
 
 ### Mejorado

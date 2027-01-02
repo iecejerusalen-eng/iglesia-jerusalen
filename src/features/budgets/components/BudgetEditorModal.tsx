@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Eye, Pencil, Plus, Save, Sparkles, Star, Trash2, Video, X } from 'lucide-react';
 import { toast } from 'sonner';
+import SmartImageField from '../../../components/common/SmartImageField';
 import { useConfirmStore } from '../../../store/useConfirmStore';
 import { deleteBudget, newBlock, saveBudget } from '../services/budgetsService';
 import { calculateBudgetTotal, emptyBudgetItem } from '../types';
@@ -162,10 +163,21 @@ function BlockBuilder({
                 </div>
               ))}
             </div>
+          ) : block.type === 'image' ? (
+            <div className="mt-3">
+              <SmartImageField
+                id={`block-body-${block.id}`}
+                name={`block_body_${index}`}
+                label="Imagen del bloque"
+                value={block.url ?? ''}
+                onChange={(url) => update(block.id, { url })}
+                folder="budgets"
+              />
+            </div>
           ) : (
             <Field
               id={`block-body-${block.id}`}
-              label={block.type === 'image' || block.type === 'video' || block.type === 'link' ? 'URL' : 'Contenido'}
+              label={block.type === 'video' || block.type === 'link' ? 'URL' : 'Contenido'}
               className="mt-3"
             >
               {block.type === 'text' || block.type === 'callout' ? (
@@ -534,16 +546,16 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
                     <option value="executed">Ejecutado</option>
                   </select>
                 </Field>
-                <Field id="budget-cover" label="Imagen de portada (URL)" className="sm:col-span-2">
-                  <input
+                <div className="sm:col-span-2">
+                  <SmartImageField
                     id="budget-cover"
                     name="budget_cover_url"
-                    className={inputClass}
+                    label="Imagen de portada"
                     value={form.cover_image_url ?? ''}
-                    onChange={(e) => set('cover_image_url', e.target.value)}
-                    placeholder="https://…"
+                    onChange={(url) => set('cover_image_url', url)}
+                    folder="budgets"
                   />
-                </Field>
+                </div>
               </div>
 
               <Field id="budget-summary" label="Resumen ejecutivo">
@@ -675,24 +687,24 @@ export function BudgetEditorModal({ initial, onClose, onSaved }: BudgetEditorMod
                           set('items', form.items.map((v, i) => (i === index ? { ...v, vendor: e.target.value } : v)))
                         }
                       />
-                      <div className="mt-2 grid grid-cols-2 gap-2">
-                        <input
+                      <div className="mt-2.5 space-y-2">
+                        <SmartImageField
                           id={`item-img-${index}`}
                           name={`item_img_${index}`}
-                          aria-label={`URL imagen opción ${index + 1}`}
-                          className={inputClass}
-                          placeholder="URL imagen"
+                          label="Imagen de la opción"
                           value={item.image_url}
-                          onChange={(e) =>
-                            set('items', form.items.map((v, i) => (i === index ? { ...v, image_url: e.target.value } : v)))
+                          onChange={(url) =>
+                            set('items', form.items.map((v, i) => (i === index ? { ...v, image_url: url } : v)))
                           }
+                          folder="budgets"
+                          compact
                         />
                         <input
                           id={`item-src-${index}`}
                           name={`item_src_${index}`}
                           aria-label={`URL fuente opción ${index + 1}`}
                           className={inputClass}
-                          placeholder="URL fuente"
+                          placeholder="URL fuente o tienda"
                           value={item.source_url}
                           onChange={(e) =>
                             set('items', form.items.map((v, i) => (i === index ? { ...v, source_url: e.target.value } : v)))

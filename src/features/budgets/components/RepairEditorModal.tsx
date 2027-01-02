@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
+import SmartImageField from '../../../components/common/SmartImageField';
 import { useConfirmStore } from '../../../store/useConfirmStore';
 import { deleteRepair, saveRepair } from '../services/budgetsService';
 import type { BudgetProposal, MaintenanceRequest, RepairPriority, RepairStatus } from '../types';
@@ -268,26 +269,16 @@ export function RepairEditorModal({ initial, budgets, onClose, onSaved }: Repair
             />
           </Field>
 
-          <Field id="repair-evidence" label="URL foto de evidencia" className="sm:col-span-2">
-            <input
+          <div className="sm:col-span-2">
+            <SmartImageField
               id="repair-evidence"
               name="repair_evidence"
-              className={inputClass}
+              label="Foto de evidencia"
               value={evidenceUrl}
-              onChange={(e) => set('evidence_urls', e.target.value ? [e.target.value] : [])}
-              placeholder="https://…"
+              onChange={(url) => set('evidence_urls', url ? [url] : [])}
+              folder="repairs"
             />
-            {evidenceUrl && /^https?:\/\//i.test(evidenceUrl) && (
-              <img
-                src={evidenceUrl}
-                alt="Evidencia del arreglo"
-                width={480}
-                height={180}
-                loading="lazy"
-                className="mt-2.5 h-36 w-full rounded-xl border border-slate-200/80 object-cover dark:border-white/10"
-              />
-            )}
-          </Field>
+          </div>
 
           <Field id="repair-budget" label="Vincular presupuesto" className="sm:col-span-2">
             <select

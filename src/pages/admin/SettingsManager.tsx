@@ -10,6 +10,7 @@ import VisibilityTab from './Settings/tabs/VisibilityTab';
 
 import { AnimeFadeUp } from '../../components/animations/AnimeWrappers';
 import AdminHeader from '../../components/admin/AdminHeader';
+import SmartImageField from '../../components/common/SmartImageField';
 import {
   Phone,
   Landmark,
@@ -97,6 +98,7 @@ const SettingsManager = () => {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<SettingsInput, unknown, SettingsForm>({
     resolver: zodResolver(settingsSchema),
@@ -105,6 +107,7 @@ const SettingsManager = () => {
   const watchedMaintenance = useWatch({ control, name: 'maintenance_mode' });
   const watchedEmails = useWatch({ control, name: 'enable_email_notifications' });
   const watchedRetention = useWatch({ control, name: 'chat_retention_days' });
+  const watchedLogoUrl = useWatch({ control, name: 'logo_url' });
 
   const fetchSettings = useCallback(async () => {
     setLoading(true);
@@ -433,8 +436,15 @@ const SettingsManager = () => {
                       {errors.google_maps_url && <p className="mt-1 text-xs text-rose-500">{errors.google_maps_url.message}</p>}
                     </div>
                     <div>
-                      <label htmlFor="logo_url" className={labelClass}>Favicon / Logo URL</label>
-                      <input id="logo_url" type="url" autoComplete="url" {...register('logo_url')} className={inputClass} placeholder="https://tudominio.com/logo.png" />
+                      <SmartImageField
+                        id="logo_url"
+                        name="logo_url"
+                        label="Favicon / Logo"
+                        value={watchedLogoUrl || ''}
+                        onChange={(url) => setValue('logo_url', url, { shouldDirty: true, shouldValidate: true })}
+                        folder="branding"
+                        compact
+                      />
                       {errors.logo_url && <p className="mt-1 text-xs text-rose-500">{errors.logo_url.message}</p>}
                     </div>
                   </div>
